@@ -17,6 +17,8 @@ export const STYLES = {
   invite: { e: 1.35, clair: '#93655a' },
   texte: { e: 1.3, clair: C.noir },
   fort: { e: 1.75, clair: '#c4231a', ombre: '#7c1216', bord: 0.62 },
+  chute: { e: 1.45, clair: '#fff3d2' },
+  chuteFort: { e: 1.8, clair: '#ffc83a', ombre: '#c96512', bord: 0.7 },
 };
 const sprites = new Map();
 // Arrondit les coins doux, garde les angles francs.
@@ -139,16 +141,16 @@ export function logo(x, l, h, t) {
 
 /* ---------- Bulle de parole ---------- */
 // Les mots entre *étoiles* sont criés : plus gros, en rouge.
-function composer(texte, lmax, hmax) {
+function composer(texte, lmax, hmax, [maigre, gras] = ['texte', 'fort'], plancher = 15) {
   let dedans = false; const mots = texte.split(' ').map((m) => { const n = m.split('*').length - 1, fort = dedans || n > 0; if (n % 2) dedans = !dedans; return { fort, m: m.replaceAll('*', '') }; });
   for (let T = 36; ; T--) {
-    const W = mots.map(({ fort, m }, i) => mot(m, fort ? 'fort' : 'texte', fort ? T * 1.28 : T * [1, 0.9, 1.07, 0.95][(i + m.length) % 4], fort ? { ecart: 0.1, angle: 0.06 } : { ecart: 0.06, angle: 0.035 }));
+    const W = mots.map(({ fort, m }, i) => mot(m, fort ? gras : maigre, fort ? T * 1.28 : T * [1, 0.9, 1.07, 0.95][(i + m.length) % 4], fort ? { ecart: 0.1, angle: 0.06 } : { ecart: 0.06, angle: 0.035 }));
     const esp = T * 0.26, total = W.reduce((s, w) => s + w.l + esp, 0);
     for (let nl = 1; nl <= 3; nl++) {
       const cible = total / nl, lignes = [[]]; let X = 0;
       W.forEach((w, i) => { if (X && X + w.l / 2 > cible && !/^[?!:;»]/.test(mots[i].m) && lignes.length < nl) { lignes.push([]); X = 0; } lignes.at(-1).push({ w, fort: mots[i].fort }); X += w.l + esp; });
       const larg = lignes.map((L) => L.reduce((s, q) => s + q.w.l + esp, -esp)), ht = lignes.length * T * 1.1;
-      if ((Math.max(...larg) <= lmax && ht <= hmax) || (T <= 15 && nl === 3)) {
+      if ((Math.max(...larg) <= lmax && ht <= hmax) || (T <= plancher && nl === 3)) {
         const out = []; let y = -ht / 2 + T * 0.93;
         lignes.forEach((L, k) => { let X2 = -larg[k] / 2; for (const { w } of L) { for (const g of w.L) out.push({ ...g, x: X2 + g.x, y: y + g.y }); X2 += w.l + esp; } y += T * 1.1; });
         return { L: out, l: Math.max(...larg), h: ht };
@@ -157,11 +159,23 @@ function composer(texte, lmax, hmax) {
   }
 }
 export function preparerBulle(texte, l, h) { return composer(texte, l - 64, h - 54); }
+// Une blague en deux temps. La question : bulle claire et trois points qui trépignent. La chute : bulle rouge,
+// la question reste accrochée au-dessus. Tout le reste garde la bulle claire toute simple.
+export const DEBORD = 44; // la chute dépasse d'autant au-dessus de la place de la bulle
+export function preparerChute(question, texte, l, h) { return { ...composer(texte, l - 64, h - 58, ['chute', 'chuteFort']), question: composer(question.replaceAll('*', ''), l - 84, 34, undefined, 11) }; }
+export function points3(x, l, h, t, b) {
+  const a = Math.min(Math.max(70, b.l / 2 + 22), l / 2 - 12), k = Math.floor(t * 5) % 4, X = Math.min(l - 34, l / 2 + a * 0.72), Y = h - 20;
+  for (let i = 0; i < 3; i++) { const y = Y - (k === i ? 6 : 0), p = new Path2D(); p.ellipse(X + (i - 1) * 17, y, 6.5, 6, 0, 0, 7); x.strokeStyle = C.noir; x.lineWidth = 7; x.stroke(p); x.fillStyle = C.rouge; x.fill(p); }
+}
 export function bulle(x, l, h, t, b, vus, souffle, sansQueue = false) {
   const a = Math.max(70, b.l / 2 + 22), H = Math.max(26, b.h / 2 + 11), cx = l / 2, bas = h - 24, cy = bas - H;
   x.save(); x.translate(cx, bas); x.scale(souffle, 2 - souffle > 0.4 ? souffle : 1); x.translate(-cx, -bas);
   const q = new Path2D(`M${cx - 4} ${bas - 8} Q${cx + 6} ${bas + 8} ${cx - 2 + Math.sin(t * 1.6) * 2} ${bas + 18} Q${cx + 22} ${bas + 10} ${cx + 26} ${bas - 8}Z`);
-  coussin(x, cx, cy, Math.min(a, l / 2 - 12), H, t, 1.4, { clair: C.os, ombre: C.osO, queue: sansQueue ? null : q, relief: 4 });
+  coussin(x, cx, cy, Math.min(a, l / 2 - 12), H, t, 1.4, { clair: b.question ? C.rouge : C.os, ombre: b.question ? C.rougeO : C.osO, queue: sansQueue ? null : q, relief: 4 });
+  if (b.question) { // l'étiquette de la question, un peu de travers
+    const Q = b.question, A = Q.l / 2 + 14, B = Q.h / 2 + 5; x.save(); x.translate(cx, cy - H - B + 3); x.rotate(-0.022); const e = cadre(-A, -B, A, B, 8, 5, t);
+    x.lineJoin = 'round'; x.strokeStyle = C.noir; x.lineWidth = 6; x.stroke(e); x.fillStyle = C.osO; x.fill(e); enchainer(x, Q.L.map((g) => ({ ...g, k: 1 }))); x.restore();
+  }
   flotter(b.L, t, 0.7);
   const L = b.L.slice(0, vus).map((g, i) => ({ ...g, x: g.x + cx, y: g.y + cy - 1, k: [1.5, 1.25, 1.1][Math.floor((vus - 1 - i) / 2)] ?? 1 }));
   enchainer(x, L);

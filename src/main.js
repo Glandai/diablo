@@ -25,17 +25,21 @@ let diable = null, repos = 0, choc = 9, grainChoc = 1, gonfle = 0, elan = 0, app
 
 /* ---------- Répliques ---------- */
 const replique = { texte: '', compo: null, vus: 0, age: 0 };
-let chute = null, minuterie = 0;
-function dire([pose, texte, poseChute, fin]) {
-  clearTimeout(minuterie); chute = fin ? [poseChute, fin] : null; calmer();
+let chute = null, minuterie = 0, finChute = 0;
+// `question` : rempli quand `texte` est la chute d'une blague.
+function dire([pose, texte, poseChute, fin, question = '']) {
+  clearTimeout(minuterie); chute = fin ? [poseChute, fin, null, null, texte] : null; finChute = question ? performance.now() + 1100 : 0; calmer();
   if (chute) minuterie = setTimeout(() => chute && dire(chute), 700 + texte.length * 26); // juste le temps de lire
-  Object.assign(replique, { texte, vus: calme.matches ? 999 : 0, age: 0 });
-  replique.compo = G.preparerBulle(texte, ...T.bulle);
+  Object.assign(replique, { texte, question, vus: calme.matches ? 999 : 0, age: 0 });
+  composerReplique();
   $('replique').textContent = texte.replaceAll('*', '');
   parleJusqua = performance.now() + Math.min(1700, 500 + texte.length * 22);
   diable?.changer(pose, true); repos = 0;
   pas(performance.now());
 }
+function composerReplique() { const { texte, question } = replique; replique.compo = question ? G.preparerChute(question, texte, ...T.bulle) : G.preparerBulle(texte, ...T.bulle); }
+// On laisse la chute se lire : pendant une seconde, toucher le diable le secoue sans passer à la suite.
+function toucher() { if (performance.now() < finChute) diable?.changer(diable.pose, true); else dire(auHasard()); }
 const bonjour = () => ACCUEILS[(Math.random() * ACCUEILS.length) | 0];
 const sacs = []; let tour = 0;
 function auHasard() {
@@ -68,13 +72,17 @@ function mesurer() {
   decor.dimensionner(l, h, Math.max(0, Math.min(h - p.top - scrollY, h - z.bottom - scrollY + 30)), 0);
   decor.image(tic);
   if (diable) { diable.dimensionner(...T.scene); const c = $('scene'); c.style.width = c.width * PIXEL + 'px'; c.style.height = c.height * PIXEL + 'px'; }
-  if (replique.texte) replique.compo = G.preparerBulle(replique.texte, ...T.bulle);
+  if (replique.texte) composerReplique();
   dessiner(tic); studio.mesurer(); salon.mesurer();
 }
 
 function dessiner(t) {
   G.logo(toile($('logo'), ...T.logo), ...T.logo, t);
-  if (replique.compo) G.bulle(toile($('bulle-dessin'), ...T.bulle), ...T.bulle, t, replique.compo, replique.vus, calme.matches ? 1 : [0.7, 1.1, 0.96, 1.02][replique.age] ?? 1);
+  if (replique.compo) {
+    const [l, h] = T.bulle, x = toile($('bulle-dessin'), l, h + G.DEBORD); x.translate(0, G.DEBORD);
+    G.bulle(x, l, h, t, replique.compo, replique.vus, calme.matches ? 1 : (replique.question ? [0.5, 1.16, 0.94, 1.04] : [0.7, 1.1, 0.96, 1.02])[replique.age] ?? 1);
+    if (chute && replique.vus >= replique.compo.L.length) G.points3(x, l, h, t, replique.compo);
+  }
   if (etape === 'pseudo') { dessinerChamp(t); dessinerVignette(t); dessinerBouton(t); } else dessinerSuite(t);
 }
 const GROS = { creer: { texte: 'CRÉER' }, rejoindre: { texte: 'REJOINDRE', sombre: true }, entrer: { texte: 'ENTRER' } };
@@ -99,8 +107,8 @@ async function reveiller() {
 reveiller().catch((e) => { console.error(e); const i = new Image(); i.src = 'assets/diable.png'; i.alt = ''; i.className = 'secours'; zone.append(i); });
 // On réagit au contact du doigt, pas au relâcher. Le clic ne sert qu'au clavier et aux lecteurs d'écran.
 let contact = 0;
-zone.addEventListener('pointerdown', (e) => { if (e.button) return; contact = performance.now(); dire(auHasard()); });
-zone.addEventListener('click', () => { if (performance.now() - contact > 900) dire(auHasard()); });
+zone.addEventListener('pointerdown', (e) => { if (e.button) return; contact = performance.now(); toucher(); });
+zone.addEventListener('click', () => { if (performance.now() - contact > 900) toucher(); });
 
 /* ---------- Photo ---------- */
 let tronches = [...TRONCHES];
