@@ -30,16 +30,32 @@
     </div>
 
     <form class="pupitre" id="formulaire" autocomplete="off" novalidate>
+      <div class="identite">
+      <button type="button" class="portrait" id="portrait" aria-label="Prendre ta photo"><canvas id="portrait-dessin" aria-hidden="true"></canvas></button>
       <div class="champ">
         <canvas id="champ-dessin" aria-hidden="true"></canvas>
         <input id="pseudo" name="pseudo" type="text" maxlength="12" aria-label="Ton pseudo"
           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      </div>
       </div>
       <button class="jouer" id="jouer" type="submit" aria-label="Jouer" disabled>
         <canvas id="jouer-dessin" aria-hidden="true"></canvas>
       </button>
     </form>
   </main>
+  <section class="studio" id="studio" role="dialog" aria-modal="true" aria-label="Ta photo" hidden>
+    <div class="consigne" id="consigne"><canvas id="consigne-dessin" aria-hidden="true"></canvas><p class="lu" id="consigne-texte" aria-live="polite"></p></div>
+    <div class="viseur" id="viseur"><canvas id="viseur-dessin" aria-hidden="true"></canvas></div>
+    <div class="commandes">
+      <button type="button" id="refaire" hidden aria-label="Refaire la photo"><canvas aria-hidden="true"></canvas></button>
+      <button type="button" id="garder" hidden aria-label="Garder cette photo"><canvas aria-hidden="true"></canvas></button>
+      <button type="button" id="declencher" hidden aria-label="Prendre la photo"><canvas aria-hidden="true"></canvas></button>
+      <button type="button" id="choisir" hidden aria-label="Choisir une photo"><canvas aria-hidden="true"></canvas></button>
+    </div>
+    <button type="button" class="fermer" id="fermer" aria-label="Fermer sans garder"><canvas aria-hidden="true"></canvas></button>
+    <video id="video" playsinline muted aria-hidden="true"></video>
+    <input type="file" id="fichier" accept="image/*" hidden>
+  </section>
   <div class="pellicule" aria-hidden="true"><i></i><canvas id="poussiere"></canvas><b class="iris"></b></div>
   <script type="module" src="app.js"></script>
 </body>

@@ -1,9 +1,10 @@
 import { Diable } from './diable.js';
 import { Decor } from './decor.js';
 import { NOMS } from './poses.js';
-import { REPLIQUES, ACCUEIL, BIENTOT } from './repliques.js';
+import { REPLIQUES, ACCUEIL, BIENTOT, TRONCHES } from './repliques.js';
 import { PIXEL, toile } from './pixel.js';
 import * as G from './gonfle.js';
+import * as studio from './studio.js';
 
 const $ = (id) => document.getElementById(id);
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
@@ -14,7 +15,7 @@ const MARGE = 14; // les formes gonflées débordent de leur boîte
 
 const zone = $('diable'), pseudo = $('pseudo'), bouton = $('jouer'), pupitre = $('formulaire');
 const decor = new Decor($('decor'), PIXEL);
-let T = { logo: [0, 0], bulle: [0, 0], champ: [0, 0], jouer: [0, 0], scene: [0, 0] };
+let T = { logo: [0, 0], bulle: [0, 0], champ: [0, 0], jouer: [0, 0], portrait: [0, 0], scene: [0, 0] };
 let diable = null, repos = 0, choc = 9, grainChoc = 1, gonfle = 0, elan = 0, appuye = false, tic = 0, parleJusqua = 0;
 
 /* ---------- Répliques ---------- */
@@ -38,20 +39,22 @@ function auHasard() {
 /* ---------- Mise en page ---------- */
 function mesurer() {
   const t = (e, m = 0) => [e.clientWidth + m * 2, e.clientHeight + m * 2];
-  T = { logo: t($('logo').parentElement), bulle: t($('bulle')), champ: t(pseudo.parentElement, MARGE), jouer: t(bouton, MARGE), scene: t(zone) };
+  T = { logo: t($('logo').parentElement), bulle: t($('bulle')), champ: t(pseudo.parentElement, MARGE), jouer: t(bouton, MARGE), portrait: t($('portrait'), 22), scene: t(zone) };
   const fond = $('decor').parentElement, l = fond.clientWidth, h = fond.clientHeight, p = pupitre.getBoundingClientRect(), z = zone.getBoundingClientRect();
   decor.dimensionner(l, h, Math.max(0, Math.min(h - p.top - scrollY, h - z.bottom - scrollY + 30)), 0);
   decor.image(tic);
   if (diable) { diable.dimensionner(...T.scene); const c = $('scene'); c.style.width = c.width * PIXEL + 'px'; c.style.height = c.height * PIXEL + 'px'; }
   if (replique.texte) replique.compo = G.preparerBulle(replique.texte, ...T.bulle);
-  dessiner(tic);
+  dessiner(tic); studio.mesurer();
 }
 
 function dessiner(t) {
   G.logo(toile($('logo'), ...T.logo), ...T.logo, t);
   if (replique.compo) G.bulle(toile($('bulle-dessin'), ...T.bulle), ...T.bulle, t, replique.compo, replique.vus, calme.matches ? 1 : [0.7, 1.1, 0.96, 1.02][replique.age] ?? 1);
-  dessinerChamp(t); dessinerBouton(t);
+  dessinerChamp(t); dessinerVignette(t); dessinerBouton(t);
 }
+let vignetteAppuyee = false;
+const dessinerVignette = (t) => G.vignette(toile($('portrait-dessin'), ...T.portrait), ...T.portrait, t, { image: studio.joueur.dessin, appuye: vignetteAppuyee });
 const dessinerChamp = (t) => G.champ(toile($('champ-dessin'), ...T.champ), ...T.champ, t, { valeur: pseudo.value, invite: 'Ton pseudo', actif: document.activeElement === pseudo, curseur: [...pseudo.value.slice(0, pseudo.selectionEnd ?? 99)].length });
 const dessinerBouton = (t) => G.jouer(toile($('jouer-dessin'), ...T.jouer), ...T.jouer, t, { gonfle, appuye });
 
@@ -67,6 +70,12 @@ reveiller().catch((e) => { console.error(e); const i = new Image(); i.src = 'ass
 let contact = 0;
 zone.addEventListener('pointerdown', (e) => { if (e.button) return; contact = performance.now(); dire(auHasard()); });
 zone.addEventListener('click', () => { if (performance.now() - contact > 900) dire(auHasard()); });
+
+/* ---------- Photo ---------- */
+let tronches = [...TRONCHES];
+studio.preparer(() => { const i = (Math.random() * tronches.length) | 0; dire(tronches.splice(i, 1)[0]); if (!tronches.length) tronches = [...TRONCHES]; },
+  () => { $('portrait').setAttribute('aria-label', studio.joueur.dessin ? 'Changer ta photo' : 'Prendre ta photo'); dessinerVignette(tic); });
+for (const [e, v] of [['pointerdown', true], ['pointerup', false], ['pointerleave', false], ['pointercancel', false]]) $('portrait').addEventListener(e, () => { vignetteAppuyee = v; dessinerVignette(tic); });
 
 /* ---------- Pseudo et bouton ---------- */
 pseudo.addEventListener('input', () => { bouton.disabled = !pseudo.value.trim(); pas(performance.now()); });
@@ -103,11 +112,13 @@ function boucle(h) {
   // les flammes tournent à pleine vitesse (ou à 30 images/s si le téléphone peine)
   const ecart = h - feu; if (!calme.matches && ecart >= (lent > 40 ? 30 : 14)) { feu = h; lent = Math.max(0, Math.min(60, lent + (ecart > 26 && ecart < 200 ? 1 : -0.5))); decor.image(h / 1000); }
   const agite = diable?.presse || choc < 4 || replique.vus < (replique.compo?.L.length ?? 0) || (gonfle !== (bouton.disabled ? 0 : 1));
+  studio.boucle(h);
   if (h - avant >= (agite ? ACTION : REPOS) - 4) pas(h);
 }
 // Une image du diable et de l'interface.
 function pas(h) {
   avant = h; tic = calme.matches ? 0 : h / 1000;
+  if (studio.ouvert()) { studio.image(tic); poussiere(); return; } // le diable attend derrière
   // le bouton se gonfle comme un ballon, avec un rebond
   const cible = bouton.disabled ? 0 : 1;
   if (calme.matches) gonfle = cible; else { elan = elan * 0.35 + (cible - gonfle) * 0.8; gonfle += elan; if (Math.abs(elan) < 0.02 && Math.abs(cible - gonfle) < 0.02) { gonfle = cible; elan = 0; } }

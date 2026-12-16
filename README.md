@@ -23,3 +23,11 @@ La page s'ouvre sur http://localhost:5173. `npm run build` régénère `app.js`,
 | `src/diable.js` | Couleurs et shaders du présentateur |
 | `src/decor.js` | Damier, flammes, coulures |
 | `src/gonfle.js`, `src/alphabet.js` | Logo, lettres, bulle, champ, bouton |
+| `src/studio.js` | L'écran photo : caméra, prise, garder ou refaire |
+| `src/portrait.js` | Le filtre encre et aquarelle appliqué au visage |
+
+## La photo du joueur
+
+Elle reste sur le téléphone, dans le `sessionStorage` de l'onglet : elle survit à un rechargement et disparaît quand l'onglet est fermé. Rien n'est envoyé.
+
+Pour la suite du jeu, `joueur` (exporté par `src/studio.js`) contient `brut`, le carré d'origine de 384 px, et `dessin`, la version encrée. Le visage est cadré dans l'ovale `OVALE` de `src/portrait.js`.

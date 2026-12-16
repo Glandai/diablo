@@ -39,13 +39,17 @@ function sprite(car, nom, taille) {
   let av;
   if (L) av = (L.l - 1) * ux + u * (s.e + 0.62); else if (car === ' ') av = u * 2.9; else { mesure.font = `${taille * 0.86}px system-ui, sans-serif`; av = mesure.measureText(car).width + u * 0.5; }
   const l = av + m * 2, h = u * 10 + m * 1.6, base = m + u * 7.6, q = hasard(graine(car + Math.round(taille)));
-  const traits = L && L.t.map((t) => souple(t.map(([x, y], i) => [x * ux + (i && L.l > 2 ? (q() - 0.5) * u * 0.34 : 0), (y - 7) * u + (L.l > 2 ? (q() - 0.5) * u * 0.3 : 0)])));
-  const ecrit = (x, c, plus = 0, dx = 0, dy = 0) => {
-    x.save(); x.translate(m + u * (s.e + 0.62) / 2 + dx, base + dy); x.strokeStyle = x.fillStyle = c; x.lineCap = x.lineJoin = 'round'; x.lineWidth = u * (s.e + plus * 2);
-    if (traits) for (const t of traits) x.stroke(t); else { x.font = `${taille * 0.86}px system-ui, sans-serif`; x.fillText(car, -u * 0.5, 0); }
-    x.restore();
+  // on mesure beaucoup de tailles avant de choisir : la lettre n'est dessinée qu'à sa première pose
+  const faire = () => {
+    const traits = L && L.t.map((t) => souple(t.map(([x, y], i) => [x * ux + (i && L.l > 2 ? (q() - 0.5) * u * 0.34 : 0), (y - 7) * u + (L.l > 2 ? (q() - 0.5) * u * 0.3 : 0)])));
+    const ecrit = (x, c, plus = 0, dx = 0, dy = 0) => {
+      x.save(); x.translate(m + u * (s.e + 0.62) / 2 + dx, base + dy); x.strokeStyle = x.fillStyle = c; x.lineCap = x.lineJoin = 'round'; x.lineWidth = u * (s.e + plus * 2);
+      if (traits) for (const t of traits) x.stroke(t); else { x.font = `${taille * 0.86}px system-ui, sans-serif`; x.fillText(car, -u * 0.5, 0); }
+      x.restore();
+    };
+    return couches(l, h, s, ecrit, u);
   };
-  r = { av, m, l, h, base, ...couches(l, h, s, ecrit, u) }; sprites.set(cle, r); return r;
+  r = { av, m, l, h, base, faire }; sprites.set(cle, r); return r;
 }
 const mesure = document.createElement('canvas').getContext('2d');
 // Couches d'une lettre : halo, contour noir, puis l'encre avec son ombre et son reflet.
@@ -61,7 +65,7 @@ function couches(l, h, s, ecrit, u) {
   }
   r.plein = c; return r;
 }
-const pose = (x, g, quoi) => { const im = g.s[quoi]; if (!im) return; x.save(); x.translate(g.x + g.s.av / 2 + (g.ox || 0), g.y + (g.oy || 0)); x.rotate(g.rot || 0); const k = g.k ?? 1; x.scale(k, k); x.drawImage(im, -g.s.av / 2 - g.s.m, -g.s.base, g.s.l, g.s.h); x.restore(); };
+const pose = (x, g, quoi) => { if (g.s.faire) { Object.assign(g.s, g.s.faire()); g.s.faire = null; } const im = g.s[quoi]; if (!im) return; x.save(); x.translate(g.x + g.s.av / 2 + (g.ox || 0), g.y + (g.oy || 0)); x.rotate(g.rot || 0); const k = g.k ?? 1; x.scale(k, k); x.drawImage(im, -g.s.av / 2 - g.s.m, -g.s.base, g.s.l, g.s.h); x.restore(); };
 // Chaque lettre recouvre un peu la précédente, contour compris.
 const enchainer = (x, L) => { for (const g of L) { pose(x, g, 'bord'); pose(x, g, 'plein'); } };
 
@@ -153,11 +157,11 @@ function composer(texte, lmax, hmax) {
   }
 }
 export function preparerBulle(texte, l, h) { return composer(texte, l - 64, h - 54); }
-export function bulle(x, l, h, t, b, vus, souffle) {
+export function bulle(x, l, h, t, b, vus, souffle, sansQueue = false) {
   const a = Math.max(70, b.l / 2 + 22), H = Math.max(26, b.h / 2 + 11), cx = l / 2, bas = h - 24, cy = bas - H;
   x.save(); x.translate(cx, bas); x.scale(souffle, 2 - souffle > 0.4 ? souffle : 1); x.translate(-cx, -bas);
   const q = new Path2D(`M${cx - 4} ${bas - 8} Q${cx + 6} ${bas + 8} ${cx - 2 + Math.sin(t * 1.6) * 2} ${bas + 18} Q${cx + 22} ${bas + 10} ${cx + 26} ${bas - 8}Z`);
-  coussin(x, cx, cy, Math.min(a, l / 2 - 12), H, t, 1.4, { clair: C.os, ombre: C.osO, queue: q, relief: 4 });
+  coussin(x, cx, cy, Math.min(a, l / 2 - 12), H, t, 1.4, { clair: C.os, ombre: C.osO, queue: sansQueue ? null : q, relief: 4 });
   flotter(b.L, t, 0.7);
   const L = b.L.slice(0, vus).map((g, i) => ({ ...g, x: g.x + cx, y: g.y + cy - 1, k: [1.5, 1.25, 1.1][Math.floor((vus - 1 - i) / 2)] ?? 1 }));
   enchainer(x, L);
@@ -206,7 +210,7 @@ function bloc(x, x0, y0, x1, y1, t, g, { clair, haut, grain, tranche, reflet, ce
 export function champ(x, l, h, t, { valeur, invite, actif, curseur }) {
   const cx = l / 2, cy = h / 2 - 2;
   bloc(x, 14, 12, l - 14, h - 12, t, 41, { clair: C.encre, haut: '#33201c', grain: '#5a2a24', tranche: '#4d1d18', reflet: 'rgba(240,222,182,.36)', cerne: actif ? C.jaune : C.rouge, relief: 6 });
-  const nom = valeur ? 'saisie' : 'invite', max = l - 84; let T = 42, m = mot(valeur || invite, nom, T);
+  const nom = valeur ? 'saisie' : 'invite', max = l - 72; let T = 42, m = mot(valeur || invite, nom, T);
   while (m.l > max && T > 14) { T -= 2; m = mot(valeur || invite, nom, T); }
   flotter(m.L, t, 1); for (const g of m.L) { g.x += cx - m.l / 2; g.y += cy + T * 0.33; }
   enchainer(x, m.L);
@@ -226,6 +230,65 @@ export function jouer(x, l, h, t, { gonfle, appuye }) {
   const m = mot('JOUER', pret ? 'bouton' : 'boutonVide', 52 * (0.92 + 0.08 * Math.min(gonfle, 1.2)), { ecart: 0.13, angle: 0.06 });
   flotter(m.L, t, pret ? 1.4 : 0.4); for (const g of m.L) { g.x += cx - m.l / 2; g.y += h / 2 + 12 + d - (pret ? 1 : 0); }
   for (const g of m.L) pose(x, g, 'plein');
+}
+
+/* ---------- Photo du joueur ---------- */
+// Deux cornes plantées derrière le cadre, comme sur le O du logo.
+function cornes(x, cx, y, ecart, b, h) {
+  for (const s of [-1, 1]) {
+    x.save(); x.translate(cx + s * ecart, y); x.scale(-s, 1);
+    const p = new Path2D(`M${b} ${h * 0.2} C${b * 0.9} ${-h * 0.4} ${-b * 0.1} ${-h * 0.5} ${-b * 0.55} ${-h} C${-b * 1.9} ${-h * 0.6} ${-b * 1.5} ${-h * 0.15} ${-b} ${h * 0.2}Z`);
+    x.lineJoin = 'round'; x.strokeStyle = C.os; x.lineWidth = b * 1.1; x.stroke(p); x.strokeStyle = C.noir; x.lineWidth = b * 0.62; x.stroke(p);
+    x.fillStyle = C.rouge; x.fill(p); x.save(); x.clip(p); x.translate(b * 0.75, h * 0.12); x.fillStyle = C.rougeO; x.fill(p); x.restore(); x.restore();
+  }
+}
+function appareil(x, cx, cy, k) {
+  x.save(); x.translate(cx, cy); x.scale(k, k); x.lineJoin = x.lineCap = 'round'; x.strokeStyle = C.noir; x.lineWidth = 3.4;
+  const corps = new Path2D('M-17 -8 Q-17 -11 -14 -11 L-8.5 -11.5 L-6 -16 Q-5 -17 -3.6 -17 L4.4 -16.6 Q6 -16.5 6.6 -15 L8.6 -11 L14.5 -10.6 Q17.4 -10.4 17.2 -7.4 L16.6 9 Q16.4 12 13.4 12 L-14 12.4 Q-17 12.4 -17 9.4Z');
+  x.stroke(corps); x.fillStyle = C.os; x.fill(corps); x.save(); x.clip(corps); x.fillStyle = C.osO; x.fillRect(-20, 6.5, 40, 10); x.restore();
+  for (const [r, c] of [[8.2, C.noir], [5.8, C.rouge], [2.6, C.noir]]) { x.fillStyle = c; x.beginPath(); x.ellipse(0, 1, r, r * 0.97, 0, 0, 7); x.fill(); }
+  x.fillStyle = C.os; x.beginPath(); x.ellipse(-2.6, -1.8, 1.5, 1.1, -0.6, 0, 7); x.fill(); x.fillStyle = C.jaune; x.beginPath(); x.ellipse(12, -6.4, 1.8, 1.6, 0, 0, 7); x.fill();
+  x.restore();
+}
+// Le petit cadre à côté du pseudo. Vide : un appareil photo. Plein : la tête du joueur.
+export function vignette(x, l, h, t, { image, appuye }) {
+  const m = 22, cx = l / 2, cy = h / 2, d = appuye ? 4 : 0; x.save(); x.translate(cx, cy + d); x.rotate(-0.05 + Math.sin(t * 1.3) * 0.012); x.translate(-cx, -cy);
+  cornes(x, cx, m + 4, l * 0.17, 5, 15);
+  if (!image) { bloc(x, m, m, l - m, h - m, t, 61, { clair: C.cendre, haut: '#4a1d1a', grain: '#6e2c22', tranche: '#25100d', reflet: 'rgba(240,222,182,0)', cerne: C.rouge, relief: 6 - d }); appareil(x, cx, cy, 1.02 + Math.sin(t * 2.2) * 0.02); } else tirage(x, m, m, l - m, h - m, t, 61, image, 3.5, 0.09);
+  x.restore();
+}
+// Une photo dans un cadre à la main : liseré crème, trait noir, image coupée au trait.
+// `serre` : part de l'image rognée de chaque côté, pour cadrer sur la tête.
+function tirage(x, x0, y0, x1, y1, t, g, image, e, serre = 0) {
+  const r = Math.min(22, (y1 - y0) * 0.2), k = (n) => cadre(x0 + n, y0 + n, x1 - n, y1 - n, Math.max(3, r - n), g, t);
+  x.lineJoin = 'round'; x.save(); x.translate(0, e * 0.9); x.fillStyle = C.noir; x.strokeStyle = C.noir; x.lineWidth = e; x.stroke(k(0)); x.fill(k(0)); x.restore();
+  x.strokeStyle = C.noir; x.lineWidth = e; x.stroke(k(0)); x.fillStyle = C.os; x.fill(k(0)); x.fillStyle = C.noir; x.fill(k(e));
+  x.save(); x.clip(k(e * 1.75)); x.imageSmoothingQuality = 'high'; if (image) { const c = image.width, s = c * serre; x.drawImage(image, s, s, c - s * 2, c - s * 2, x0, y0, x1 - x0, y1 - y0); } x.restore();
+}
+// Le grand cadre de l'écran photo. `flash` : 1 = blanc, 0 = rien. `guide` : l'ovale où mettre sa tête.
+export function viseur(x, l, h, t, { image, flash = 0, guide }) {
+  const m = 26, c = Math.min(l, h) - m * 2, x0 = (l - c) / 2, y0 = h - m * 0.6 - c, cx = l / 2;
+  cornes(x, cx, y0 + 8, c * 0.2, c * 0.034, c * 0.115); tirage(x, x0, y0, x0 + c, y0 + c, t, 83, image, 6);
+  if (!image) appareil(x, cx, y0 + c / 2, c / 90);
+  if (guide) {
+    x.setLineDash([c * 0.045, c * 0.04]); x.lineDashOffset = -t * 9; x.lineCap = 'round';
+    for (const [e, k] of [[7, C.noir], [3.2, C.os]]) { x.strokeStyle = k; x.lineWidth = e; x.beginPath(); x.ellipse(x0 + c * guide.x, y0 + c * guide.y, c * guide.rx, c * guide.ry, 0, 0, 6.2832); x.stroke(); }
+    x.setLineDash([]);
+  }
+  if (flash > 0) { x.globalAlpha = flash; x.fillStyle = '#fff3d6'; x.fill(cadre(x0 + 6, y0 + 6, x0 + c - 6, y0 + c - 6, 16, 83, t)); x.globalAlpha = 1; }
+}
+// Un bouton dessiné, jaune ou sombre, avec le mot de son choix.
+export function bouton(x, l, h, t, { texte, sombre, appuye, grain = 23 }) {
+  const d = appuye ? 7 : 0, g = graine(texte) % 97;
+  bloc(x, 14, 11, l - 14, h - 11, t, grain + g, sombre
+    ? { clair: C.encre, haut: '#33201c', grain: '#5a2a24', tranche: '#4d1d18', reflet: 'rgba(240,222,182,.36)', cerne: C.rouge, relief: 10, enfonce: d }
+    : { clair: C.jaune, haut: '#f7c552', grain: '#c96512', tranche: '#9c3d0e', reflet: '#fff0cb', relief: 13, enfonce: d });
+  const nom = sombre ? 'saisie' : 'bouton', o = { ecart: 0.11, angle: 0.05 }; let T = 46, m = mot(texte, nom, T, o); while (m.l > l - 60 && T > 14) { T -= 2; m = mot(texte, nom, T, o); }
+  flotter(m.L, t, 1); for (const q of m.L) { q.x += l / 2 - m.l / 2; q.y += h / 2 - 5 + T * 0.33 + d; } for (const q of m.L) pose(x, q, 'plein');
+}
+export function croix(x, l, h, t, { appuye }) {
+  const cx = l / 2, cy = h / 2 + (appuye ? 2 : 0), r = 8.5, w = Math.sin(t * 2) * 0.5; x.lineCap = 'round';
+  for (const [e, k] of [[13, C.noir], [6, C.os]]) { x.strokeStyle = k; x.lineWidth = e; x.beginPath(); x.moveTo(cx - r, cy - r + w); x.lineTo(cx + r, cy + r); x.moveTo(cx + r - w, cy - r); x.lineTo(cx - r, cy + r + w); x.stroke(); }
 }
 
 /* ---------- Éclats derrière le diable quand il change de pose ---------- */

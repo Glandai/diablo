@@ -21,5 +21,20 @@ export const REPLIQUES = [
   ['hanches', 'Règle un : je *gagne*. Règle deux : voir règle un.'],
   ['hanches', 'Je présente, je juge, je *ricane*. Un vrai métier.'],
 ];
+// Après la photo
+export const TRONCHES = [
+  ['triomphe', 'Quelle *tronche* ! Celle-là, je la garde au chaud.'],
+  ['hanches', "J'ai vu *pire*. Pas souvent, mais j'ai vu pire."],
+  ['pointe', 'Parfait. Je sais enfin qui *punir* en premier.'],
+  ['reflechit', "Cette tête... On ne s'est pas croisés au *tribunal* ?"],
+];
+// L'écran photo
+export const STUDIO = {
+  attente: 'Autorise la *caméra*. Promis, je ne mords pas.',
+  direct: 'Mets ta *tête* dans le cadre. Et ta pire grimace.',
+  pris: '*Magnifique.* Enfin... je me comprends.',
+  refus: 'Caméra *refusée*. Donne-moi une photo, alors.',
+  absente: 'Pas de *caméra* ici. Donne-moi une photo.',
+};
 export const ACCUEIL = ['accueil', "Écris ton *pseudo*... si tu l'oses."];
 export const BIENTOT = (pseudo) => ['triomphe', `*${pseudo.replaceAll(' ', '* *')}* ! Je te garde une place au *chaud*. Bientôt.`];
