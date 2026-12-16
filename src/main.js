@@ -1,7 +1,7 @@
 import { Diable } from './diable.js';
 import { Decor } from './decor.js';
 import { NOMS } from './poses.js';
-import { REPLIQUES, VANNES, ACCUEILS, LENTEUR, TRONCHES, CHOIX, CODE, CREATION, RECHERCHE, ECHECS } from './repliques.js';
+import { REPLIQUES, VANNES, CUL, ACCUEILS, LENTEUR, TRONCHES, CHOIX, CODE, CREATION, RECHERCHE, ECHECS } from './repliques.js';
 import { PIXEL, toile } from './pixel.js';
 import * as G from './gonfle.js';
 import * as studio from './studio.js';
@@ -28,7 +28,7 @@ const replique = { texte: '', compo: null, vus: 0, age: 0 };
 let chute = null, minuterie = 0;
 function dire([pose, texte, poseChute, fin]) {
   clearTimeout(minuterie); chute = fin ? [poseChute, fin] : null; calmer();
-  if (chute) minuterie = setTimeout(() => chute && dire(chute), 1500 + texte.length * 32); // le temps de lire, et d'imaginer le pire
+  if (chute) minuterie = setTimeout(() => chute && dire(chute), 700 + texte.length * 26); // juste le temps de lire
   Object.assign(replique, { texte, vus: calme.matches ? 999 : 0, age: 0 });
   replique.compo = G.preparerBulle(texte, ...T.bulle);
   $('replique').textContent = texte.replaceAll('*', '');
@@ -37,11 +37,12 @@ function dire([pose, texte, poseChute, fin]) {
   pas(performance.now());
 }
 const bonjour = () => ACCUEILS[(Math.random() * ACCUEILS.length) | 0];
-let sac = [];
+const sacs = []; let tour = 0;
 function auHasard() {
   if (chute) return chute; // impatient : la chute tombe tout de suite
   // On vide le sac avant de répéter une réplique, et on change toujours de position.
-  if (!sac.length) sac = [...REPLIQUES, ...VANNES].map((r) => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  // Une vanne limite, une blague de cul, une insulte, et on recommence.
+  const L = [VANNES, CUL, REPLIQUES], k = tour++ % L.length, tout = L[k], sac = (sacs[k] ||= []); if (!sac.length) sac.push(...tout.map((r) => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map((x) => x[1]));
   const i = sac.findIndex(([pose]) => pose !== diable?.pose);
   return sac.splice(Math.max(0, i), 1)[0];
 }
