@@ -385,10 +385,6 @@ export function carte(x, l, h, t, { jeu, g, appuye, tour = 1, penche = 0 }) {
   if (jeu.vrai) { legende(x, w, bas, e, jeu); x.restore(); return; }
   let T = Math.round((e - bas) * 0.72), n = mot(jeu.nom, 'bouton', T, { ecart: 0.08 }); while (n.l > w - 18 * k && T > 10) { T--; n = mot(jeu.nom, 'bouton', T, { ecart: 0.08 }); }
   for (const q of n.L) { q.x += w / 2 - n.l / 2; q.y += (bas + e) / 2 + T * 0.32; pose(x, q, 'plein'); }
-  if (!jeu.pret) { // tampon
-    const S = Math.max(12, 13 * k), o = mot('Bientôt', 'saisie', S), L = o.l + S, y = S * 0.9 + 4 * k; x.translate(L / 2 - 1 * k, y); x.rotate(-0.09); x.fillStyle = C.noir; x.fill(cadre(-L / 2 - 2, -S * 0.75 - 2, L / 2 + 2, S * 0.75 + 2, 6, g + 3, t)); x.fillStyle = C.rouge; x.fill(cadre(-L / 2, -S * 0.75, L / 2, S * 0.75, 5, g + 3, t));
-    for (const q of o.L) { q.x -= o.l / 2; q.y += S * 0.36; pose(x, q, 'plein'); }
-  }
   x.restore();
 }
 // Le code de la partie : une tuile par lettre. `curseur` : la case qui attend une lettre.
@@ -403,6 +399,14 @@ export function tuiles(x, l, h, t, { code, n, curseur = -1 }) {
     else if (i === curseur && Math.floor(t * 2) % 2 === 0) { x.fillStyle = C.jaune; x.beginPath(); x.roundRect(a + c / 2 - 2.5, y0 + c * 0.26, 5, c * 0.48, 2.5); x.fill(); }
   }
 }
+// Le bouton du QR code : ses trois gros carrés, et quelques cases.
+export function qrBouton(x, l, h, t, { appuye }) {
+  const d = appuye ? 3 : 0, e = cadre(5, 4 + d, l - 5, h - 8 + d, 8, 14, t, 1), c = (Math.min(l, h) - 26) / 7, X = (l - c * 7) / 2, Y = (h - 4 - c * 7) / 2 + d; x.lineJoin = 'round'; x.fillStyle = x.strokeStyle = C.noir; x.lineWidth = 5;
+  x.save(); x.translate(0, 4 - d); x.stroke(e); x.fill(e); x.restore(); x.stroke(e); x.fillStyle = C.os; x.fill(e); x.fillStyle = C.noir;
+  for (const [a, b] of [[0, 0], [4, 0], [0, 4]]) { x.fillRect(X + a * c, Y + b * c, c * 3, c * 3); x.fillStyle = C.os; x.fillRect(X + (a + 0.8) * c, Y + (b + 0.8) * c, c * 1.4, c * 1.4); x.fillStyle = C.noir; }
+  x.fillStyle = C.rouge; for (const [a, b] of [[4, 4], [6, 4], [5, 5], [4, 6], [6, 6]]) x.fillRect(X + a * c, Y + b * c, c, c);
+}
+export function panneau(x, x0, y0, x1, y1, t) { const e = cadre(x0, y0, x1, y1, 12, 33, t, 1.2); x.lineJoin = 'round'; x.strokeStyle = C.noir; x.lineWidth = 16; x.stroke(e); x.strokeStyle = C.rouge; x.lineWidth = 8; x.stroke(e); x.fillStyle = C.os; x.fill(e); }
 export function retour(x, l, h, t, { appuye }) {
   const cx = l / 2 + (appuye ? -2 : 0), cy = h / 2, w = Math.sin(t * 2) * 0.6; x.lineCap = x.lineJoin = 'round';
   for (const [e, k] of [[13, C.noir], [6, C.os]]) { x.strokeStyle = k; x.lineWidth = e; x.beginPath(); x.moveTo(cx + 12, cy + w); x.lineTo(cx - 11, cy); x.moveTo(cx - 3, cy - 9); x.lineTo(cx - 12, cy + w); x.lineTo(cx - 3, cy + 9); x.stroke(); }

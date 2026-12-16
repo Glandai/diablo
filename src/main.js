@@ -1,11 +1,12 @@
 import { Diable } from './diable.js';
 import { Decor } from './decor.js';
 import { NOMS } from './poses.js';
-import { REPLIQUES, VANNES, CUL, ACCUEILS, LENTEUR, TRONCHES, CHOIX, CODE, CREATION, RECHERCHE, ECHECS } from './repliques.js';
+import { REPLIQUES, VANNES, CUL, ACCUEILS, LENTEUR, TRONCHES, CHOIX, SANS_PHOTO, INVITE, CODE, CREATION, RECHERCHE, ECHECS } from './repliques.js';
 import { PIXEL, toile } from './pixel.js';
 import * as G from './gonfle.js';
 import * as studio from './studio.js';
 import * as salon from './salon.js';
+import { invitation } from './scan.js';
 import { BANC, demarrer } from './essai.js';
 import { verifier } from './version.js';
 import { nettoyer, LONGUEUR } from './reseau.js';
@@ -41,7 +42,8 @@ function dire([pose, texte, poseChute, fin, question = '']) {
 function composerReplique() { const { texte, question } = replique; replique.compo = question ? G.preparerChute(question, texte, ...T.bulle) : G.preparerBulle(texte, ...T.bulle); }
 // On laisse la chute se lire : pendant une seconde, toucher le diable le secoue sans passer à la suite.
 function toucher() { if (performance.now() < finChute) diable?.changer(diable.pose, true); else dire(auHasard()); }
-const bonjour = () => ACCUEILS[(Math.random() * ACCUEILS.length) | 0];
+let invite = BANC ? '' : invitation();
+const bonjour = () => { const L = invite ? INVITE : ACCUEILS; return L[(Math.random() * L.length) | 0]; };
 const sacs = []; let tour = 0;
 function auHasard() {
   if (chute) return chute; // elle n'arrive jamais toute seule : chacun lit à son rythme
@@ -113,9 +115,10 @@ $('bulle').addEventListener('pointerdown', (e) => { if (!e.button) toucher(); })
 zone.addEventListener('click', () => { if (performance.now() - contact > 900) toucher(); });
 
 /* ---------- Photo ---------- */
-let tronches = [...TRONCHES];
-studio.preparer(() => { const i = (Math.random() * tronches.length) | 0; dire(tronches.splice(i, 1)[0]); if (!tronches.length) tronches = [...TRONCHES]; },
-  () => { $('portrait').setAttribute('aria-label', studio.joueur.dessin ? 'Changer ta photo' : 'Prendre ta photo'); dessinerVignette(tic); });
+// Elle est obligatoire : « Jouer » ouvre l'écran photo tant qu'il n'y en a pas, et enchaîne dès qu'elle est gardée.
+let tronches = [...TRONCHES], veutJouer = false;
+studio.preparer(() => { if (veutJouer) return continuer(); const i = (Math.random() * tronches.length) | 0; dire(tronches.splice(i, 1)[0]); if (!tronches.length) tronches = [...TRONCHES]; },
+  () => { $('portrait').setAttribute('aria-label', studio.joueur.dessin ? 'Changer ta photo' : 'Prendre ta photo'); dessinerVignette(tic); if (veutJouer && !studio.joueur.dessin) { veutJouer = false; dire(SANS_PHOTO[(Math.random() * SANS_PHOTO.length) | 0]); } });
 for (const [e, v] of [['pointerdown', true], ['pointerup', false], ['pointerleave', false], ['pointercancel', false]]) $('portrait').addEventListener(e, () => { vignetteAppuyee = v; dessinerVignette(tic); });
 
 /* ---------- Pseudo et bouton ---------- */
@@ -125,10 +128,13 @@ const appui = (v) => () => { appuye = v && !bouton.disabled; dessinerBouton(tic)
 bouton.addEventListener('pointerdown', appui(true));
 for (const e of ['pointerup', 'pointerleave', 'pointercancel']) bouton.addEventListener(e, appui(false));
 ETAPES.pseudo.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const nom = pseudo.value.trim(); if (!nom) return;
-  pseudo.blur(); aller('choix'); dire(CHOIX(nom, studio.joueur.dessin)); salon.chauffer().catch(() => {});
+  e.preventDefault(); if (!pseudo.value.trim()) return; pseudo.blur(); salon.chauffer().catch(() => {});
+  if (studio.joueur.dessin) continuer(); else { veutJouer = true; studio.ouvrir(); }
 });
+function continuer() { veutJouer = false; const nom = pseudo.value.trim(); if (!nom) return;
+  // arrivé par le QR code : on entre tout droit, une seule fois ; si ça rate, le code est déjà écrit
+  if (invite) { code.value = invite; invite = ''; aller('code'); entrer(code.value); return; }
+  aller('choix'); dire(CHOIX(nom)); }
 
 /* ---------- Créer ou rejoindre ---------- */
 function aller(e) { etape = e; gros = null; for (const k in ETAPES) ETAPES[k].hidden = k !== e; $('retour').hidden = e === 'pseudo'; mesurer(); }
@@ -138,10 +144,10 @@ async function entrer(c) {
   try { await salon.entrer(c, { nom: pseudo.value.trim(), dessin: studio.joueur.dessin }); } catch (e) { if (e.message === 'annule') return; dire(ECHECS[e.message] ?? ECHECS.reseau); }
   occuper(false);
 }
-salon.preparer((raison) => { if (diable) placer(zone); code.value = ''; occuper(false); aller('choix'); dire(raison ? ECHECS[raison] : CHOIX(pseudo.value.trim(), studio.joueur.dessin)); });
+salon.preparer((raison) => { if (diable) placer(zone); code.value = ''; occuper(false); aller('choix'); dire(raison ? ECHECS[raison] : CHOIX(pseudo.value.trim())); });
 $('creer').addEventListener('click', () => entrer(''));
 $('rejoindre').addEventListener('click', () => { aller('code'); occuper(false); dire(CODE); code.focus({ preventScroll: true }); });
-$('retour').addEventListener('click', () => { salon.annuler(); occuper(false); if (etape === 'code') { code.blur(); aller('choix'); dire(CHOIX(pseudo.value.trim(), studio.joueur.dessin)); } else { aller('pseudo'); dire(bonjour()); } });
+$('retour').addEventListener('click', () => { salon.annuler(); occuper(false); if (etape === 'code') { code.blur(); aller('choix'); dire(CHOIX(pseudo.value.trim())); } else { aller('pseudo'); dire(bonjour()); } });
 code.addEventListener('input', () => { code.value = nettoyer(code.value); occuper(occupe); dessinerSuite(tic); });
 for (const e of ['focus', 'blur']) code.addEventListener(e, () => { if (etape === 'code') dessinerSuite(tic); });
 // on écrit toujours à la suite : toucher une case ne déplace pas le curseur

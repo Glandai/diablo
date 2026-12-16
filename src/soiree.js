@@ -63,11 +63,11 @@ function choisir(id) {
 }
 export function pied() {
   if (!vue || tiroir) return null; const { q, phase, hote } = vue;
-  if (phase === 'recit') return hote ? { texte: 'LA SUITE' } : null; if (phase === 'debat') return hote ? { texte: 'ON VOTE' } : null; if (phase === 'fin') return hote ? { texte: 'REJOUER' } : null;
+  if (phase === 'recit') return hote ? { texte: 'LA SUITE' } : null; if (phase === 'debat') return hote ? { texte: 'ON VOTE' } : null; if (phase === 'fin') return hote ? { texte: 'CHOIX DES JEUX' } : null;
   if (!q || q.fait) return null; if (q.type === 'pion' && q.blanc && !sel.length) return { texte: 'VOTE BLANC', sombre: true }; if (q.type === 'pion') return { texte: 'VALIDER', inactif: sel.length !== (q.nb ?? 1) }; if (q.type === 'ok') return { texte: String(q.bouton ?? 'OK'), inactif: q.fiche && !retournee }; return null;
 }
 export function appuyer() { const p = pied(); if (!p || p.inactif || performance.now() - debut < 500) return; const { phase } = vue; // un double appui ne répond pas à la question suivante
-  if (phase === 'recit' || phase === 'debat') moteur?.suite(); else if (phase === 'fin') lancer(lien); else jouer(true); }
+  if (phase === 'recit' || phase === 'debat') moteur?.suite(); else if (phase === 'fin') lien.partie.montrer('menu'); else jouer(true); }
 const retourner = () => { if (!vue?.q?.fiche || vue.q.fait) return; retournee = !retournee; pivot = 0; parler(); disposer(); };
 $('fiche').addEventListener('pointerdown', retourner); $('fiche').addEventListener('click', (e) => { if (!e.detail) retourner(); });
 

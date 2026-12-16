@@ -7,6 +7,7 @@ import * as soiree from './soiree.js';
 import { ROLES, ORDRE } from './club/roles.js';
 import { CELLULE, JEU } from './repliques.js';
 import { COTE } from './portrait.js';
+import * as scan from './scan.js';
 import { PIXEL, toile } from './pixel.js';
 import * as G from './gonfle.js';
 
@@ -17,6 +18,7 @@ export const ouvert = () => !boite.hidden;
 export const enMenu = () => ouvert() && ecran.nom !== 'cellule';
 export const flammes = () => !ouvert() || (enMenu() && ecran.nom !== 'jeu'); // en jeu, le décor du club les cache
 let ecran = { nom: 'cellule', jeu: null }, etape = 0, actionAppuyee = false, carteAppuyee = null;
+scan.brancher(() => { if (ouvert()) interfaces(tic); });
 export const preparer = (depart) => { auDepart = depart; };
 
 // Le modèle se charge dès qu'on s'approche, pour que l'entrée soit immédiate.
@@ -32,7 +34,7 @@ export async function entrer(code, { nom, dessin }) {
   const n = ++essai; partie?.finir(); const p = new Connexion({ surListe: (l) => { if (p === partie) actualiser(l); }, surEcran: (e) => { if (p === partie && ouvert()) montrer(e); }, surVue: (v) => { if (p === partie && ouvert() && ecran.nom === 'jeu') soiree.recevoir(v); }, surCoup: (id, c) => { if (p === partie) soiree.coupRecu(id, c); }, surFin: (r) => { if (p === partie) fermer(r); } }); partie = p; avant = []; dessins = new Map();
   try { await Promise.all([chauffer(), code ? p.rejoindre(code, { nom, tete: tete(dessin) }) : p.creer({ nom, tete: tete(dessin) })]); } catch (e) { if (!/^(inconnu|plein|bloque|reseau)$/.test(e.message)) console.error(e); p.finir(); if (n !== essai) throw new Error('annule'); partie = null; throw new Error(['inconnu', 'plein', 'bloque'].includes(e.message) ? e.message : 'reseau'); }
   if (n !== essai) { p.finir(); throw new Error('annule'); }
-  boite.hidden = false; document.querySelector('.jeu').inert = true; $('affiche-texte').textContent = 'Code de la partie : ' + [...p.code].join(' '); boite.classList.toggle('hote', p.hote); ecran = { nom: 'cellule', jeu: null }; cellule.peupler([]); disposer(); await actualiser(p.joueurs); if (p !== partie) return; if (p.ecran.nom !== 'cellule') montrer(p.ecran); garderEveille(); $('quitter').focus({ preventScroll: true });
+  boite.hidden = false; document.querySelector('.jeu').inert = true; scan.preparer(p.code); $('affiche-texte').textContent = 'Code de la partie : ' + [...p.code].join(' '); boite.classList.toggle('hote', p.hote); ecran = { nom: 'cellule', jeu: null }; cellule.peupler([]); disposer(); await actualiser(p.joueurs); if (p !== partie) return; if (p.ecran.nom !== 'cellule') montrer(p.ecran); garderEveille(); $('quitter').focus({ preventScroll: true });
 }
 export function annuler() { essai++; partie?.finir(); partie = null; }
 async function actualiser(liste) {
@@ -57,7 +59,7 @@ setInterval(() => {
 }, 1000);
 const lignes = () => (ecran.nom === 'jeu' || reglage() ? 5 : 3);
 function annoncer(s) { calmer(); phrase = s; vus = age = 0; compo = G.preparerBulle(s, $('annonce').clientWidth, $('annonce').clientHeight, lignes()); $('annonce-texte').textContent = s.replaceAll('*', ''); }
-export function fermer(raison) { essai++; const p = partie; partie = null; p?.finir(); soiree.arreter(); presents = []; boite.hidden = true; ecran = { nom: 'cellule', jeu: null }; document.querySelector('.jeu').inert = false; cellule?.peupler([]); veille?.release().catch(() => {}); veille = null; auDepart(raison); }
+export function fermer(raison) { essai++; scan.fermer(); const p = partie; partie = null; p?.finir(); soiree.arreter(); presents = []; boite.hidden = true; ecran = { nom: 'cellule', jeu: null }; document.querySelector('.jeu').inert = false; cellule?.peupler([]); veille?.release().catch(() => {}); veille = null; auDepart(raison); }
 
 // L'écran reste allumé : s'il s'éteint, le téléphone coupe la liaison.
 async function garderEveille() { try { veille = await navigator.wakeLock?.request('screen'); } catch { /* batterie faible ou navigateur ancien */ } }
@@ -75,7 +77,7 @@ $('quitter').addEventListener('click', () => {
 /* ---------- Les mini-jeux ---------- */
 let gardee = null; // les cartes choisies restent d'une partie à l'autre
 const cartes = JEUX.map((j, i) => {
-  const e = document.createElement('button'); e.type = 'button'; e.append(document.createElement('canvas')); e.setAttribute('aria-label', `${j.nom}. ${j.regle.replaceAll('*', '')}${j.pret ? '' : ' Bientôt.'}`); $('cartes').append(e);
+  const e = document.createElement('button'); e.type = 'button'; e.append(document.createElement('canvas')); e.setAttribute('aria-label', `${j.nom}. ${j.regle.replaceAll('*', '')}`); $('cartes').append(e);
   for (const [q, v] of [['pointerdown', i], ['pointerup', null], ['pointerleave', null], ['pointercancel', null]]) e.addEventListener(q, () => { carteAppuyee = v; if (enMenu()) interfaces(tic); });
   e.addEventListener('click', () => partie?.montrer('carte', j.id, gardee)); return e;
 });
@@ -94,12 +96,12 @@ function dessinerReglage(t) {
 export const vif = () => ouvert() && ecran.nom === 'jeu' && soiree.vif();
 const contexte = () => ({ partie, theatre, compo: cartesChoisies(), annoncer, redessiner: () => { if (ouvert()) interfaces(tic); } });
 $('action').addEventListener('click', () => {
-  if (ecran.nom === 'jeu') return soiree.appuyer(); if (ecran.nom !== 'carte' || !ecran.jeu.pret) return partie?.montrer('menu');
+  if (ecran.nom === 'jeu') return soiree.appuyer(); if (ecran.nom !== 'carte') return partie?.montrer('menu');
   const n = soiree.MIN - partie.joueurs.length; if (n > 0) return annoncer(JEU.manque(n)); const c = contexte(), id = ecran.jeu.id; partie.montrer('jeu', id); soiree.lancer(c);
 });
 function montrer({ nom, jeu: id, compo: choisie }) {
-  const j = jeu(id), n = (nom === 'carte' || (nom === 'jeu' && j?.pret)) && j ? nom : nom === 'menu' ? 'menu' : 'cellule'; if (n === ecran.nom && j === ecran.jeu) { ecran.compo = choisie; return interfaces(tic); }
-  if (n !== 'jeu') { soiree.arreter(); if (ecran.nom === 'jeu') cellule.peupler(presents); } ecran = { nom: n, jeu: n === 'menu' || n === 'cellule' ? null : j, compo: choisie }; disposer(); if (n === 'jeu') { if (!partie.hote) soiree.rejoindre(contexte()); return annoncer(JEU.ouverture); }
+  const j = jeu(id), n = (nom === 'carte' || nom === 'jeu') && j ? nom : nom === 'menu' ? 'menu' : 'cellule'; if (n === ecran.nom && j === ecran.jeu) { ecran.compo = choisie; return interfaces(tic); }
+  if (n !== 'cellule') scan.fermer(); if (n !== 'jeu') { soiree.arreter(); if (ecran.nom === 'jeu') cellule.peupler(presents); } ecran = { nom: n, jeu: n === 'menu' || n === 'cellule' ? null : j, compo: choisie }; disposer(); if (n === 'jeu') { if (!partie.hote) soiree.rejoindre(contexte()); return annoncer(JEU.ouverture); }
   annoncer(n === 'carte' ? j.regle + (reglage() && partie.hote ? JEU.touche : '') : n === 'menu' ? (partie.hote ? CELLULE.menu : CELLULE.attente(partie.joueurs.find((k) => k.id === 'hote')?.nom ?? '')) : CELLULE.retour); interfaces(tic);
 }
 function disposer() {
@@ -126,10 +128,11 @@ export function mesurer() {
 function interfaces(t, avancer = false) {
   const c = (e) => toile(e.querySelector('canvas'), ...taille(e));
   dessinerMenu(t);
-  const b = ecran.nom === 'jeu' ? soiree.pied() : !partie?.hote || ecran.nom === 'menu' ? null : ecran.nom === 'cellule' ? { texte: 'LES JEUX' } : ecran.jeu.pret ? { texte: 'LANCER' } : { texte: 'CHANGER', sombre: true };
+  const b = ecran.nom === 'jeu' ? soiree.pied() : !partie?.hote || ecran.nom === 'menu' ? null : ecran.nom === 'cellule' ? { texte: 'LES JEUX' } : { texte: 'LANCER' };
   $('action').hidden = !b; if (b) { $('action').disabled = !!b.inactif; if ($('action').ariaLabel !== b.texte) $('action').ariaLabel = b.texte; } if (ecran.nom === 'jeu') soiree.image(t, avancer);
   if (b) { const e = $('action'), d = [e.clientWidth + 28, e.clientHeight + 28]; G.bouton(toile(e.firstElementChild, ...d), ...d, t, { ...b, appuye: actionAppuyee && !b.inactif }); }
   if (!enMenu()) G.tuiles(c($('affiche')), ...taille($('affiche')), t, { code: partie?.code ?? '', n: LONGUEUR });
+  scan.image(t, presents.length);
   G.croix(c($('quitter')), ...taille($('quitter')), t, { appuye });
   if (compo) { age++; vus += Math.max(4, Math.ceil(compo.L.length / 5)); G.bulle(c($('annonce')), ...taille($('annonce')), t, compo, vus, [0.7, 1.1, 0.96, 1.02][age - 1] ?? 1, true); }
 }

@@ -37,7 +37,7 @@ function couper() { flux?.getTracks().forEach((p) => p.stop()); flux = null; vid
 function montrer() {
   portrait ??= new Portrait(); boite.hidden = false; document.querySelector('.jeu').inert = true;
 }
-function ouvrir() {
+export function ouvrir() {
   const r = $('portrait').getBoundingClientRect(); boite.style.setProperty('--x', r.left + r.width / 2 + 'px'); boite.style.setProperty('--y', r.top + r.height / 2 + 'px');
   // Sans caméra accessible (certaines applis, page non sécurisée) : le téléphone propose lui-même photo ou galerie.
   if (!navigator.mediaDevices?.getUserMedia) { fichier.click(); return; }

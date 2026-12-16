@@ -26,6 +26,7 @@ La page s'ouvre sur http://localhost:5173. `npm run build` régénère `app.js`,
 | `src/studio.js` | L'écran photo : caméra, prise, garder ou refaire |
 | `src/salon.js` | La cellule : entrée, liste des joueurs, code et annonces |
 | `src/cellule.js` | La 3D de la cellule : décor, prisonniers, visage et pseudo |
+| `src/scan.js` | Le QR code pour rejoindre (`?code=ABCD` dans l'adresse) |
 | `src/reseau.js` | La liaison entre téléphones |
 | `src/jeux.js` | Les cartes de mini-jeux : nom, règle, illustration |
 | `src/soiree.js` | Écran de jeu du « Club » |
@@ -35,12 +36,12 @@ La page s'ouvre sur http://localhost:5173. `npm run build` régénère `app.js`,
 
 ## La photo du joueur
 
-La photo d'origine reste sur le téléphone, dans le `sessionStorage` de l'onglet : elle survit à un rechargement et disparaît quand l'onglet est fermé. Seule la version dessinée part vers les téléphones de la même partie.
+La photo est obligatoire pour entrer dans une partie. L'originale reste sur le téléphone, dans le `sessionStorage` de l'onglet : elle survit à un rechargement et disparaît quand l'onglet est fermé. Seule la version dessinée part vers les téléphones de la même partie.
 
 Pour la suite du jeu, `joueur` (exporté par `src/studio.js`) contient `brut`, le carré d'origine de 384 px, et `dessin`, la version encrée. Le visage est cadré dans l'ovale `OVALE` de `src/portrait.js`.
 
 ## Le multijoueur
 
-Un joueur crée la partie et reçoit un code de 4 lettres ; jusqu'à 12 joueurs en tout. Les téléphones se parlent directement (WebRTC, via PeerJS). Le service public de PeerJS les met en relation, sans voir les pseudos ni les photos.
+Un joueur crée la partie et reçoit un code de 4 lettres et un QR code ; jusqu'à 12 joueurs en tout. Les téléphones se parlent directement (WebRTC, via PeerJS). Le service public de PeerJS les met en relation, sans voir les pseudos ni les photos.
 
 Il n'y a pas de serveur relais : si un réseau bloque la liaison directe (certaines 4G, Wi-Fi d'entreprise ou d'hôtel), il faut se mettre sur le même Wi-Fi. Un relais TURN s'ajoute dans `OPTIONS`, en haut de `src/reseau.js`.

@@ -158,7 +158,19 @@ export const STUDIO = {
   absente: "Pas de *caméra* ? T'es en 1840 ? Envoie une photo.",
 };
 // Après « Jouer »
-export const CHOIX = (nom, photo) => ['hanches', photo ? `${crie(nom)}. Tes parents ont *hésité* longtemps ? Bon : tu crées ou tu rejoins ?` : `${crie(nom)}, pas de photo ? C'est toi qui vois. Nous, on veut *pas* voir.`];
+export const CHOIX = (nom) => ['hanches', `${crie(nom)}. Tes parents ont *hésité* longtemps ? Bon : tu crées ou tu rejoins ?`];
+// Arrivé par le QR code : la partie l'attend déjà
+export const INVITE = [
+  ['accueil', "T'as *scanné*, donc t'as des potes. Je suis surpris. Ton pseudo ?"],
+  ['pointe', "Ils t'attendent dans la *cellule*. Enfin, ils ont dit « ah oui, c'est vrai ». Ton pseudo ?"],
+  ['triomphe', "*Bravo*, tu sais viser un carré. Maintenant, ton pseudo."],
+];
+// « Jouer » sans photo : l'écran photo s'ouvre ; s'il le referme, il n'entre pas.
+export const SANS_PHOTO = [
+  ['pointe', "Pas de *photo*, pas de jeu. Même moi j'ai dû montrer ma gueule."],
+  ['hanches', "La *photo* est obligatoire. On veut savoir qui on insulte."],
+  ['triomphe', "T'as *honte* ? T'as raison. Mais c'est photo ou dehors."],
+];
 export const CODE = ['pointe', "Le *code*. Quatre lettres. Comme « merde », mais en plus court."];
 export const CREATION = ['reflechit', "Deux secondes. Y a encore du *vomi* d'hier."];
 export const RECHERCHE = ['reflechit', "Je *cherche*. Mon stagiaire court. Il a pas de jambes."];
@@ -182,16 +194,16 @@ export const JEU = {
 };
 // Dans la cellule
 export const CELLULE = {
-  seul: "File le *code* à tes potes. Si t'en as pas, parle au mur. Il écoute.",
+  seul: "Fais scanner le *QR code* à tes potes. Si t'en as pas, parle au mur. Il écoute.",
   entre: (nom) => `Oh non. ${crie(nom)}. La moyenne du groupe vient de *chuter*.`,
   bienvenue: (nom) => `${crie(nom)}. Assieds-toi. Touche à *rien*, c'est de la location.`,
   retour: "Retour au *trou*. Vous nous avez manqué. Non.",
-  menu: "Choisis un *jeu*. Y en a un qui marche. On est une petite équipe.",
+  menu: "Choisis un *jeu*. Y en a un. On est une petite équipe.",
   attente: (nom) => `${crie(nom)} choisit. C'est comme ça que *l'Empire romain* est tombé.`,
   sort: (nom) => `${crie(nom)} s'est *barré*. On va pouvoir enfin en parler.`,
   // quand rien ne bouge
   lentSeul: ["T'as *zéro* pote, en fait. On est deux, du coup.", "Personne vient. Je peux *rester*, si tu veux. Non ? Ok.", "*Envoie* le code, putain. Ou va te coucher."],
   lentHote: ["Lance un *jeu*. Ils commencent à se parler. C'est affreux.", "On se fait *chier*. Même le décor s'emmerde, et c'est un mur.", "*Bouge-toi* ! Mon ex-femme était plus motivée, et elle me quittait !"],
   lentInvite: (nom) => [`${crie(nom)} fait *rien*. Comme au boulot, il paraît.`, "Profitez-en pour vous dire des trucs *sincères*. Je déconne. Buvez.", `Faites boire ${crie(nom)}. De l'eau. Puis le *reste*.`],
-  lentMenu: ["C'est *six* cartes. J'ai vu des huîtres décider plus vite.", "*Choisis* ! Cinq sont pas finies ! C'est pas compliqué !", "Prends « Le *club* ». Les autres, c'est des dessins. Voilà, je l'ai dit."],
+  lentMenu: ["Y a *une* carte. J'ai vu des huîtres décider plus vite.", "*Touche* la carte ! Y en a qu'une ! C'est pas un piège !", "Prends « Le *club* ». Les autres jeux sont morts à la naissance."],
 };

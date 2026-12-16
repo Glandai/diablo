@@ -11,7 +11,7 @@
   <link rel="icon" href="assets/icone.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icone.png">
   <link rel="preload" href="assets/diable.glb" as="fetch" crossorigin>
-  <link rel="stylesheet" href="style.css?v=043def932a">
+  <link rel="stylesheet" href="style.css?v=ee2233316d">
 </head>
 <body>
   <div class="decor" aria-hidden="true"><canvas id="decor"></canvas></div>
@@ -59,6 +59,7 @@
   <section class="salon" id="salon" aria-label="La cellule" hidden>
     <canvas id="cellule" aria-hidden="true"></canvas>
     <div class="affiche" id="affiche"><canvas aria-hidden="true"></canvas><p class="lu" id="affiche-texte"></p></div>
+    <button type="button" id="montrer-scan" aria-label="Montrer le QR code pour rejoindre"><canvas aria-hidden="true"></canvas></button>
     <button type="button" class="fermer" id="quitter" aria-label="Quitter la partie"><canvas aria-hidden="true"></canvas></button>
     <div class="annonce" id="annonce"><canvas aria-hidden="true"></canvas><p class="lu" id="annonce-texte" aria-live="polite"></p></div>
     <div class="cartes" id="cartes" role="group" aria-label="Les mini-jeux" hidden></div>
@@ -76,6 +77,7 @@
       <button type="button" id="fiche" aria-label="Retourner ta carte"><canvas aria-hidden="true"></canvas></button>
     </div>
     <div id="tiroir" role="button" tabindex="0" aria-label="Ta carte" hidden><canvas aria-hidden="true"></canvas></div>
+    <div id="scan" role="button" tabindex="0" aria-label="QR code pour rejoindre la partie. Toucher pour fermer." hidden><canvas aria-hidden="true"></canvas></div>
     <ul class="lu" id="joueurs" aria-label="Joueurs présents"></ul>
   </section>
   <section class="studio" id="studio" role="dialog" aria-modal="true" aria-label="Ta photo" hidden>
@@ -92,6 +94,6 @@
     <input type="file" id="fichier" accept="image/*" hidden>
   </section>
   <div class="pellicule" aria-hidden="true"><i></i><canvas id="poussiere"></canvas><b class="iris"></b></div>
-  <script type="module" src="app.js?v=043def932a"></script>
+  <script type="module" src="app.js?v=ee2233316d"></script>
 </body>
 </html>
