@@ -140,7 +140,7 @@ let avant = 0, feu = 0, lent = 0;
 function boucle(h) {
   requestAnimationFrame(boucle);
   // les flammes tournent à pleine vitesse (ou à 30 images/s si le téléphone peine)
-  const ecart = h - feu; if (!calme.matches && !salon.ouvert() && ecart >= (lent > 40 ? 30 : 14)) { feu = h; lent = Math.max(0, Math.min(60, lent + (ecart > 26 && ecart < 200 ? 1 : -0.5))); decor.image(h / 1000); }
+  const ecart = h - feu; if (!calme.matches && (!salon.ouvert() || salon.enMenu()) && ecart >= (lent > 40 ? 30 : 14)) { feu = h; lent = Math.max(0, Math.min(60, lent + (ecart > 26 && ecart < 200 ? 1 : -0.5))); decor.image(h / 1000); }
   const agite = diable?.presse || choc < 4 || replique.vus < (replique.compo?.L.length ?? 0) || (gonfle !== (bouton.disabled ? 0 : 1));
   studio.boucle(h);
   if (h - avant >= (agite ? ACTION : REPOS) - 4) pas(h);

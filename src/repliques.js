@@ -56,5 +56,7 @@ export const CELLULE = {
   seul: 'Donne ce *code* à tes complices.',
   entre: (nom) => `${crie(nom)} vient de se faire *coffrer*.`,
   bienvenue: (nom) => `Bienvenue au *trou*, ${crie(nom)}.`,
+  menu: 'Choisis votre *supplice*.',
+  attente: (nom) => `${crie(nom)} choisit votre *supplice*.`,
   sort: (nom) => `${crie(nom)} s'est *évadé*.`,
 };

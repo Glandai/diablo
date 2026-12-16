@@ -27,6 +27,7 @@ La page s'ouvre sur http://localhost:5173. `npm run build` régénère `app.js`,
 | `src/salon.js` | La cellule : entrée, liste des joueurs, code et annonces |
 | `src/cellule.js` | La 3D de la cellule : décor, prisonniers, visage et pseudo |
 | `src/reseau.js` | La liaison entre téléphones |
+| `src/jeux.js` | Les cartes de mini-jeux : nom, règle, illustration |
 | `src/portrait.js` | Le filtre encre et aquarelle appliqué au visage |
 
 ## La photo du joueur

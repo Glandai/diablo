@@ -17,7 +17,8 @@ const fiche = (j) => ({ id: String(j?.id ?? '').slice(0, 20), nom: texte(j?.nom)
 
 export class Partie {
   // `surListe(joueurs)` à chaque changement, `surFin(raison)` quand la partie s'arrête.
-  constructor({ surListe, surFin }) { this.surListe = surListe; this.surFin = surFin; this.joueurs = []; this.liens = new Map(); this.finie = false; this.hote = false; }
+  // `surEcran({ nom, jeu })` quand l'hôte change d'écran.
+  constructor({ surListe, surFin, surEcran }) { this.surListe = surListe; this.surFin = surFin; this.surEcran = surEcran; this.ecran = { nom: 'cellule', jeu: null }; this.joueurs = []; this.liens = new Map(); this.finie = false; this.hote = false; }
 
   /* ---------- Hôte ---------- */
   creer(moi) {
@@ -44,13 +45,15 @@ export class Partie {
         if (this.joueurs.length >= MAX) { c.send({ t: 'plein' }); setTimeout(() => c.close(), 800); return; }
         id = ancien ? ancien[0] : hasard(8, ALPHABET); const j = { ...fiche(m), id };
         this.joueurs.push(j); this.liens.set(id, { c, cle, vu: Date.now() });
-        c.send({ t: 'salon', toi: id, joueurs: this.joueurs }); this.diffuser({ t: 'arrive', joueur: j }, id); this.surListe(this.joueurs);
+        c.send({ t: 'salon', toi: id, joueurs: this.joueurs, ecran: this.ecran }); this.diffuser({ t: 'arrive', joueur: j }, id); this.surListe(this.joueurs);
       }
       const l = this.liens.get(id); if (l?.c === c) l.vu = Date.now();
     });
     const adieu = () => { if (id && this.liens.get(id)?.c === c) this.retirer(id); };
     c.on('close', adieu); c.on('error', adieu);
   }
+  // Tous les téléphones affichent le même écran que l'hôte.
+  montrer(nom, jeu = null) { if (!this.hote) return; this.ecran = { nom, jeu }; this.diffuser({ t: 'ecran', ecran: this.ecran }); this.surEcran(this.ecran); }
   retirer(id, muet = false) {
     const l = this.liens.get(id); this.liens.delete(id); l?.c.close(); this.joueurs = this.joueurs.filter((j) => j.id !== id);
     this.diffuser({ t: 'part', id }); if (!muet) this.surListe(this.joueurs);
@@ -75,7 +78,8 @@ export class Partie {
           this.vu = Date.now(); if (c !== this.lien) return;
           if (m?.t === 'plein') rate('plein');
           else if (m?.t === 'fin') this.finir('fin');
-          else if (m?.t === 'salon' && Array.isArray(m.joueurs)) { recu = true; clearTimeout(garde); this.moi = String(m.toi); this.joueurs = m.joueurs.slice(0, MAX).map(fiche); oui(); this.surListe(this.joueurs); }
+          else if (m?.t === 'salon' && Array.isArray(m.joueurs)) { recu = true; clearTimeout(garde); this.moi = String(m.toi); this.joueurs = m.joueurs.slice(0, MAX).map(fiche); this.ecran = { nom: String(m.ecran?.nom), jeu: String(m.ecran?.jeu) }; oui(); this.surListe(this.joueurs); this.surEcran(this.ecran); }
+          else if (m?.t === 'ecran') { this.ecran = { nom: String(m.ecran?.nom), jeu: String(m.ecran?.jeu) }; this.surEcran(this.ecran); }
           else if (m?.t === 'arrive') { const j = fiche(m.joueur); this.joueurs = [...this.joueurs.filter((k) => k.id !== j.id), j].slice(0, MAX); this.surListe(this.joueurs); }
           else if (m?.t === 'part') { this.joueurs = this.joueurs.filter((k) => k.id !== m.id); this.surListe(this.joueurs); }
         });

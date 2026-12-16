@@ -296,6 +296,29 @@ export function bouton(x, l, h, t, { texte, sombre, appuye, grain = 23 }) {
   const nom = sombre ? 'saisie' : 'bouton', o = { ecart: 0.11, angle: 0.05 }; let T = 46, m = mot(texte, nom, T, o); while (m.l > l - 60 && T > 14) { T -= 2; m = mot(texte, nom, T, o); }
   flotter(m.L, t, 1); for (const q of m.L) { q.x += l / 2 - m.l / 2; q.y += h / 2 - 5 + T * 0.33 + d; } for (const q of m.L) pose(x, q, 'plein');
 }
+// Une carte de mini-jeu. `tour` : 1 = face visible, -1 = dos ; entre les deux, elle pivote.
+export function carte(x, l, h, t, { jeu, g, appuye, tour = 1, penche = 0 }) {
+  const m = 10, w = l - m * 2, e = h - m * 2 - 5, r = Math.min(20, w * 0.1), k = w / 150, d = appuye ? 4 : 0;
+  x.save(); x.translate(l / 2, h / 2 + d); x.rotate(penche + Math.sin(t * 1.4 + g) * 0.008); x.scale(Math.max(0.04, Math.abs(tour)), 1); x.translate(-w / 2, -e / 2 - 2); x.lineJoin = x.lineCap = 'round';
+  const bord = cadre(0, 0, w, e, r, g, t); x.save(); x.translate(0, 6 - d); x.fillStyle = x.strokeStyle = C.noir; x.lineWidth = 5; x.fill(bord); x.stroke(bord); x.restore();
+  x.strokeStyle = C.noir; x.lineWidth = 6; x.stroke(bord); x.fillStyle = C.os; x.fill(bord);
+  if (tour < 0) { // le dos : un damier rouge et les cornes du diable
+    const z = cadre(7 * k, 7 * k, w - 7 * k, e - 7 * k, r * 0.7, g + 1, t), c = w / 6; x.save(); x.clip(z); x.fillStyle = C.rougeO; x.fillRect(0, 0, w, e); x.fillStyle = C.rouge;
+    for (let i = 0; i < 7; i++) for (let j = 0; j < e / c + 1; j++) if ((i + j) % 2) x.fillRect(i * c, j * c, c, c); x.restore(); x.strokeStyle = C.noir; x.lineWidth = 3; x.stroke(z); cornes(x, w / 2, e / 2 + 12 * k, w * 0.15, 10 * k, 34 * k); x.restore(); return;
+  }
+  const bas = e - Math.max(34, e * 0.22), z = cadre(8 * k, 8 * k, w - 8 * k, bas, r * 0.7, g + 1, t), A = Math.min(w - 26 * k, bas - 20 * k); x.save(); x.clip(z); x.fillStyle = jeu.fond[0]; x.fillRect(0, 0, w, e);
+  x.fillStyle = jeu.fond[1]; x.beginPath(); for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.2; x.moveTo(w / 2, bas / 2); x.lineTo(w / 2 + Math.cos(a) * w * 1.4, bas / 2 + Math.sin(a) * w * 1.4); x.lineTo(w / 2 + Math.cos(a + 0.35) * w * 1.4, bas / 2 + Math.sin(a + 0.35) * w * 1.4); } x.fill();
+  x.save(); x.translate(w / 2 - A / 2, (bas + 8 * k) / 2 - A / 2); x.scale(A / 100, A / 100);
+  jeu.dessin((tr, c, ep = 4) => { const p = new Path2D(tr); if (c) { x.fillStyle = c; x.fill(p); } if (ep) { x.strokeStyle = C.noir; x.lineWidth = ep; x.stroke(p); } }, t); x.restore(); x.restore();
+  x.strokeStyle = C.noir; x.lineWidth = 3.5; x.stroke(z);
+  let T = Math.round((e - bas) * 0.72), n = mot(jeu.nom, 'bouton', T, { ecart: 0.08 }); while (n.l > w - 18 * k && T > 10) { T--; n = mot(jeu.nom, 'bouton', T, { ecart: 0.08 }); }
+  for (const q of n.L) { q.x += w / 2 - n.l / 2; q.y += (bas + e) / 2 + T * 0.32; pose(x, q, 'plein'); }
+  if (!jeu.pret) { // tampon
+    const S = Math.max(12, 13 * k), o = mot('Bientôt', 'saisie', S), L = o.l + S, y = S * 0.9 + 4 * k; x.translate(L / 2 - 1 * k, y); x.rotate(-0.09); x.fillStyle = C.noir; x.fill(cadre(-L / 2 - 2, -S * 0.75 - 2, L / 2 + 2, S * 0.75 + 2, 6, g + 3, t)); x.fillStyle = C.rouge; x.fill(cadre(-L / 2, -S * 0.75, L / 2, S * 0.75, 5, g + 3, t));
+    for (const q of o.L) { q.x -= o.l / 2; q.y += S * 0.36; pose(x, q, 'plein'); }
+  }
+  x.restore();
+}
 // Le code de la partie : une tuile par lettre. `curseur` : la case qui attend une lettre.
 export function tuiles(x, l, h, t, { code, n, curseur = -1 }) {
   const c = Math.min(h - 16, (l - 24) / n - 6), p = c + 6, x0 = (l - p * n + 6) / 2, y0 = (h - c) / 2 - 3;
