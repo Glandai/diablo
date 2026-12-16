@@ -1,7 +1,7 @@
 import { Diable } from './diable.js';
 import { Decor } from './decor.js';
 import { NOMS } from './poses.js';
-import { REPLIQUES, ACCUEIL, TRONCHES, CHOIX, CODE, CREATION, RECHERCHE, ECHECS } from './repliques.js';
+import { REPLIQUES, VANNES, ACCUEILS, LENTEUR, TRONCHES, CHOIX, CODE, CREATION, RECHERCHE, ECHECS } from './repliques.js';
 import { PIXEL, toile } from './pixel.js';
 import * as G from './gonfle.js';
 import * as studio from './studio.js';
@@ -25,7 +25,10 @@ let diable = null, repos = 0, choc = 9, grainChoc = 1, gonfle = 0, elan = 0, app
 
 /* ---------- Répliques ---------- */
 const replique = { texte: '', compo: null, vus: 0, age: 0 };
-function dire([pose, texte]) {
+let chute = null, minuterie = 0;
+function dire([pose, texte, poseChute, fin]) {
+  clearTimeout(minuterie); chute = fin ? [poseChute, fin] : null; calmer();
+  if (chute) minuterie = setTimeout(() => chute && dire(chute), 1500 + texte.length * 32); // le temps de lire, et d'imaginer le pire
   Object.assign(replique, { texte, vus: calme.matches ? 999 : 0, age: 0 });
   replique.compo = G.preparerBulle(texte, ...T.bulle);
   $('replique').textContent = texte.replaceAll('*', '');
@@ -33,13 +36,28 @@ function dire([pose, texte]) {
   diable?.changer(pose, true); repos = 0;
   pas(performance.now());
 }
+const bonjour = () => ACCUEILS[(Math.random() * ACCUEILS.length) | 0];
 let sac = [];
 function auHasard() {
+  if (chute) return chute; // impatient : la chute tombe tout de suite
   // On vide le sac avant de répéter une réplique, et on change toujours de position.
-  if (!sac.length) sac = REPLIQUES.map((r) => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  if (!sac.length) sac = [...REPLIQUES, ...VANNES].map((r) => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   const i = sac.findIndex(([pose]) => pose !== diable?.pose);
   return sac.splice(Math.max(0, i), 1)[0];
 }
+
+/* ---------- Le joueur traîne ---------- */
+// Douze secondes sans rien faire et le diable s'énerve, puis de pire en pire.
+let calmeDepuis = performance.now(), colere = 0, ecranColere = '';
+function calmer() { calmeDepuis = performance.now(); }
+for (const e of ['pointerdown', 'keydown', 'input']) addEventListener(e, () => { calmer(); salon.calmer(); }, true);
+document.addEventListener('visibilitychange', calmer);
+setInterval(() => {
+  if (document.hidden || studio.ouvert() || salon.ouvert() || occupe) { calmer(); return; }
+  const e = etape === 'pseudo' && pseudo.value.trim() ? 'pret' : etape, L = LENTEUR[e]; if (e !== ecranColere) { ecranColere = e; colere = 0; }
+  if (chute || performance.now() - calmeDepuis < 12000) return;
+  dire(L[colere < L.length ? colere : (Math.random() * L.length) | 0]); colere++;
+}, 500);
 
 /* ---------- Mise en page ---------- */
 function mesurer() {
@@ -112,7 +130,7 @@ async function entrer(c) {
 salon.preparer((raison) => { code.value = ''; occuper(false); aller('choix'); dire(raison ? ECHECS[raison] : CHOIX(pseudo.value.trim(), studio.joueur.dessin)); });
 $('creer').addEventListener('click', () => entrer(''));
 $('rejoindre').addEventListener('click', () => { aller('code'); occuper(false); dire(CODE); code.focus({ preventScroll: true }); });
-$('retour').addEventListener('click', () => { salon.annuler(); occuper(false); if (etape === 'code') { code.blur(); aller('choix'); dire(CHOIX(pseudo.value.trim(), studio.joueur.dessin)); } else { aller('pseudo'); dire(ACCUEIL); } });
+$('retour').addEventListener('click', () => { salon.annuler(); occuper(false); if (etape === 'code') { code.blur(); aller('choix'); dire(CHOIX(pseudo.value.trim(), studio.joueur.dessin)); } else { aller('pseudo'); dire(bonjour()); } });
 code.addEventListener('input', () => { code.value = nettoyer(code.value); occuper(occupe); dessinerSuite(tic); });
 for (const e of ['focus', 'blur']) code.addEventListener(e, () => { if (etape === 'code') dessinerSuite(tic); });
 // on écrit toujours à la suite : toucher une case ne déplace pas le curseur
@@ -172,7 +190,7 @@ pseudo.addEventListener('input', () => { try { sessionStorage.setItem('diablo.ps
 const majour = () => verifier(() => !salon.ouvert() && !studio.ouvert() && !occupe && document.activeElement !== pseudo && document.activeElement !== code);
 majour(); document.addEventListener('visibilitychange', majour); addEventListener('pageshow', majour); setInterval(majour, 60000);
 
-mesurer(); decor.image(1); dire(ACCUEIL);
+mesurer(); decor.image(1); dire(bonjour());
 setTimeout(ouvrir, 900);
 new ResizeObserver(mesurer).observe(document.querySelector('.jeu')); addEventListener('resize', mesurer);
 requestAnimationFrame(boucle);

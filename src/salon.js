@@ -42,7 +42,14 @@ async function actualiser(liste) {
   if (enMenu()) return; // le menu garde la parole
   if (premier) annoncer(p.hote ? CELLULE.seul : CELLULE.bienvenue(L.find((j) => j.id === p.moi)?.nom ?? '')); else if (venus.length) annoncer(CELLULE.entre(venus.at(-1).nom)); else if (partis.length) annoncer(CELLULE.sort(partis.at(-1).nom));
 }
-function annoncer(s) { phrase = s; vus = age = 0; compo = G.preparerBulle(s, $('annonce').clientWidth, $('annonce').clientHeight); $('annonce-texte').textContent = s.replaceAll('*', ''); }
+// Même règle que sur l'accueil : si rien ne bouge, il s'énerve (un peu plus tard, on discute en soirée).
+let calmeDepuis = 0, colere = 0;
+export function calmer() { calmeDepuis = performance.now(); }
+setInterval(() => {
+  if (!ouvert() || document.hidden || ecran.nom === 'carte' || !avant.length) { calmer(); colere = 0; return; } if (performance.now() - calmeDepuis < 20000) return;
+  const hote = partie.joueurs.find((j) => j.id === 'hote')?.nom ?? '', L = !partie.hote ? CELLULE.lentInvite(hote) : ecran.nom === 'menu' ? CELLULE.lentMenu : avant.length < 2 ? CELLULE.lentSeul : CELLULE.lentHote; annoncer(L[colere++ % L.length]);
+}, 1000);
+function annoncer(s) { calmer(); phrase = s; vus = age = 0; compo = G.preparerBulle(s, $('annonce').clientWidth, $('annonce').clientHeight); $('annonce-texte').textContent = s.replaceAll('*', ''); }
 export function fermer(raison) { essai++; const p = partie; partie = null; p?.finir(); boite.hidden = true; ecran = { nom: 'cellule', jeu: null }; document.querySelector('.jeu').inert = false; cellule?.peupler([]); veille?.release().catch(() => {}); veille = null; auDepart(raison); }
 
 // L'écran reste allumé : s'il s'éteint, le téléphone coupe la liaison.
@@ -64,7 +71,7 @@ $('action').addEventListener('click', () => partie?.montrer('menu'));
 function montrer({ nom, jeu: id }) {
   const j = jeu(id), n = nom === 'carte' && j ? 'carte' : nom === 'menu' ? 'menu' : 'cellule'; if (n === ecran.nom && (n !== 'carte' || j === ecran.jeu)) return;
   ecran = { nom: n, jeu: n === 'carte' ? j : null }; disposer();
-  annoncer(n === 'carte' ? j.regle : n === 'menu' ? (partie.hote ? CELLULE.menu : CELLULE.attente(partie.joueurs.find((k) => k.id === 'hote')?.nom ?? '')) : CELLULE.seul); interfaces(tic);
+  annoncer(n === 'carte' ? j.regle : n === 'menu' ? (partie.hote ? CELLULE.menu : CELLULE.attente(partie.joueurs.find((k) => k.id === 'hote')?.nom ?? '')) : CELLULE.retour); interfaces(tic);
 }
 function disposer() {
   etape = 0; carteAppuyee = null; actionAppuyee = false; for (const k of ['menu', 'carte']) boite.classList.toggle(k, ecran.nom === k);

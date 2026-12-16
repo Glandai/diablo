@@ -140,13 +140,13 @@ export function logo(x, l, h, t) {
 /* ---------- Bulle de parole ---------- */
 // Les mots entre *étoiles* sont criés : plus gros, en rouge.
 function composer(texte, lmax, hmax) {
-  const mots = texte.split(' ').map((m) => ({ fort: m.includes('*'), m: m.replaceAll('*', '') }));
+  let dedans = false; const mots = texte.split(' ').map((m) => { const n = m.split('*').length - 1, fort = dedans || n > 0; if (n % 2) dedans = !dedans; return { fort, m: m.replaceAll('*', '') }; });
   for (let T = 36; ; T--) {
     const W = mots.map(({ fort, m }, i) => mot(m, fort ? 'fort' : 'texte', fort ? T * 1.28 : T * [1, 0.9, 1.07, 0.95][(i + m.length) % 4], fort ? { ecart: 0.1, angle: 0.06 } : { ecart: 0.06, angle: 0.035 }));
     const esp = T * 0.26, total = W.reduce((s, w) => s + w.l + esp, 0);
     for (let nl = 1; nl <= 3; nl++) {
       const cible = total / nl, lignes = [[]]; let X = 0;
-      W.forEach((w, i) => { if (X && X + w.l / 2 > cible && lignes.length < nl) { lignes.push([]); X = 0; } lignes.at(-1).push({ w, fort: mots[i].fort }); X += w.l + esp; });
+      W.forEach((w, i) => { if (X && X + w.l / 2 > cible && !/^[?!:;»]/.test(mots[i].m) && lignes.length < nl) { lignes.push([]); X = 0; } lignes.at(-1).push({ w, fort: mots[i].fort }); X += w.l + esp; });
       const larg = lignes.map((L) => L.reduce((s, q) => s + q.w.l + esp, -esp)), ht = lignes.length * T * 1.1;
       if ((Math.max(...larg) <= lmax && ht <= hmax) || (T <= 15 && nl === 3)) {
         const out = []; let y = -ht / 2 + T * 0.93;
