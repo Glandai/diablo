@@ -143,13 +143,13 @@ export function logo(x, l, h, t) {
 /* ---------- Bulle de parole ---------- */
 // Les mots entre *étoiles* sont criés : plus gros, en rouge.
 function composer(texte, lmax, hmax, [maigre, gras] = ['texte', 'fort'], plancher = 15, max = 3, depart = 36) {
-  let dedans = false; const mots = texte.split(' ').map((m) => { const n = m.split('*').length - 1, fort = dedans || n > 0; if (n % 2) dedans = !dedans; return { fort, m: m.replaceAll('*', '') }; });
+  let dedans = false; const mots = texte.replaceAll('« ', '«').replaceAll(' »', '»').split(' ').map((m) => { const n = m.split('*').length - 1, fort = dedans || n > 0; if (n % 2) dedans = !dedans; return { fort, m: m.replaceAll('*', '') }; });
   for (let T = depart; ; T--) {
     const W = mots.map(({ fort, m }, i) => mot(m, fort ? gras : maigre, fort ? T * 1.28 : T * [1, 0.9, 1.07, 0.95][(i + m.length) % 4], fort ? { ecart: 0.1, angle: 0.06 } : { ecart: 0.06, angle: 0.035 }));
     const esp = T * 0.26, total = W.reduce((s, w) => s + w.l + esp, 0);
     for (let nl = 1; nl <= max; nl++) {
       const cible = total / nl, lignes = [[]]; let X = 0;
-      W.forEach((w, i) => { if (X && X + w.l / 2 > cible && !/^[?!:;»]/.test(mots[i].m) && lignes.length < nl) { lignes.push([]); X = 0; } lignes.at(-1).push({ w, fort: mots[i].fort }); X += w.l + esp; });
+      W.forEach((w, i) => { if (X && X + w.l / 2 > cible && !/^[?!:;]/.test(mots[i].m) && lignes.length < nl) { lignes.push([]); X = 0; } lignes.at(-1).push({ w, fort: mots[i].fort }); X += w.l + esp; });
       const larg = lignes.map((L) => L.reduce((s, q) => s + q.w.l + esp, -esp)), ht = lignes.length * T * 1.1;
       if ((Math.max(...larg) <= lmax && ht <= hmax) || (T <= plancher && nl === max)) {
         const out = []; let y = -ht / 2 + T * 0.93;
@@ -318,9 +318,9 @@ export function pion(x, l, h, t, { nom, g, choisi, mort, marque, sous }) {
   if (sous) plaque(x, sous, cx, Y - b * 0.98, b * 0.88, l - 6, { fond: sous[0] === '>' ? C.jaune : C.rouge, style: sous[0] === '>' ? 'bouton' : 'chute', g: g + 4, t });
   if (marque) plaque(x, String(marque), l * 0.8, l * 0.24, b * 1.25, l * 0.4, { fond: C.rouge, style: 'chute', g: g + 2, t });
 }
-// Le temps qui reste et le nombre de réponses, en haut de l'écran.
-export function etiquette(x, l, h, t, texte, urgent) {
-  if (!texte) return; let T = 22, m; do m = mot(texte, urgent ? 'chuteFort' : 'chute', T, { ecart: 0.04, angle: 0.03 }); while (m.l > l - 8 && T-- > 12); const k = urgent && Math.floor(t * 4) % 2 ? 1.12 : 1; x.save(); x.translate(l / 2, h / 2 + 7); x.scale(k, k); enchainer(x, m.L.map((q) => ({ ...q, x: q.x - m.l / 2, k: 1 }))); x.restore();
+// Où on en est et le nombre de réponses, en haut de l'écran.
+export function etiquette(x, l, h, t, texte) {
+  if (!texte) return; let T = 22, m; do m = mot(texte, 'chute', T, { ecart: 0.04, angle: 0.03 }); while (m.l > l - 8 && T-- > 12); x.save(); x.translate(l / 2, h / 2 + 7); enchainer(x, m.L.map((q) => ({ ...q, x: q.x - m.l / 2, k: 1 }))); x.restore();
 }
 // Un mot écrit droit, ramené à la largeur voulue. `cote` : 0 centré, 1 calé à gauche.
 export function ecrire(x, texte, X, Y, T, lmax, style, cote = 0) { let m = mot(texte, style, T, { ecart: 0.06 }); while (m.l > lmax && T > 6) m = mot(texte, style, --T, { ecart: 0.06 }); enchainer(x, m.L.map((q) => ({ ...q, x: q.x + X - (cote ? 0 : m.l / 2), y: q.y + Y }))); return m.l; }
@@ -336,6 +336,13 @@ function legende(x, w, bas, e, r) { const H = e - bas; if (w < 125) { ecrire(x, 
 export function plaque(x, s, cx, cy, H, lmax, { fond = C.os, style = 'bouton', g = 3, t = 0 } = {}) {
   let T = Math.round(H * 0.82), m = mot(s, style, T, { ecart: 0.07 }); while (m.l > lmax - 12 && T > 7) m = mot(s, style, --T, { ecart: 0.07 });
   const A = m.l / 2 + 7, e = cadre(cx - A, cy - H / 2, cx + A, cy + H / 2, 5, g, t, 1); x.strokeStyle = C.noir; x.lineWidth = 4.5; x.stroke(e); x.fillStyle = fond; x.fill(e); enchainer(x, m.L.map((q) => ({ ...q, x: q.x + cx - m.l / 2, y: q.y + cy + T * 0.35 }))); return A;
+}
+// Le gage : un panneau rouge avec un petit verre plein à gauche, centré sur (0, 0).
+export function shot(x, s, H, lmax, t) {
+  const v = H * 0.8; let T = Math.round(H * 0.72), m = mot(s, 'chute', T, { ecart: 0.07 }); while (m.l > lmax - v - 34 && T > 9) m = mot(s, 'chute', --T, { ecart: 0.07 });
+  const A = (m.l + v + 30) / 2, e = cadre(-A, -H / 2, A, H / 2, 8, 17, t, 1), b = Math.sin(t * 5) * 2, g = new Path2D(), q = new Path2D(), X = -A + 10 + v / 2, w = v * 0.36; x.strokeStyle = C.noir; x.lineWidth = 6; x.lineJoin = 'round'; x.stroke(e); x.fillStyle = C.rouge; x.fill(e);
+  g.moveTo(X - w, -v * 0.62); g.lineTo(X + w, -v * 0.62); g.lineTo(X + w * 0.72, v * 0.5); g.lineTo(X - w * 0.72, v * 0.5); g.closePath(); q.moveTo(X - w * 0.94, -v * 0.36 + b); q.lineTo(X + w * 0.94, -v * 0.36 - b); q.lineTo(X + w * 0.75, v * 0.34); q.lineTo(X - w * 0.75, v * 0.34); q.closePath();
+  x.lineWidth = 5; x.stroke(g); x.fillStyle = C.os; x.fill(g); x.fillStyle = C.jaune; x.fill(q); x.lineWidth = 2.5; x.stroke(q); enchainer(x, m.L.map((c) => ({ ...c, x: c.x - A + v + 18, y: c.y + T * 0.35 })));
 }
 // Les yeux du joueur : ouverts, son vote compte ; fermés, il fait semblant.
 export function yeux(x, cx, cy, k, ouvert, t = 0) {

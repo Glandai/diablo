@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { brut, vertModele, vertPlan, fragTrait, eul, brasVersOs } from './diable.js';
 import * as G from './gonfle.js';
+import { ambiance } from './club/decors.js';
 
 // [éclairé, ombre] : peau (remplacée), veste, maillot, pantalon, bottes
 const ZONES = [['#b9a084', '#6e5646'], ['#e2691d', '#97360f'], ['#eeddb8', '#94705a'], ['#cd5818', '#7d2a0d'], ['#2b1d1a', '#120a09']];
@@ -12,7 +13,7 @@ const LARGE = 0.46, MARCHE = 0.56, FOND = 0.5; // place d'un joueur, hauteur et 
 const fragPrisonnier = /* glsl */ `
 precision highp float;
 in vec2 vUv; in vec3 vN; in vec3 vRepos; in vec3 vNRepos; in vec3 vVue;
-uniform sampler2D zones, tete, nom; uniform vec3 clair[5], ombre[5], peau, poil, lumiere, braise; uniform float gris, vert, vise;
+uniform sampler2D zones, tete, nom; uniform vec3 clair[5], ombre[5], peau, poil, lumiere, braise; uniform float gris, sang, vise; uniform vec3 contre;
 out vec4 sortie;
 float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float b(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1,0)), f.x), mix(h(i + vec2(0,1)), h(i + vec2(1,1)), f.x), f.y); }
@@ -40,9 +41,10 @@ void main(){
     vec2 e = vec2(vRepos.x / 0.206 + 0.5, (vRepos.y - 0.458) / 0.134); vec4 d = texture(nom, e);
     if (vRepos.z > 0.0 && vNRepos.z > 0.1 && e.x > 0.0 && e.x < 1.0 && e.y > 0.0 && e.y < 1.0) c = mix(c, eclaire ? d.rgb : d.rgb * vec3(0.8, 0.7, 0.7), step(0.5, d.a));
   }
-  if (1.0 - max(0.0, dot(normalize(vN), normalize(vVue))) > (z == 0 ? 0.74 : 0.6) && dot(normalize(vN), braise) > 0.35) c = z == 4 ? vec3(0.78, 0.16, 0.07) : vec3(1.0, 0.62, 0.25);
-  // mort : il perd ses couleurs ; empoisonné : il verdit ; visé : il s'allume
-  c = mix(c, vec3(dot(c, vec3(0.35, 0.5, 0.15))) * vec3(0.62, 0.66, 0.72), gris); if (z == 0) c = mix(c, vec3(0.50, 0.74, 0.22) * (0.45 + c.g), vert * 0.75); c = mix(c, min(vec3(1.0), c * 1.25 + vec3(0.12, 0.07, 0.0)), vise);
+  if (1.0 - max(0.0, dot(normalize(vN), normalize(vVue))) > (z == 0 ? 0.74 : 0.6) && dot(normalize(vN), braise) > 0.35) c = z == 4 ? contre * 0.7 : contre;
+  // blessé : du sang partout sauf sur le visage ; mort : il perd ses couleurs ; visé : il s'allume
+  if (vRepos.y < 0.69 && b(vRepos.xy * 13.0 + vRepos.z * 9.0 + 3.0) * 0.7 + b(vRepos.xy * 41.0 + 7.0) * 0.3 > 1.0 - sang * 0.62) c = eclaire ? vec3(0.74, 0.05, 0.06) : vec3(0.42, 0.02, 0.04);
+  c = mix(c, vec3(dot(c, vec3(0.35, 0.5, 0.15))) * vec3(0.62, 0.66, 0.72), gris); c = mix(c, min(vec3(1.0), c * 1.25 + vec3(0.12, 0.07, 0.0)), vise);
   sortie = vec4(c, float(z + 4) / 16.0);
 }`;
 const fragDecor = /* glsl */ `
@@ -131,7 +133,7 @@ export class Cellule {
     const c = dessin || this.anonyme, tons = dessin ? teintes(c) : { peau: brut('#b9a084'), poil: brut('#b9a084') };
     const mat = mesh.material = new ShaderMaterial({ glslVersion: GLSL3, vertexShader: vertModele, fragmentShader: fragPrisonnier, uniforms: {
       zones: { value: this.zones }, tete: { value: texture(c) }, nom: { value: texture(etiquette(nom)) }, peau: { value: tons.peau }, poil: { value: tons.poil }, clair: { value: ZONES.map((z) => brut(z[0])) }, ombre: { value: ZONES.map((z) => brut(z[1])) },
-      lumiere: { value: new Vector3(-0.45, 0.4, 0.8).normalize() }, braise: { value: new Vector3(0.9, 0.1, -0.2).normalize() }, gris: { value: 0 }, vert: { value: 0 }, vise: { value: 0 } } });
+      lumiere: { value: new Vector3(-0.45, 0.4, 0.8).normalize() }, braise: { value: new Vector3(0.9, 0.1, -0.2).normalize() }, gris: { value: 0 }, sang: { value: 0 }, vise: { value: 0 }, contre: ambiance.contre } });
     mesh.frustumCulled = false; this.scene.add(racine); const g = this.numero = (this.numero ?? -1) + 1;
     return { racine, os, mat, base: COMPILE[g % COMPILE.length], g, age: 0, x: null, hanches: os.hips.position.clone(), torse: os.chest.position.clone() };
   }

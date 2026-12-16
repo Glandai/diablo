@@ -30,7 +30,7 @@ La page s'ouvre sur http://localhost:5173. `npm run build` régénère `app.js`,
 | `src/jeux.js` | Les cartes de mini-jeux : nom, règle, illustration |
 | `src/soiree.js` | Écran de jeu du « Club » |
 | `test.html`, `src/essai.js` | Banc d'essai : une partie avec des robots, tous les écrans visibles sur un PC |
-| `src/club/` | Loup-garou : règles, rôles, textes, décors et animations |
+| `src/club/` | Loup-garou : règles, rôles, textes, décors, murs tagués et personnages |
 | `src/portrait.js` | Le filtre encre et aquarelle appliqué au visage |
 
 ## La photo du joueur
