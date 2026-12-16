@@ -2,7 +2,8 @@
 import { Partie, LONGUEUR } from './reseau.js';
 import { Cellule } from './cellule.js';
 import { JEUX, jeu } from './jeux.js';
-import { CELLULE } from './repliques.js';
+import * as soiree from './soiree.js';
+import { CELLULE, JEU } from './repliques.js';
 import { COTE } from './portrait.js';
 import { PIXEL, toile } from './pixel.js';
 import * as G from './gonfle.js';
@@ -24,7 +25,7 @@ const decoder = (src) => new Promise((r) => { const i = new Image(); i.onload = 
 
 // Crée (code vide) ou rejoint une partie. Rejette avec la raison de l'échec.
 export async function entrer(code, { nom, dessin }) {
-  const n = ++essai; partie?.finir(); const p = new Partie({ surListe: (l) => { if (p === partie) actualiser(l); }, surEcran: (e) => { if (p === partie && ouvert()) montrer(e); }, surFin: (r) => { if (p === partie) fermer(r); } }); partie = p; avant = []; dessins = new Map();
+  const n = ++essai; partie?.finir(); const p = new Partie({ surListe: (l) => { if (p === partie) actualiser(l); }, surEcran: (e) => { if (p === partie && ouvert()) montrer(e); }, surVue: (v) => { if (p === partie && ouvert() && ecran.nom === 'jeu') soiree.recevoir(v); }, surCoup: (id, c) => { if (p === partie) soiree.coupRecu(id, c); }, surFin: (r) => { if (p === partie) fermer(r); } }); partie = p; avant = []; dessins = new Map();
   try { await Promise.all([chauffer(), code ? p.rejoindre(code, { nom, tete: tete(dessin) }) : p.creer({ nom, tete: tete(dessin) })]); } catch (e) { if (!/^(inconnu|plein|bloque|reseau)$/.test(e.message)) console.error(e); p.finir(); if (n !== essai) throw new Error('annule'); partie = null; throw new Error(['inconnu', 'plein', 'bloque'].includes(e.message) ? e.message : 'reseau'); }
   if (n !== essai) { p.finir(); throw new Error('annule'); }
   boite.hidden = false; document.querySelector('.jeu').inert = true; $('affiche-texte').textContent = 'Code de la partie : ' + [...p.code].join(' '); boite.classList.toggle('hote', p.hote); ecran = { nom: 'cellule', jeu: null }; cellule.peupler([]); disposer(); await actualiser(p.joueurs); if (p !== partie) return; if (p.ecran.nom !== 'cellule') montrer(p.ecran); garderEveille(); $('quitter').focus({ preventScroll: true });
@@ -36,7 +37,8 @@ async function actualiser(liste) {
   const prets = new Map(); await Promise.all(liste.map(async (j) => { if (!dessins.has(j.id)) dessins.set(j.id, j.tete ? decoder(j.tete) : null); prets.set(j.id, await dessins.get(j.id)); }));
   if (p !== partie || !ouvert()) return; const L = p.joueurs.filter((j) => prets.has(j.id)); // la liste a pu changer pendant le décodage
   const venus = L.filter((j) => !avant.some((k) => k.id === j.id)), partis = avant.filter((j) => !L.some((k) => k.id === j.id));
-  for (const j of partis) dessins.delete(j.id);
+  if (!soiree.enCours()) for (const id of dessins.keys()) if (!L.some((j) => j.id === id)) dessins.delete(id); // pendant un jeu, on garde la tête des absents
+  for (const j of L) tetes.set(j.id, prets.get(j.id)); soiree.changement();
   const premier = !avant.length; avant = [...L]; cellule.peupler(L.map((j) => ({ id: j.id, nom: j.nom, dessin: prets.get(j.id) })));
   $('joueurs').replaceChildren(...L.map((j) => Object.assign(document.createElement('li'), { textContent: j.nom })));
   if (enMenu()) return; // le menu garde la parole
@@ -46,19 +48,25 @@ async function actualiser(liste) {
 let calmeDepuis = 0, colere = 0;
 export function calmer() { calmeDepuis = performance.now(); }
 setInterval(() => {
-  if (!ouvert() || document.hidden || ecran.nom === 'carte' || !avant.length) { calmer(); colere = 0; return; } if (performance.now() - calmeDepuis < 20000) return;
+  if (!ouvert() || document.hidden || ecran.nom === 'carte' || ecran.nom === 'jeu' || !avant.length) { calmer(); colere = 0; return; } if (performance.now() - calmeDepuis < 20000) return;
   const hote = partie.joueurs.find((j) => j.id === 'hote')?.nom ?? '', L = !partie.hote ? CELLULE.lentInvite(hote) : ecran.nom === 'menu' ? CELLULE.lentMenu : avant.length < 2 ? CELLULE.lentSeul : CELLULE.lentHote; annoncer(L[colere++ % L.length]);
 }, 1000);
-function annoncer(s) { calmer(); phrase = s; vus = age = 0; compo = G.preparerBulle(s, $('annonce').clientWidth, $('annonce').clientHeight); $('annonce-texte').textContent = s.replaceAll('*', ''); }
-export function fermer(raison) { essai++; const p = partie; partie = null; p?.finir(); boite.hidden = true; ecran = { nom: 'cellule', jeu: null }; document.querySelector('.jeu').inert = false; cellule?.peupler([]); veille?.release().catch(() => {}); veille = null; auDepart(raison); }
+const tetes = new Map(), lignes = () => (ecran.nom === 'jeu' ? 5 : 3);
+function annoncer(s) { calmer(); phrase = s; vus = age = 0; compo = G.preparerBulle(s, $('annonce').clientWidth, $('annonce').clientHeight, lignes()); $('annonce-texte').textContent = s.replaceAll('*', ''); }
+export function fermer(raison) { essai++; const p = partie; partie = null; p?.finir(); soiree.arreter(); tetes.clear(); boite.hidden = true; ecran = { nom: 'cellule', jeu: null }; document.querySelector('.jeu').inert = false; cellule?.peupler([]); veille?.release().catch(() => {}); veille = null; auDepart(raison); }
 
 // L'écran reste allumé : s'il s'éteint, le téléphone coupe la liaison.
 async function garderEveille() { try { veille = await navigator.wakeLock?.request('screen'); } catch { /* batterie faible ou navigateur ancien */ } }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ouvert()) garderEveille(); });
 addEventListener('pagehide', () => partie?.finir());
 for (const [e, v] of [['pointerdown', true], ['pointerup', false], ['pointerleave', false], ['pointercancel', false]]) $('quitter').addEventListener(e, () => { appuye = v; if (ouvert()) interfaces(tic); });
-// Dans le menu, la croix de l'hôte ramène tout le monde à la cellule ; celle d'un invité quitte la partie.
-$('quitter').addEventListener('click', () => { if (partie?.hote && enMenu()) partie.montrer('cellule'); else fermer(); });
+// La croix de l'hôte ramène tout le monde un écran en arrière ; celle d'un invité quitte la partie.
+// En plein jeu, il faut la toucher deux fois.
+let sur = 0;
+$('quitter').addEventListener('click', () => {
+  if (ecran.nom === 'jeu' && !soiree.finie() && performance.now() - sur > 4000) { sur = performance.now(); annoncer(partie.hote ? JEU.arreter : JEU.partir); return; } sur = 0;
+  if (partie?.hote && enMenu()) partie.montrer(ecran.nom === 'menu' ? 'cellule' : 'menu'); else fermer();
+});
 
 /* ---------- Les mini-jeux ---------- */
 const cartes = JEUX.map((j, i) => {
@@ -67,16 +75,20 @@ const cartes = JEUX.map((j, i) => {
   e.addEventListener('click', () => partie?.montrer('carte', j.id)); return e;
 });
 for (const [q, v] of [['pointerdown', true], ['pointerup', false], ['pointerleave', false], ['pointercancel', false]]) $('action').addEventListener(q, () => { actionAppuyee = v; if (ouvert()) interfaces(tic); });
-$('action').addEventListener('click', () => partie?.montrer('menu'));
+const contexte = () => ({ partie, tete: (id) => tetes.get(id) ?? null, annoncer, redessiner: () => { if (ouvert()) interfaces(tic); } });
+$('action').addEventListener('click', () => {
+  if (ecran.nom === 'jeu') return soiree.appuyer(); if (ecran.nom !== 'carte' || !ecran.jeu.pret) return partie?.montrer('menu');
+  const n = soiree.MIN - partie.joueurs.length; if (n > 0) return annoncer(JEU.manque(n)); const id = ecran.jeu.id; partie.montrer('jeu', id); soiree.lancer(contexte());
+});
 function montrer({ nom, jeu: id }) {
-  const j = jeu(id), n = nom === 'carte' && j ? 'carte' : nom === 'menu' ? 'menu' : 'cellule'; if (n === ecran.nom && (n !== 'carte' || j === ecran.jeu)) return;
-  ecran = { nom: n, jeu: n === 'carte' ? j : null }; disposer();
+  const j = jeu(id), n = (nom === 'carte' || (nom === 'jeu' && j?.pret)) && j ? nom : nom === 'menu' ? 'menu' : 'cellule'; if (n === ecran.nom && j === ecran.jeu) return;
+  if (n !== 'jeu') soiree.arreter(); ecran = { nom: n, jeu: n === 'menu' || n === 'cellule' ? null : j }; disposer(); if (n === 'jeu') { if (!partie.hote) soiree.rejoindre(contexte()); return annoncer(JEU.ouverture); }
   annoncer(n === 'carte' ? j.regle : n === 'menu' ? (partie.hote ? CELLULE.menu : CELLULE.attente(partie.joueurs.find((k) => k.id === 'hote')?.nom ?? '')) : CELLULE.retour); interfaces(tic);
 }
 function disposer() {
-  etape = 0; carteAppuyee = null; actionAppuyee = false; for (const k of ['menu', 'carte']) boite.classList.toggle(k, ecran.nom === k);
+  etape = 0; carteAppuyee = null; actionAppuyee = false; for (const k of ['menu', 'carte', 'jeu']) boite.classList.toggle(k === 'jeu' ? 'jeu-ouvert' : k, ecran.nom === k);
   $('cartes').hidden = ecran.nom !== 'menu'; $('elue').hidden = ecran.nom !== 'carte'; $('action').hidden = !partie?.hote || ecran.nom === 'menu'; for (const c of cartes) c.disabled = !partie?.hote;
-  $('action').setAttribute('aria-label', ecran.nom === 'carte' ? 'Changer de jeu' : 'Choisir un mini-jeu'); $('quitter').setAttribute('aria-label', partie?.hote && enMenu() ? 'Revenir à la cellule' : 'Quitter la partie'); mesurer();
+  $('quitter').setAttribute('aria-label', partie?.hote && enMenu() ? 'Revenir en arrière' : 'Quitter la partie'); mesurer();
 }
 const PIVOT = [-1, -0.5, 0.15, 0.8, 1.06, 0.97];
 function dessinerMenu(t) {
@@ -91,14 +103,17 @@ const taille = (e) => [e.clientWidth, e.clientHeight];
 export function mesurer() {
   if (!ouvert()) return; const l = boite.clientWidth, h = boite.clientHeight, couche = h <= 500 && l >= 560, a = $('affiche').getBoundingClientRect(), b = $('annonce').getBoundingClientRect();
   if (!enMenu()) cellule.dimensionner(l, h, couche ? 14 : a.bottom + 6, couche ? 14 : h - b.top - 16);
-  if (phrase) compo = G.preparerBulle(phrase, ...taille($('annonce'))); interfaces(tic);
+  soiree.mesurer(); if (phrase) compo = G.preparerBulle(phrase, ...taille($('annonce')), lignes()); interfaces(tic);
 }
-function interfaces(t) {
+function interfaces(t, avancer = false) {
   const c = (e) => toile(e.querySelector('canvas'), ...taille(e));
   dessinerMenu(t);
-  if (!$('action').hidden) { const e = $('action'), d = [e.clientWidth + 28, e.clientHeight + 28]; G.bouton(toile(e.firstElementChild, ...d), ...d, t, { texte: ecran.nom === 'carte' ? 'CHANGER' : 'LES JEUX', sombre: ecran.nom === 'carte', appuye: actionAppuyee }); }
+  const b = ecran.nom === 'jeu' ? soiree.pied() : !partie?.hote || ecran.nom === 'menu' ? null : ecran.nom === 'cellule' ? { texte: 'LES JEUX' } : ecran.jeu.pret ? { texte: 'LANCER' } : { texte: 'CHANGER', sombre: true };
+  $('action').hidden = !b; if (b) { $('action').disabled = !!b.inactif; if ($('action').ariaLabel !== b.texte) $('action').ariaLabel = b.texte; } if (ecran.nom === 'jeu') soiree.image(t, avancer);
+  if (b) { const e = $('action'), d = [e.clientWidth + 28, e.clientHeight + 28]; G.bouton(toile(e.firstElementChild, ...d), ...d, t, { ...b, appuye: actionAppuyee && !b.inactif }); }
   if (!enMenu()) G.tuiles(c($('affiche')), ...taille($('affiche')), t, { code: partie?.code ?? '', n: LONGUEUR });
   G.croix(c($('quitter')), ...taille($('quitter')), t, { appuye });
   if (compo) { age++; vus += Math.max(4, Math.ceil(compo.L.length / 5)); G.bulle(c($('annonce')), ...taille($('annonce')), t, compo, vus, [0.7, 1.1, 0.96, 1.02][age - 1] ?? 1, true); }
 }
-export function image(t, fige) { tic = t; etape++; interfaces(t); if (!enMenu()) cellule.image(fige); }
+export const estrade = () => (ouvert() && ecran.nom === 'jeu' ? soiree.estrade() : null);
+export function image(t, fige) { tic = t; etape++; interfaces(t, true); if (!enMenu()) cellule.image(fige); }

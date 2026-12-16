@@ -28,6 +28,8 @@ La page s'ouvre sur http://localhost:5173. `npm run build` régénère `app.js`,
 | `src/cellule.js` | La 3D de la cellule : décor, prisonniers, visage et pseudo |
 | `src/reseau.js` | La liaison entre téléphones |
 | `src/jeux.js` | Les cartes de mini-jeux : nom, règle, illustration |
+| `src/soiree.js` | Écran de jeu de « La boîte » |
+| `src/boite/` | Loup-garou : règles, rôles et textes |
 | `src/portrait.js` | Le filtre encre et aquarelle appliqué au visage |
 
 ## La photo du joueur
@@ -38,6 +40,6 @@ Pour la suite du jeu, `joueur` (exporté par `src/studio.js`) contient `brut`, l
 
 ## Le multijoueur
 
-Un joueur crée la partie et reçoit un code de 4 lettres ; jusqu'à 8 joueurs en tout. Les téléphones se parlent directement (WebRTC, via PeerJS). Le service public de PeerJS les met en relation, sans voir les pseudos ni les photos.
+Un joueur crée la partie et reçoit un code de 4 lettres ; jusqu'à 12 joueurs en tout. Les téléphones se parlent directement (WebRTC, via PeerJS). Le service public de PeerJS les met en relation, sans voir les pseudos ni les photos.
 
 Il n'y a pas de serveur relais : si un réseau bloque la liaison directe (certaines 4G, Wi-Fi d'entreprise ou d'hôtel), il faut se mettre sur le même Wi-Fi. Un relais TURN s'ajoute dans `OPTIONS`, en haut de `src/reseau.js`.

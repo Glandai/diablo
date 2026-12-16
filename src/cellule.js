@@ -45,7 +45,7 @@ void main(){
 }`;
 const fragDecor = /* glsl */ `
 precision highp float; in vec3 vP; in vec3 vN; in vec2 vUv;
-uniform sampler2D mur; uniform float genre, milieu; uniform vec4 ombres[8]; out vec4 sortie;
+uniform sampler2D mur; uniform float genre, milieu; uniform vec4 ombres[12]; out vec4 sortie;
 float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float b(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1,0)), f.x), mix(h(i + vec2(0,1)), h(i + vec2(1,1)), f.x), f.y); }
 void main(){
@@ -56,7 +56,7 @@ void main(){
     float r = length((vP.xy - vec2(0.0, milieu)) / vec2(1.25, 1.35)) + (lavis - 0.5) * 0.16; c *= r < 0.72 ? 1.25 : r < 0.98 ? 0.92 : 0.5;
   } else if (abs(vN.y) > 0.5) { // dessus : damier
     vec2 q = floor(vP.xz / 0.25 + 100.0 + (b(p * 5.0) - 0.5) * 0.08); c = mod(q.x + q.y, 2.0) < 0.5 ? vec3(0.50, 0.12, 0.09) : vec3(0.17, 0.055, 0.05); c *= 0.75 + 0.5 * lavis;
-    for (int i = 0; i < 8; i++) if (abs(vP.y - ombres[i].y) < 0.1 && ombres[i].w > 0.0 && length((vP.xz - ombres[i].xz) / vec2(0.19, 0.12)) + (lavis - 0.5) * 0.2 < ombres[i].w) c *= 0.35;
+    for (int i = 0; i < 12; i++) if (abs(vP.y - ombres[i].y) < 0.1 && ombres[i].w > 0.0 && length((vP.xz - ombres[i].xz) / vec2(0.19, 0.12)) + (lavis - 0.5) * 0.2 < ombres[i].w) c *= 0.35;
   } else c = vec3(0.22, 0.06, 0.05) * (0.7 + 0.6 * lavis); // contremarches
   sortie = vec4(c, 0.1);
 }`;
@@ -108,7 +108,7 @@ export class Cellule {
     // décor
     const [m, x] = feuille(1024, 1024); x.lineCap = x.lineJoin = 'round';
     for (let i = 0; i <= 16; i++) { const y = 1024 - i * 64 - 6; x.strokeStyle = G.C.os; x.globalAlpha = i % 2 ? 0.5 : 1; x.lineWidth = i % 2 ? 2 : 5; x.beginPath(); x.moveTo(0, y + 1); x.bezierCurveTo(340, y - 4, 700, y + 4, 1024, y); x.stroke(); }
-    this.um = { mur: { value: texture(m) }, ombres: { value: new Float32Array(32) }, milieu: { value: 0.8 } };
+    this.um = { mur: { value: texture(m) }, ombres: { value: new Float32Array(48) }, milieu: { value: 0.8 } };
     const mat = (g) => new ShaderMaterial({ glslVersion: GLSL3, vertexShader: vertDecor, fragmentShader: fragDecor, uniforms: { ...this.um, genre: { value: g } } });
     this.mur = new Mesh(new PlaneGeometry(14, 10), mat(0)); this.mur.position.y = 4; this.scene.add(this.mur);
     const bloc = mat(1); this.marches = [0, 1, 2].map((i) => { const b = new Mesh(new BoxGeometry(14, i ? MARCHE : 1, i ? FOND * (3 - i) + 4 : 12), bloc); this.scene.add(b); return b; });

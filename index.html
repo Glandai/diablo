@@ -11,7 +11,7 @@
   <link rel="icon" href="assets/icone.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icone.png">
   <link rel="preload" href="assets/diable.glb" as="fetch" crossorigin>
-  <link rel="stylesheet" href="style.css?v=822690c87e">
+  <link rel="stylesheet" href="style.css?v=c1efc2e300">
 </head>
 <body>
   <div class="decor" aria-hidden="true"><canvas id="decor"></canvas></div>
@@ -64,6 +64,14 @@
     <div class="cartes" id="cartes" role="group" aria-label="Les mini-jeux" hidden></div>
     <div class="elue" id="elue" hidden><canvas aria-hidden="true"></canvas></div>
     <button type="button" class="gros" id="action" hidden><canvas aria-hidden="true"></canvas></button>
+    <div class="soiree" id="soiree" hidden>
+      <button type="button" id="ma-carte" aria-label="Garder appuyé pour voir ta carte"><canvas aria-hidden="true"></canvas></button>
+      <div id="minuteur"><canvas aria-hidden="true"></canvas></div>
+      <div id="estrade"><div id="polaroid"><canvas aria-hidden="true"></canvas></div></div>
+      <div id="pions" role="group" aria-label="Les joueurs"></div>
+      <div id="options"></div>
+      <button type="button" id="fiche" aria-label="Retourner ta carte"><canvas aria-hidden="true"></canvas></button>
+    </div>
     <ul class="lu" id="joueurs" aria-label="Joueurs présents"></ul>
   </section>
   <section class="studio" id="studio" role="dialog" aria-modal="true" aria-label="Ta photo" hidden>
@@ -80,6 +88,6 @@
     <input type="file" id="fichier" accept="image/*" hidden>
   </section>
   <div class="pellicule" aria-hidden="true"><i></i><canvas id="poussiere"></canvas><b class="iris"></b></div>
-  <script type="module" src="app.js?v=822690c87e"></script>
+  <script type="module" src="app.js?v=c1efc2e300"></script>
 </body>
 </html>

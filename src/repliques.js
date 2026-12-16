@@ -165,6 +165,13 @@ export const ECHECS = {
   fin: ['triomphe', "L'hôte s'est *barré*. Quel fils de chien."],
   perdu: ['hanches', "T'as *déco*, connard. Remets le code."],
 };
+// Autour des mini-jeux
+export const JEU = {
+  manque: (n) => `Il manque *${n}* ${n > 1 ? 'connards' : 'connard'}. Faut être cinq. Va chercher des potes.`,
+  ouverture: "Les portes *s'ouvrent*. Range ta bite et sors ton bracelet.",
+  arreter: "Tu *plantes* tout le monde ? Retouche la croix, lâche.",
+  partir: 'Tu te *barres* ? Retouche la croix, petite merde.',
+};
 // Dans la cellule
 export const CELLULE = {
   seul: "File le *code* à tes potes. Si t'en as, sale merde.",

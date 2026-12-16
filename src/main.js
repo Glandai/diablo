@@ -70,7 +70,7 @@ function mesurer() {
   const fond = $('decor').parentElement, l = fond.clientWidth, h = fond.clientHeight, p = ETAPES[etape].getBoundingClientRect(), z = zone.getBoundingClientRect();
   decor.dimensionner(l, h, Math.max(0, Math.min(h - p.top - scrollY, h - z.bottom - scrollY + 30)), 0);
   decor.image(tic);
-  if (diable) { diable.dimensionner(...T.scene); const c = $('scene'); c.style.width = c.width * PIXEL + 'px'; c.style.height = c.height * PIXEL + 'px'; }
+  if (diable && !salon.ouvert()) placer(zone);
   if (replique.texte) composerReplique();
   dessiner(tic); studio.mesurer(); salon.mesurer();
 }
@@ -136,7 +136,7 @@ async function entrer(c) {
   try { await salon.entrer(c, { nom: pseudo.value.trim(), dessin: studio.joueur.dessin }); } catch (e) { if (e.message === 'annule') return; dire(ECHECS[e.message] ?? ECHECS.reseau); }
   occuper(false);
 }
-salon.preparer((raison) => { code.value = ''; occuper(false); aller('choix'); dire(raison ? ECHECS[raison] : CHOIX(pseudo.value.trim(), studio.joueur.dessin)); });
+salon.preparer((raison) => { if (diable) placer(zone); code.value = ''; occuper(false); aller('choix'); dire(raison ? ECHECS[raison] : CHOIX(pseudo.value.trim(), studio.joueur.dessin)); });
 $('creer').addEventListener('click', () => entrer(''));
 $('rejoindre').addEventListener('click', () => { aller('code'); occuper(false); dire(CODE); code.focus({ preventScroll: true }); });
 $('retour').addEventListener('click', () => { salon.annuler(); occuper(false); if (etape === 'code') { code.blur(); aller('choix'); dire(CHOIX(pseudo.value.trim(), studio.joueur.dessin)); } else { aller('pseudo'); dire(bonjour()); } });
@@ -174,9 +174,18 @@ function boucle(h) {
   if (h - avant >= (agite ? ACTION : REPOS) - 4) pas(h);
 }
 // Une image du diable et de l'interface.
+// Le diable monte sur la scène du mini-jeu quand c'est lui qui parle, puis revient à l'accueil.
+let discours = -1;
+function placer(el) {
+  const c = $('scene'); if (c.parentElement !== el) el.prepend(c); const l = el.clientWidth, e = el.clientHeight; if (!l || !e || (placer.l === l && placer.e === e && placer.el === el)) return;
+  Object.assign(placer, { el, l, e }); diable.dimensionner(l, e); c.style.width = c.width * PIXEL + 'px'; c.style.height = c.height * PIXEL + 'px';
+}
+function presenter(h) {
+  const s = salon.estrade(); if (!s || !diable) return; placer(s.el); if (s.n !== discours) { discours = s.n; diable.changer(s.pose, true); parleJusqua = h + Math.min(2600, 500 + s.longueur * 22); } diable.parle = h < parleJusqua; diable.image();
+}
 function pas(h) {
   avant = h; tic = calme.matches ? 0 : h / 1000;
-  if (salon.ouvert()) { salon.image(tic, calme.matches); poussiere(); return; }
+  if (salon.ouvert()) { salon.image(tic, calme.matches); presenter(h); poussiere(); return; }
   if (studio.ouvert()) { studio.image(tic); poussiere(); return; } // le diable attend derrière
   // le bouton se gonfle comme un ballon, avec un rebond
   const cible = bouton.disabled ? 0 : 1;

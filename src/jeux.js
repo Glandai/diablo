@@ -8,10 +8,12 @@
 const N = '#120806', OS = '#f0deb6', OSO = '#c9a877', R = '#cf2a1e', RO = '#7c1216', J = '#eeaa24', O = '#e2691d', S = '#3c1514';
 export const JEUX = [
   {
-    id: 'mouchard', nom: 'Le mouchard', fond: ['#7c1216', '#520b10'], regle: "Y a une *balance*. Trouvez cette merde.",
-    dessin(p, t) { // un œil qui guette par une serrure
-      p('M50 8 C72 8 84 24 82 41 C81 53 74 60 67 65 L76 94 L24 94 L33 65 C26 60 19 53 18 41 C16 24 28 8 50 8Z', S); p('M22 42 Q50 16 78 42 Q50 66 22 42Z', OS);
-      const r = [0, 0, 7, 7, 7, 0, -7, -7][Math.floor(t * 1.6) % 8]; p(`M${38 + r} 41 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0Z`, R); p(`M${46 + r} 41 a4 6 0 1 0 8 0 a4 6 0 1 0 -8 0Z`, N, 0);
+    id: 'boite', nom: 'La boîte', fond: ['#9c1a24', '#5e0e16'], pret: true, regle: "Un loup-garou en *boîte de nuit*. Des tarés tabassent tout le monde. Trouvez-les. Cinq joueurs minimum.",
+    dessin(p, t) { // une boule à facettes
+      const a = Math.floor(t * 6); p('M50 0 L50 20', null, 5); p('M12 54 a38 38 0 1 0 76 0 a38 38 0 1 0 -76 0Z', OSO);
+      const X = (y, u) => 50 + Math.sqrt(Math.max(0, 38 * 38 - (y - 54) ** 2)) * u;
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) { const y = 20 + r * 13.6, b = y + 13.6, k = (r * 2 + c + a) % 5; if (k < 3) { const u = c / 3 - 1, v = u + 1 / 3; p(`M${X(y, u)} ${y} L${X(y, v)} ${y} L${X(b, v)} ${b} L${X(b, u)} ${b}Z`, [R, OS, J][k], 1.5); } }
+      p('M12 54 a38 38 0 1 0 76 0 a38 38 0 1 0 -76 0Z', null, 4.5); const e = a % 4 < 2 ? 1 : 0.6; p(`M84 ${18 - 14 * e} L87 ${15} L${87 + 13 * e} 18 L87 21 L84 ${18 + 14 * e} L81 21 L${81 - 13 * e} 18 L81 15Z`, '#fff3d2', 3);
     },
   },
   {

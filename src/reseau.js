@@ -3,7 +3,7 @@
 // L'hôte tient la liste des joueurs et la redistribue.
 import Peer from 'peerjs';
 
-export const LONGUEUR = 4, MAX = 8;
+export const LONGUEUR = 4, MAX = 12;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ', PREFIXE = 'glandai-diablo-'; // sans I ni O, qu'on confond avec 1 et 0
 const OPTIONS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
 const BATTEMENT = 2000, SILENCE = 12000;
@@ -18,7 +18,8 @@ const fiche = (j) => ({ id: String(j?.id ?? '').slice(0, 20), nom: texte(j?.nom)
 export class Partie {
   // `surListe(joueurs)` à chaque changement, `surFin(raison)` quand la partie s'arrête.
   // `surEcran({ nom, jeu })` quand l'hôte change d'écran.
-  constructor({ surListe, surFin, surEcran }) { this.surListe = surListe; this.surFin = surFin; this.surEcran = surEcran; this.ecran = { nom: 'cellule', jeu: null }; this.joueurs = []; this.liens = new Map(); this.finie = false; this.hote = false; }
+  // `surVue(v)` : ce que l'hôte fait afficher à cet invité. `surCoup(id, c)` : ce qu'un invité a joué.
+  constructor({ surListe, surFin, surEcran, surVue = () => {}, surCoup = () => {} }) { this.surListe = surListe; this.surFin = surFin; this.surEcran = surEcran; this.surVue = surVue; this.surCoup = surCoup; this.connus = new Map(); this.ecran = { nom: 'cellule', jeu: null }; this.joueurs = []; this.liens = new Map(); this.finie = false; this.hote = false; }
 
   /* ---------- Hôte ---------- */
   creer(moi) {
@@ -43,17 +44,20 @@ export class Partie {
         const cle = String(m.cle ?? '').slice(0, 40), ancien = [...this.liens].find(([, l]) => l.cle === cle);
         if (ancien) this.retirer(ancien[0], true); // le même joueur qui revient
         if (this.joueurs.length >= MAX) { c.send({ t: 'plein' }); setTimeout(() => c.close(), 800); return; }
-        id = ancien ? ancien[0] : hasard(8, ALPHABET); const j = { ...fiche(m), id };
+        id = ancien ? ancien[0] : this.connus.get(cle) ?? hasard(8, ALPHABET); this.connus.set(cle, id); // il retrouve sa place, même parti un moment
+        const j = { ...fiche(m), id };
         this.joueurs.push(j); this.liens.set(id, { c, cle, vu: Date.now() });
         c.send({ t: 'salon', toi: id, joueurs: this.joueurs, ecran: this.ecran }); this.diffuser({ t: 'arrive', joueur: j }, id); this.surListe(this.joueurs);
       }
-      const l = this.liens.get(id); if (l?.c === c) l.vu = Date.now();
+      const l = this.liens.get(id); if (l?.c !== c) return; l.vu = Date.now(); if (m?.t === 'coup') this.surCoup(id, m.c);
     });
     const adieu = () => { if (id && this.liens.get(id)?.c === c) this.retirer(id); };
     c.on('close', adieu); c.on('error', adieu);
   }
   // Tous les téléphones affichent le même écran que l'hôte.
   montrer(nom, jeu = null) { if (!this.hote) return; this.ecran = { nom, jeu }; this.diffuser({ t: 'ecran', ecran: this.ecran }); this.surEcran(this.ecran); }
+  envoyer(id, m) { const l = this.liens.get(id); if (l?.c.open) l.c.send(m); }
+  jouer(c) { if (this.lien?.open) this.lien.send({ t: 'coup', c }); }
   retirer(id, muet = false) {
     const l = this.liens.get(id); this.liens.delete(id); l?.c.close(); this.joueurs = this.joueurs.filter((j) => j.id !== id);
     this.diffuser({ t: 'part', id }); if (!muet) this.surListe(this.joueurs);
@@ -80,6 +84,7 @@ export class Partie {
           else if (m?.t === 'fin') this.finir('fin');
           else if (m?.t === 'salon' && Array.isArray(m.joueurs)) { recu = true; clearTimeout(garde); this.moi = String(m.toi); this.joueurs = m.joueurs.slice(0, MAX).map(fiche); this.ecran = { nom: String(m.ecran?.nom), jeu: String(m.ecran?.jeu) }; oui(); this.surListe(this.joueurs); this.surEcran(this.ecran); }
           else if (m?.t === 'ecran') { this.ecran = { nom: String(m.ecran?.nom), jeu: String(m.ecran?.jeu) }; this.surEcran(this.ecran); }
+          else if (m?.t === 'vue') this.surVue(m.v);
           else if (m?.t === 'arrive') { const j = fiche(m.joueur); this.joueurs = [...this.joueurs.filter((k) => k.id !== j.id), j].slice(0, MAX); this.surListe(this.joueurs); }
           else if (m?.t === 'part') { this.joueurs = this.joueurs.filter((k) => k.id !== m.id); this.surListe(this.joueurs); }
         });

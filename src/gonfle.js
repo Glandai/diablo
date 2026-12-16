@@ -141,16 +141,16 @@ export function logo(x, l, h, t) {
 
 /* ---------- Bulle de parole ---------- */
 // Les mots entre *étoiles* sont criés : plus gros, en rouge.
-function composer(texte, lmax, hmax, [maigre, gras] = ['texte', 'fort'], plancher = 15) {
+function composer(texte, lmax, hmax, [maigre, gras] = ['texte', 'fort'], plancher = 15, max = 3) {
   let dedans = false; const mots = texte.split(' ').map((m) => { const n = m.split('*').length - 1, fort = dedans || n > 0; if (n % 2) dedans = !dedans; return { fort, m: m.replaceAll('*', '') }; });
   for (let T = 36; ; T--) {
     const W = mots.map(({ fort, m }, i) => mot(m, fort ? gras : maigre, fort ? T * 1.28 : T * [1, 0.9, 1.07, 0.95][(i + m.length) % 4], fort ? { ecart: 0.1, angle: 0.06 } : { ecart: 0.06, angle: 0.035 }));
     const esp = T * 0.26, total = W.reduce((s, w) => s + w.l + esp, 0);
-    for (let nl = 1; nl <= 3; nl++) {
+    for (let nl = 1; nl <= max; nl++) {
       const cible = total / nl, lignes = [[]]; let X = 0;
       W.forEach((w, i) => { if (X && X + w.l / 2 > cible && !/^[?!:;»]/.test(mots[i].m) && lignes.length < nl) { lignes.push([]); X = 0; } lignes.at(-1).push({ w, fort: mots[i].fort }); X += w.l + esp; });
       const larg = lignes.map((L) => L.reduce((s, q) => s + q.w.l + esp, -esp)), ht = lignes.length * T * 1.1;
-      if ((Math.max(...larg) <= lmax && ht <= hmax) || (T <= plancher && nl === 3)) {
+      if ((Math.max(...larg) <= lmax && ht <= hmax) || (T <= plancher && nl === max)) {
         const out = []; let y = -ht / 2 + T * 0.93;
         lignes.forEach((L, k) => { let X2 = -larg[k] / 2; for (const { w } of L) { for (const g of w.L) out.push({ ...g, x: X2 + g.x, y: y + g.y }); X2 += w.l + esp; } y += T * 1.1; });
         return { L: out, l: Math.max(...larg), h: ht };
@@ -158,7 +158,7 @@ function composer(texte, lmax, hmax, [maigre, gras] = ['texte', 'fort'], planche
     }
   }
 }
-export function preparerBulle(texte, l, h) { return composer(texte, l - 64, h - 54); }
+export function preparerBulle(texte, l, h, lignes = 3) { return composer(texte, l - 64, h - 54, undefined, lignes > 3 ? 12 : 15, lignes); }
 // Une blague en deux temps. La question : bulle claire et une étiquette « la suite » qui trépigne. La chute : bulle rouge,
 // la question reste accrochée au-dessus. Tout le reste garde la bulle claire toute simple.
 export const DEBORD = 44; // la chute dépasse d'autant au-dessus de la place de la bulle
@@ -310,6 +310,24 @@ export function bouton(x, l, h, t, { texte, sombre, appuye, grain = 23 }) {
     : { clair: C.jaune, haut: '#f7c552', grain: '#c96512', tranche: '#9c3d0e', reflet: '#fff0cb', relief: 13, enfonce: d });
   const nom = sombre ? 'saisie' : 'bouton', o = { ecart: 0.11, angle: 0.05 }; let T = 46, m = mot(texte, nom, T, o); while (m.l > l - 60 && T > 14) { T -= 2; m = mot(texte, nom, T, o); }
   flotter(m.L, t, 1); for (const q of m.L) { q.x += l / 2 - m.l / 2; q.y += h / 2 - 5 + T * 0.33 + d; } for (const q of m.L) pose(x, q, 'plein');
+}
+// La tête d'un joueur, avec son nom. `marque` : nombre de voix ; `sous` : son rôle, ou pour qui il a voté.
+export function jeton(x, l, h, t, { image, nom, g, choisi, mort, absent, pale, vip, marque, sous, penche = 0 }) {
+  const b = Math.max(17, h * 0.17), s = Math.min(l - 22, h - b - 16), cx = l / 2, x0 = cx - s / 2, y0 = 7, y1 = y0 + s; x.save(); x.translate(cx, h / 2); x.rotate(penche + Math.sin(t * 1.3 + g) * 0.012 + (choisi ? -0.03 : 0)); if (choisi) x.scale(1.04, 1.04); x.translate(-cx, -h / 2); x.lineJoin = x.lineCap = 'round';
+  if (choisi) { x.strokeStyle = C.noir; x.lineWidth = 13; x.stroke(cadre(x0, y0, x0 + s, y1, 14, g, t)); x.strokeStyle = C.jaune; x.lineWidth = 8; x.stroke(cadre(x0, y0, x0 + s, y1, 14, g, t)); }
+  tirage(x, x0, y0, x0 + s, y1, t, g, image, 3, 0.09); const int = cadre(x0 + 4, y0 + 4, x0 + s - 4, y1 - 4, 10, g, t);
+  if (!image) { x.fillStyle = '#8d8378'; x.fill(int); const m = mot('?', 'bouton', s * 0.6); x.save(); x.translate(cx - m.l / 2, y0 + s * 0.68); for (const q of m.L) pose(x, q, 'plein'); x.restore(); }
+  if (mort || absent || pale) { x.fillStyle = mort ? 'rgba(18,8,6,.62)' : 'rgba(18,8,6,.5)'; x.fill(int); }
+  if (mort) for (const [e, c] of [[s * 0.16, C.noir], [s * 0.09, C.rouge]]) { const a = s * 0.24; x.strokeStyle = c; x.lineWidth = e; x.stroke(new Path2D(`M${x0 + a} ${y0 + a} L${x0 + s - a} ${y1 - a * 1.2} M${x0 + s - a} ${y0 + a * 0.8} L${x0 + a * 1.1} ${y1 - a}`)); }
+  const plaque = (texte, Y, H, fond, style, gg) => { let T = Math.round(H * 0.82), m = mot(texte, style, T, { ecart: 0.07 }); while (m.l > l - 14 && T > 7) m = mot(texte, style, --T, { ecart: 0.07 }); const A = Math.min(l / 2 - 2, m.l / 2 + 6), e = cadre(cx - A, Y - H / 2, cx + A, Y + H / 2, 5, gg, t, 1); x.strokeStyle = C.noir; x.lineWidth = 4; x.stroke(e); x.fillStyle = fond; x.fill(e); for (const q of m.L) pose(x, { ...q, x: q.x + cx - m.l / 2, y: q.y + Y + T * 0.35 }, 'plein'); };
+  plaque(nom, y1 + b * 0.32, b, C.os, 'bouton', g + 2); if (sous) plaque(sous, y1 - b * 0.62, b * 0.86, sous[0] === '>' ? C.jaune : C.rouge, sous[0] === '>' ? 'bouton' : 'chute', g + 4);
+  if (vip) { let d = ''; const X = x0 + 9, Y = y0 + 10, r = Math.max(11, s * 0.15); for (let i = 0; i < 10; i++) { const a = -1.57 + i * 0.6283, k = i % 2 ? r * 0.48 : r; d += `${i ? 'L' : 'M'}${X + Math.cos(a) * k} ${Y + Math.sin(a) * k}`; } const e = new Path2D(d + 'Z'); x.strokeStyle = C.noir; x.lineWidth = 5; x.stroke(e); x.fillStyle = C.jaune; x.fill(e); }
+  if (marque) { const r = Math.max(11, s * 0.14), X = x0 + s - r * 0.6, Y = y0 + r * 0.7, e = new Path2D(); e.arc(X, Y, r, 0, 7); x.strokeStyle = C.noir; x.lineWidth = 5; x.stroke(e); x.fillStyle = C.rouge; x.fill(e); const m = mot(String(marque), 'chute', r * 1.3); for (const q of m.L) pose(x, { ...q, x: q.x + X - m.l / 2, y: q.y + Y + r * 0.48 }, 'plein'); }
+  x.restore();
+}
+// Le temps qui reste et le nombre de réponses, en haut de l'écran.
+export function etiquette(x, l, h, t, texte, urgent) {
+  if (!texte) return; const m = mot(texte, urgent ? 'chuteFort' : 'chute', 22, { ecart: 0.04, angle: 0.03 }), k = urgent && Math.floor(t * 4) % 2 ? 1.12 : 1; x.save(); x.translate(l / 2, h / 2 + 7); x.scale(k, k); enchainer(x, m.L.map((q) => ({ ...q, x: q.x - m.l / 2, k: 1 }))); x.restore();
 }
 // Une carte de mini-jeu. `tour` : 1 = face visible, -1 = dos ; entre les deux, elle pivote.
 export function carte(x, l, h, t, { jeu, g, appuye, tour = 1, penche = 0 }) {
