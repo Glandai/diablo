@@ -67,10 +67,10 @@ function couches(l, h, s, ecrit, u) {
 }
 const pose = (x, g, quoi) => { if (g.s.faire) { Object.assign(g.s, g.s.faire()); g.s.faire = null; } const im = g.s[quoi]; if (!im) return; x.save(); x.translate(g.x + g.s.av / 2 + (g.ox || 0), g.y + (g.oy || 0)); x.rotate(g.rot || 0); const k = g.k ?? 1; x.scale(k, k); x.drawImage(im, -g.s.av / 2 - g.s.m, -g.s.base, g.s.l, g.s.h); x.restore(); };
 // Chaque lettre recouvre un peu la précédente, contour compris.
-const enchainer = (x, L) => { for (const g of L) { pose(x, g, 'bord'); pose(x, g, 'plein'); } };
+export const enchainer = (x, L) => { for (const g of L) { pose(x, g, 'bord'); pose(x, g, 'plein'); } };
 
 // Un mot aux lettres serrées, de tailles et d'angles inégaux.
-function mot(texte, nom, taille, { serre = 0, ecart = 0.1, angle = 0.05 } = {}) {
+export function mot(texte, nom, taille, { serre = 0, ecart = 0.1, angle = 0.05 } = {}) {
   let X = 0; const L = [];
   [...texte].forEach((car, i) => {
     const r = hasard(graine(texte.slice(0, i) + car) + i * 77), t = Math.round(taille * (1 + (r() - 0.5) * 2 * ecart)), s = sprite(car, nom, t);
@@ -170,7 +170,7 @@ export function bulle(x, l, h, t, b, vus, souffle, sansQueue = false) {
 
 /* ---------- Cadres dessinés à la main ---------- */
 // Un rectangle tracé à main levée : les bords ondulent, les coins ne sont jamais pareils.
-function cadre(x0, y0, x1, y1, r, g, t, tremble = 1.5) {
+export function cadre(x0, y0, x1, y1, r, g, t, tremble = 1.5) {
   const q = hasard(g), P = [], v = () => { const a = q() * 6.28, f = 1.2 + q(); return (q() - 0.5) * 2 * tremble + Math.sin(t * f * 1.6 + a) * 0.5; };
   const cote = (ax, ay, bx, by) => { const n = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / 34)); for (let i = 0; i <= n; i++) P.push([ax + ((bx - ax) * i) / n + (ax === bx ? v() : 0), ay + ((by - ay) * i) / n + (ay === by ? v() : 0)]); };
   const coin = (cx, cy, sx, sy) => { const k = r * (0.2 + q() * 0.12); P.push([cx - sx * k, cy - sy * k]); };
@@ -271,9 +271,19 @@ export function viseur(x, l, h, t, { image, flash = 0, guide }) {
   cornes(x, cx, y0 + 8, c * 0.2, c * 0.034, c * 0.115); tirage(x, x0, y0, x0 + c, y0 + c, t, 83, image, 6);
   if (!image) appareil(x, cx, y0 + c / 2, c / 90);
   if (guide) {
-    x.setLineDash([c * 0.045, c * 0.04]); x.lineDashOffset = -t * 9; x.lineCap = 'round';
-    for (const [e, k] of [[7, C.noir], [3.2, C.os]]) { x.strokeStyle = k; x.lineWidth = e; x.beginPath(); x.ellipse(x0 + c * guide.x, y0 + c * guide.y, c * guide.rx, c * guide.ry, 0, 0, 6.2832); x.stroke(); }
-    x.setLineDash([]);
+    // la tête du prisonnier : crâne large, menton étroit, oreilles, et la place des yeux, du nez et de la bouche
+    const gx = x0 + c * guide.x, gy = y0 + c * guide.y, a = c * guide.rx, b = c * guide.ry, s = new Path2D(), r = new Path2D();
+    s.moveTo(gx, gy - b); s.bezierCurveTo(gx + a * 0.75, gy - b, gx + a, gy - b * 0.62, gx + a, gy - b * 0.1); s.bezierCurveTo(gx + a, gy + b * 0.45, gx + a * 0.62, gy + b, gx, gy + b);
+    s.bezierCurveTo(gx - a * 0.62, gy + b, gx - a, gy + b * 0.45, gx - a, gy - b * 0.1); s.bezierCurveTo(gx - a, gy - b * 0.62, gx - a * 0.75, gy - b, gx, gy - b);
+    const voile = cadre(x0 + 10, y0 + 10, x0 + c - 10, y0 + c - 10, 14, 83, t); voile.addPath(s); x.fillStyle = 'rgba(18,8,6,.5)'; x.fill(voile, 'evenodd');
+    for (const d of [-1, 1]) {
+      r.moveTo(gx + d * a * 1.04, gy - b * 0.12); r.bezierCurveTo(gx + d * a * 1.26, gy - b * 0.28, gx + d * a * 1.24, gy + b * 0.22, gx + d * a * 0.97, gy + b * 0.2);
+      r.moveTo(gx + d * a * 0.2, gy); r.quadraticCurveTo(gx + d * a * 0.42, gy - b * 0.1, gx + d * a * 0.64, gy); r.quadraticCurveTo(gx + d * a * 0.42, gy + b * 0.09, gx + d * a * 0.2, gy);
+    }
+    r.moveTo(gx - a * 0.12, gy + b * 0.34); r.quadraticCurveTo(gx, gy + b * 0.41, gx + a * 0.12, gy + b * 0.34);
+    r.moveTo(gx - a * 0.33, gy + b * 0.6); r.quadraticCurveTo(gx, gy + b * 0.67, gx + a * 0.33, gy + b * 0.6);
+    x.lineCap = 'round'; for (const [e, k] of [[7, C.noir], [3.4, C.os]]) { x.strokeStyle = k; x.lineWidth = e; x.stroke(s); }
+    x.setLineDash([7, 8]); for (const [e, k] of [[6, C.noir], [3, C.jaune]]) { x.strokeStyle = k; x.lineWidth = e; x.stroke(r); } x.globalAlpha = 1; x.setLineDash([]);
   }
   if (flash > 0) { x.globalAlpha = flash; x.fillStyle = '#fff3d6'; x.fill(cadre(x0 + 6, y0 + 6, x0 + c - 6, y0 + c - 6, 16, 83, t)); x.globalAlpha = 1; }
 }
@@ -285,6 +295,22 @@ export function bouton(x, l, h, t, { texte, sombre, appuye, grain = 23 }) {
     : { clair: C.jaune, haut: '#f7c552', grain: '#c96512', tranche: '#9c3d0e', reflet: '#fff0cb', relief: 13, enfonce: d });
   const nom = sombre ? 'saisie' : 'bouton', o = { ecart: 0.11, angle: 0.05 }; let T = 46, m = mot(texte, nom, T, o); while (m.l > l - 60 && T > 14) { T -= 2; m = mot(texte, nom, T, o); }
   flotter(m.L, t, 1); for (const q of m.L) { q.x += l / 2 - m.l / 2; q.y += h / 2 - 5 + T * 0.33 + d; } for (const q of m.L) pose(x, q, 'plein');
+}
+// Le code de la partie : une tuile par lettre. `curseur` : la case qui attend une lettre.
+export function tuiles(x, l, h, t, { code, n, curseur = -1 }) {
+  const c = Math.min(h - 16, (l - 24) / n - 6), p = c + 6, x0 = (l - p * n + 6) / 2, y0 = (h - c) / 2 - 3;
+  for (let i = 0; i < n; i++) {
+    const car = code[i], a = x0 + i * p, d = car ? Math.sin(t * 2 + i * 1.3) * 1.2 : 0;
+    bloc(x, a, y0 + d, a + c, y0 + c + d, t, 51 + i * 7, car
+      ? { clair: C.os, haut: '#f8ebcb', grain: '#b98f5e', tranche: '#8f6b45', reflet: 'rgba(0,0,0,0)', relief: 6 }
+      : { clair: C.encre, haut: '#33201c', grain: '#5a2a24', tranche: '#4d1d18', reflet: 'rgba(240,222,182,.3)', cerne: i === curseur ? C.jaune : C.rouge, relief: 5 });
+    if (car) { const T = c * 0.66, m = mot(car, 'bouton', T, { angle: 0.08, ecart: 0.06 }); for (const g of m.L) { g.x += a + c / 2 - m.l / 2; g.y += y0 + c / 2 + d + T * 0.34; pose(x, g, 'plein'); } }
+    else if (i === curseur && Math.floor(t * 2) % 2 === 0) { x.fillStyle = C.jaune; x.beginPath(); x.roundRect(a + c / 2 - 2.5, y0 + c * 0.26, 5, c * 0.48, 2.5); x.fill(); }
+  }
+}
+export function retour(x, l, h, t, { appuye }) {
+  const cx = l / 2 + (appuye ? -2 : 0), cy = h / 2, w = Math.sin(t * 2) * 0.6; x.lineCap = x.lineJoin = 'round';
+  for (const [e, k] of [[13, C.noir], [6, C.os]]) { x.strokeStyle = k; x.lineWidth = e; x.beginPath(); x.moveTo(cx + 12, cy + w); x.lineTo(cx - 11, cy); x.moveTo(cx - 3, cy - 9); x.lineTo(cx - 12, cy + w); x.lineTo(cx - 3, cy + 9); x.stroke(); }
 }
 export function croix(x, l, h, t, { appuye }) {
   const cx = l / 2, cy = h / 2 + (appuye ? 2 : 0), r = 8.5, w = Math.sin(t * 2) * 0.5; x.lineCap = 'round';

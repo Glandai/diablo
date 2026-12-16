@@ -2,6 +2,7 @@
 // Tout se passe sur le téléphone : l'image n'est envoyée nulle part.
 export const COTE = 384;
 // Ovale où se place la tête (fractions du carré). Le visage est donc toujours au même endroit.
+// Les yeux tombent au milieu de l'ovale ; cellule.js s'en sert pour les poser sur ceux du prisonnier.
 export const OVALE = { x: 0.5, y: 0.5, rx: 0.34, ry: 0.44 };
 
 const VERT = `attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
@@ -68,10 +69,10 @@ export class Portrait {
     g.uniform1f(g.getUniformLocation(pr, 'px'), 1 / COTE); g.uniform4f(g.getUniformLocation(pr, 'ovale'), OVALE.x, 1 - OVALE.y, OVALE.rx, OVALE.ry); this.uGain = g.getUniformLocation(pr, 'gain');
   }
   // Recadre la source (vidéo ou image) en carré, puis la redessine. `haut` : 0 garde le haut, 0.5 le milieu.
-  peindre(source, { miroir = false, haut = 0.5, pose = false } = {}) {
-    const l = source.videoWidth || source.naturalWidth || source.width, h = source.videoHeight || source.naturalHeight || source.height, c = Math.min(l, h), { x, g } = this; if (!c) return this.canvas;
-    x.save(); x.imageSmoothingQuality = 'high'; if (miroir) { x.translate(COTE, 0); x.scale(-1, 1); }
-    x.drawImage(source, (l - c) / 2, (h - c) * haut, c, c, 0, 0, COTE, COTE); x.restore();
+  peindre(source, { miroir = false, haut = 0.5, zoom = 1, dx = 0, dy = 0, pose = false } = {}) {
+    const l = source.videoWidth || source.naturalWidth || source.width, h = source.videoHeight || source.naturalHeight || source.height, c = Math.min(l, h) / zoom, { x, g } = this; if (!c) return this.canvas;
+    x.fillStyle = '#2a1512'; x.fillRect(0, 0, COTE, COTE); x.save(); x.imageSmoothingQuality = 'high'; if (miroir) { x.translate(COTE, 0); x.scale(-1, 1); }
+    const e = COTE / c; x.drawImage(source, ((c - l) / 2 + dx * c) * e, ((c - h) * haut + dy * c) * e, l * e, h * e); x.restore();
     if (!g) return this.canvas;
     // exposition : on vise la même lumière sur le visage, quelle que soit la pièce ou la peau
     if (pose || this.n++ % 6 === 0) {

@@ -29,6 +29,7 @@
       </button>
     </div>
 
+    <button type="button" class="retour" id="retour" aria-label="Revenir en arrière" hidden><canvas aria-hidden="true"></canvas></button>
     <form class="pupitre" id="formulaire" autocomplete="off" novalidate>
       <div class="identite">
       <button type="button" class="portrait" id="portrait" aria-label="Prendre ta photo"><canvas id="portrait-dessin" aria-hidden="true"></canvas></button>
@@ -42,7 +43,26 @@
         <canvas id="jouer-dessin" aria-hidden="true"></canvas>
       </button>
     </form>
+    <div class="pupitre" id="choix" hidden>
+      <button type="button" class="gros" id="creer" aria-label="Créer une partie"><canvas aria-hidden="true"></canvas></button>
+      <button type="button" class="gros" id="rejoindre" aria-label="Rejoindre une partie avec un code"><canvas aria-hidden="true"></canvas></button>
+    </div>
+    <form class="pupitre" id="saisie" autocomplete="off" novalidate hidden>
+      <div class="champ code">
+        <canvas id="code-dessin" aria-hidden="true"></canvas>
+        <input id="code" name="code" type="text" maxlength="8" aria-label="Code de la partie, quatre lettres"
+          autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      </div>
+      <button type="submit" class="gros" id="entrer" aria-label="Entrer dans la partie"><canvas aria-hidden="true"></canvas></button>
+    </form>
   </main>
+  <section class="salon" id="salon" aria-label="La cellule" hidden>
+    <canvas id="cellule" aria-hidden="true"></canvas>
+    <div class="affiche" id="affiche"><canvas aria-hidden="true"></canvas><p class="lu" id="affiche-texte"></p></div>
+    <button type="button" class="fermer" id="quitter" aria-label="Quitter la partie"><canvas aria-hidden="true"></canvas></button>
+    <div class="annonce" id="annonce"><canvas aria-hidden="true"></canvas><p class="lu" id="annonce-texte" aria-live="polite"></p></div>
+    <ul class="lu" id="joueurs" aria-label="Joueurs présents"></ul>
+  </section>
   <section class="studio" id="studio" role="dialog" aria-modal="true" aria-label="Ta photo" hidden>
     <div class="consigne" id="consigne"><canvas id="consigne-dessin" aria-hidden="true"></canvas><p class="lu" id="consigne-texte" aria-live="polite"></p></div>
     <div class="viseur" id="viseur"><canvas id="viseur-dessin" aria-hidden="true"></canvas></div>

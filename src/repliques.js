@@ -31,10 +31,30 @@ export const TRONCHES = [
 // L'écran photo
 export const STUDIO = {
   attente: 'Autorise la *caméra*. Promis, je ne mords pas.',
-  direct: 'Mets ta *tête* dans le cadre. Et ta pire grimace.',
-  pris: '*Magnifique.* Enfin... je me comprends.',
+  direct: 'Remplis le *cadre*. Les yeux sur les yeux.',
+  pris: 'Mal cadré ? *Glisse* et pince la photo.',
   refus: 'Caméra *refusée*. Donne-moi une photo, alors.',
   absente: 'Pas de *caméra* ici. Donne-moi une photo.',
 };
 export const ACCUEIL = ['accueil', "Écris ton *pseudo*... si tu l'oses."];
-export const BIENTOT = (pseudo) => ['triomphe', `*${pseudo.replaceAll(' ', '* *')}* ! Je te garde une place au *chaud*. Bientôt.`];
+const crie = (nom) => `*${nom.replaceAll('*', '').replaceAll(' ', '* *')}*`;
+// Après « Jouer »
+export const CHOIX = (nom, photo) => ['hanches', photo ? `${crie(nom)}, tu *ouvres* la cellule ou tu t'incrustes ?` : `${crie(nom)}, sans photo tu seras un *anonyme*.`];
+export const CODE = ['pointe', 'Le *code*. Quatre lettres. Même toi, tu peux.'];
+export const CREATION = ['reflechit', 'Je prépare la *cellule*. Ne touche à rien.'];
+export const RECHERCHE = ['reflechit', 'Je cherche ta *cellule* dans le registre...'];
+export const ECHECS = {
+  inconnu: ['hanches', 'Aucune cellule à ce *code*. Vérifie tes lettres.'],
+  plein: ['triomphe', 'Cellule *pleine* ! Huit, c\'est déjà trop.'],
+  bloque: ['pointe', 'Liaison *bloquée*. Mettez-vous sur le même Wi-Fi.'],
+  reseau: ['pointe', 'Pas de *réseau*. Vérifie ta connexion et réessaie.'],
+  fin: ['triomphe', "L'hôte a *fui* ! La cellule est fermée."],
+  perdu: ['hanches', 'Liaison *perdue* avec la cellule. Reviens avec le code.'],
+};
+// Dans la cellule
+export const CELLULE = {
+  seul: 'Donne ce *code* à tes complices.',
+  entre: (nom) => `${crie(nom)} vient de se faire *coffrer*.`,
+  bienvenue: (nom) => `Bienvenue au *trou*, ${crie(nom)}.`,
+  sort: (nom) => `${crie(nom)} s'est *évadé*.`,
+};

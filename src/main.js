@@ -1,10 +1,12 @@
 import { Diable } from './diable.js';
 import { Decor } from './decor.js';
 import { NOMS } from './poses.js';
-import { REPLIQUES, ACCUEIL, BIENTOT, TRONCHES } from './repliques.js';
+import { REPLIQUES, ACCUEIL, TRONCHES, CHOIX, CODE, CREATION, RECHERCHE, ECHECS } from './repliques.js';
 import { PIXEL, toile } from './pixel.js';
 import * as G from './gonfle.js';
 import * as studio from './studio.js';
+import * as salon from './salon.js';
+import { nettoyer, LONGUEUR } from './reseau.js';
 
 const $ = (id) => document.getElementById(id);
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,7 +15,9 @@ const calme = matchMedia('(prefers-reduced-motion: reduce)');
 const REPOS = 1000 / 12, ACTION = 1000 / 19;
 const MARGE = 14; // les formes gonflées débordent de leur boîte
 
-const zone = $('diable'), pseudo = $('pseudo'), bouton = $('jouer'), pupitre = $('formulaire');
+const zone = $('diable'), pseudo = $('pseudo'), bouton = $('jouer'), code = $('code');
+const ETAPES = { pseudo: $('formulaire'), choix: $('choix'), code: $('saisie') };
+let etape = 'pseudo', occupe = false;
 const decor = new Decor($('decor'), PIXEL);
 let T = { logo: [0, 0], bulle: [0, 0], champ: [0, 0], jouer: [0, 0], portrait: [0, 0], scene: [0, 0] };
 let diable = null, repos = 0, choc = 9, grainChoc = 1, gonfle = 0, elan = 0, appuye = false, tic = 0, parleJusqua = 0;
@@ -40,18 +44,25 @@ function auHasard() {
 function mesurer() {
   const t = (e, m = 0) => [e.clientWidth + m * 2, e.clientHeight + m * 2];
   T = { logo: t($('logo').parentElement), bulle: t($('bulle')), champ: t(pseudo.parentElement, MARGE), jouer: t(bouton, MARGE), portrait: t($('portrait'), 22), scene: t(zone) };
-  const fond = $('decor').parentElement, l = fond.clientWidth, h = fond.clientHeight, p = pupitre.getBoundingClientRect(), z = zone.getBoundingClientRect();
+  const fond = $('decor').parentElement, l = fond.clientWidth, h = fond.clientHeight, p = ETAPES[etape].getBoundingClientRect(), z = zone.getBoundingClientRect();
   decor.dimensionner(l, h, Math.max(0, Math.min(h - p.top - scrollY, h - z.bottom - scrollY + 30)), 0);
   decor.image(tic);
   if (diable) { diable.dimensionner(...T.scene); const c = $('scene'); c.style.width = c.width * PIXEL + 'px'; c.style.height = c.height * PIXEL + 'px'; }
   if (replique.texte) replique.compo = G.preparerBulle(replique.texte, ...T.bulle);
-  dessiner(tic); studio.mesurer();
+  dessiner(tic); studio.mesurer(); salon.mesurer();
 }
 
 function dessiner(t) {
   G.logo(toile($('logo'), ...T.logo), ...T.logo, t);
   if (replique.compo) G.bulle(toile($('bulle-dessin'), ...T.bulle), ...T.bulle, t, replique.compo, replique.vus, calme.matches ? 1 : [0.7, 1.1, 0.96, 1.02][replique.age] ?? 1);
-  dessinerChamp(t); dessinerVignette(t); dessinerBouton(t);
+  if (etape === 'pseudo') { dessinerChamp(t); dessinerVignette(t); dessinerBouton(t); } else dessinerSuite(t);
+}
+const GROS = { creer: { texte: 'CRÉER' }, rejoindre: { texte: 'REJOINDRE', sombre: true }, entrer: { texte: 'ENTRER' } };
+let gros = null;
+function dessinerSuite(t) {
+  for (const b in GROS) { const e = $(b), d = [e.clientWidth + MARGE * 2, e.clientHeight + MARGE * 2]; if (e.offsetParent) G.bouton(toile(e.firstElementChild, ...d), ...d, t, { ...GROS[b], sombre: GROS[b].sombre || (b === 'entrer' && e.disabled), appuye: gros === b && !e.disabled }); }
+  if (etape === 'code') { const e = code.parentElement, d = [e.clientWidth + MARGE * 2, e.clientHeight + MARGE * 2]; G.tuiles(toile($('code-dessin'), ...d), ...d, t, { code: code.value, n: LONGUEUR, curseur: document.activeElement === code ? code.value.length : -1 }); }
+  const r = $('retour'); G.retour(toile(r.firstElementChild, r.clientWidth, r.clientHeight), r.clientWidth, r.clientHeight, t, { appuye: gros === 'retour' });
 }
 let vignetteAppuyee = false;
 const dessinerVignette = (t) => G.vignette(toile($('portrait-dessin'), ...T.portrait), ...T.portrait, t, { image: studio.joueur.dessin, appuye: vignetteAppuyee });
@@ -83,11 +94,30 @@ for (const e of ['focus', 'blur', 'keyup', 'select']) pseudo.addEventListener(e,
 const appui = (v) => () => { appuye = v && !bouton.disabled; dessinerBouton(tic); };
 bouton.addEventListener('pointerdown', appui(true));
 for (const e of ['pointerup', 'pointerleave', 'pointercancel']) bouton.addEventListener(e, appui(false));
-pupitre.addEventListener('submit', (e) => {
-  e.preventDefault(); // la suite du jeu n'existe pas encore
+ETAPES.pseudo.addEventListener('submit', (e) => {
+  e.preventDefault();
   const nom = pseudo.value.trim(); if (!nom) return;
-  pseudo.blur(); dire(BIENTOT(nom));
+  pseudo.blur(); aller('choix'); dire(CHOIX(nom, studio.joueur.dessin)); salon.chauffer().catch(() => {});
 });
+
+/* ---------- Créer ou rejoindre ---------- */
+function aller(e) { etape = e; gros = null; for (const k in ETAPES) ETAPES[k].hidden = k !== e; $('retour').hidden = e === 'pseudo'; mesurer(); }
+function occuper(v) { occupe = v; $('creer').disabled = $('rejoindre').disabled = v; $('entrer').disabled = v || code.value.length < LONGUEUR; }
+async function entrer(c) {
+  if (occupe) return; occuper(true); dire(c ? RECHERCHE : CREATION);
+  try { await salon.entrer(c, { nom: pseudo.value.trim(), dessin: studio.joueur.dessin }); } catch (e) { if (e.message === 'annule') return; dire(ECHECS[e.message] ?? ECHECS.reseau); }
+  occuper(false);
+}
+salon.preparer((raison) => { code.value = ''; occuper(false); aller('choix'); dire(raison ? ECHECS[raison] : CHOIX(pseudo.value.trim(), studio.joueur.dessin)); });
+$('creer').addEventListener('click', () => entrer(''));
+$('rejoindre').addEventListener('click', () => { aller('code'); occuper(false); dire(CODE); code.focus({ preventScroll: true }); });
+$('retour').addEventListener('click', () => { salon.annuler(); occuper(false); if (etape === 'code') { code.blur(); aller('choix'); dire(CHOIX(pseudo.value.trim(), studio.joueur.dessin)); } else { aller('pseudo'); dire(ACCUEIL); } });
+code.addEventListener('input', () => { code.value = nettoyer(code.value); occuper(occupe); dessinerSuite(tic); });
+for (const e of ['focus', 'blur']) code.addEventListener(e, () => { if (etape === 'code') dessinerSuite(tic); });
+// on écrit toujours à la suite : toucher une case ne déplace pas le curseur
+document.addEventListener('selectionchange', () => { const n = code.value.length; if (document.activeElement === code && (code.selectionStart !== n || code.selectionEnd !== n)) code.setSelectionRange(n, n); });
+ETAPES.code.addEventListener('submit', (e) => { e.preventDefault(); if (code.value.length === LONGUEUR) { code.blur(); entrer(code.value); } });
+for (const b of ['creer', 'rejoindre', 'entrer', 'retour']) for (const [e, v] of [['pointerdown', b], ['pointerup', null], ['pointerleave', null], ['pointercancel', null]]) $(b).addEventListener(e, () => { gros = v; if (etape !== 'pseudo') dessinerSuite(tic); });
 
 /* ---------- Pellicule ---------- */
 { // une tuile de grain, sombre et claire, fabriquée une seule fois
@@ -110,7 +140,7 @@ let avant = 0, feu = 0, lent = 0;
 function boucle(h) {
   requestAnimationFrame(boucle);
   // les flammes tournent à pleine vitesse (ou à 30 images/s si le téléphone peine)
-  const ecart = h - feu; if (!calme.matches && ecart >= (lent > 40 ? 30 : 14)) { feu = h; lent = Math.max(0, Math.min(60, lent + (ecart > 26 && ecart < 200 ? 1 : -0.5))); decor.image(h / 1000); }
+  const ecart = h - feu; if (!calme.matches && !salon.ouvert() && ecart >= (lent > 40 ? 30 : 14)) { feu = h; lent = Math.max(0, Math.min(60, lent + (ecart > 26 && ecart < 200 ? 1 : -0.5))); decor.image(h / 1000); }
   const agite = diable?.presse || choc < 4 || replique.vus < (replique.compo?.L.length ?? 0) || (gonfle !== (bouton.disabled ? 0 : 1));
   studio.boucle(h);
   if (h - avant >= (agite ? ACTION : REPOS) - 4) pas(h);
@@ -118,6 +148,7 @@ function boucle(h) {
 // Une image du diable et de l'interface.
 function pas(h) {
   avant = h; tic = calme.matches ? 0 : h / 1000;
+  if (salon.ouvert()) { salon.image(tic, calme.matches); poussiere(); return; }
   if (studio.ouvert()) { studio.image(tic); poussiere(); return; } // le diable attend derrière
   // le bouton se gonfle comme un ballon, avec un rebond
   const cible = bouton.disabled ? 0 : 1;

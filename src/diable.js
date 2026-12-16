@@ -20,9 +20,9 @@ const ZONES = [
   ['#f3e6c6', '#b8956c'], // gants
 ];
 const TRAIT = new Color('#120806');
-const brut = (h) => { const n = parseInt(h.slice(1), 16); return new Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
+export const brut = (h) => { const n = parseInt(h.slice(1), 16); return new Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
 
-const vertModele = /* glsl */ `
+export const vertModele = /* glsl */ `
 #include <common>
 #include <skinning_pars_vertex>
 out vec2 vUv; out vec3 vN; out vec3 vRepos; out vec3 vNRepos; out vec3 vVue;
@@ -82,7 +82,7 @@ void main(){
   if (1.0 - max(0.0, dot(n, normalize(vVue))) > 0.5 && dot(n, braise) > 0.3) c = vec3(1.0, 0.47, 0.13);
   sortie = vec4(c, 0.9);
 }`;
-const vertPlan = /* glsl */ `out vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+export const vertPlan = /* glsl */ `out vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 // Traînée : les pixels vides recopient le personnage, ligne par ligne, avec une longueur au hasard.
 const fragTrainee = /* glsl */ `
 precision highp float; in vec2 vUv; uniform sampler2D image; uniform sampler2D prof; uniform vec2 taille; uniform float trainee, graine; out vec4 sortie;
@@ -98,8 +98,8 @@ void main(){
   }
   sortie = c;
 }`;
-const fragTrait = /* glsl */ `
-precision highp float; in vec2 vUv; uniform sampler2D image, prof; uniform vec2 taille, plans; uniform vec3 trait; uniform float encre; out vec4 sortie;
+export const fragTrait = /* glsl */ `
+precision highp float; in vec2 vUv; uniform sampler2D image, prof; uniform vec2 taille, plans; uniform vec3 trait; uniform float encre, fond; out vec4 sortie;
 float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float b(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1,0)), f.x), mix(h(i + vec2(0,1)), h(i + vec2(1,1)), f.x), f.y); }
 float lin(float d){ float z = d * 2.0 - 1.0; return 2.0 * plans.x * plans.y / (plans.y + plans.x - z * (plans.y - plans.x)); }
@@ -114,7 +114,7 @@ void main(){
     int r2 = i * i + j * j; if (r2 == 0 || float(r2) > gras) continue;
     ivec2 q = clamp(p + ivec2(i, j), ivec2(0), m);
     vec4 v = texelFetch(image, q, 0);
-    if (c.a == 0.0) { if (v.a > 0.0) bord = true; }
+    if (c.a <= fond) { if (v.a > fond) bord = true; }
     else if (r2 <= 2 && v.a > 0.0 && d - lin(texelFetch(prof, q, 0).r) > 0.03) bord = true;
   }
   if (!bord && c.a > 0.66 && c.a < 0.74) for (int k = 0; k < 4; k++) {
@@ -126,7 +126,7 @@ void main(){
 }`;
 
 const Q = () => new Quaternion(), V = (a) => new Vector3(...a).normalize();
-const eul = (a = [0, 0, 0]) => Q().setFromEuler(new Euler(a[0], a[1], a[2], 'YXZ'));
+export const eul = (a = [0, 0, 0]) => Q().setFromEuler(new Euler(a[0], a[1], a[2], 'YXZ'));
 const glisse = (a, b, t) => {
   // slerp qui accepte t < 0 et t > 1, pour l'élan et le dépassement
   const d = a.clone().invert().multiply(b); if (d.w < 0) d.set(-d.x, -d.y, -d.z, -d.w);
@@ -135,7 +135,7 @@ const glisse = (a, b, t) => {
   return a.clone().multiply(Q().setFromAxisAngle(new Vector3(d.x / s, d.y / s, d.z / s), ang * t));
 };
 
-function brasVersOs(c, d, out) {
+export function brasVersOs(c, d, out) {
   const s = c === 'L' ? 1 : -1, repos = new Vector3(s, 0, 0);
   const clav = eul([0, 0, s * (d.clav || 0)]);
   const b = V(d.b), a = V(d.a), m = V(d.m);
@@ -171,7 +171,7 @@ export class Diable {
     const opt = { minFilter: NearestFilter, magFilter: NearestFilter, generateMipmaps: false };
     this.a = new WebGLRenderTarget(4, 4, { ...opt, depthTexture: new DepthTexture(4, 4) }); this.b = new WebGLRenderTarget(4, 4, { ...opt, depthBuffer: false });
     this.taille = new Vector2();
-    const u = { image: { value: null }, prof: { value: null }, taille: { value: this.taille }, trainee: { value: 0 }, graine: { value: 0 }, encre: { value: 0 }, plans: { value: new Vector2(this.cam.near, this.cam.far) }, trait: { value: brut('#' + TRAIT.getHexString()) } };
+    const u = { image: { value: null }, prof: { value: null }, taille: { value: this.taille }, trainee: { value: 0 }, graine: { value: 0 }, encre: { value: 0 }, fond: { value: 0 }, plans: { value: new Vector2(this.cam.near, this.cam.far) }, trait: { value: brut('#' + TRAIT.getHexString()) } };
     this.u = u;
     const plan = (f) => new ShaderMaterial({ glslVersion: GLSL3, vertexShader: vertPlan, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false });
     this.mt = plan(fragTrainee); this.mo = plan(fragTrait);
