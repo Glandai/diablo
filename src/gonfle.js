@@ -159,13 +159,14 @@ function composer(texte, lmax, hmax, [maigre, gras] = ['texte', 'fort'], planche
   }
 }
 export function preparerBulle(texte, l, h) { return composer(texte, l - 64, h - 54); }
-// Une blague en deux temps. La question : bulle claire et trois points qui trépignent. La chute : bulle rouge,
+// Une blague en deux temps. La question : bulle claire et une étiquette « la suite » qui trépigne. La chute : bulle rouge,
 // la question reste accrochée au-dessus. Tout le reste garde la bulle claire toute simple.
 export const DEBORD = 44; // la chute dépasse d'autant au-dessus de la place de la bulle
 export function preparerChute(question, texte, l, h) { return { ...composer(texte, l - 64, h - 58, ['chute', 'chuteFort']), question: composer(question.replaceAll('*', ''), l - 84, 34, undefined, 11) }; }
-export function points3(x, l, h, t, b) {
-  const a = Math.min(Math.max(70, b.l / 2 + 22), l / 2 - 12), k = Math.floor(t * 5) % 4, X = Math.min(l - 34, l / 2 + a * 0.72), Y = h - 20;
-  for (let i = 0; i < 3; i++) { const y = Y - (k === i ? 6 : 0), p = new Path2D(); p.ellipse(X + (i - 1) * 17, y, 6.5, 6, 0, 0, 7); x.strokeStyle = C.noir; x.lineWidth = 7; x.stroke(p); x.fillStyle = C.rouge; x.fill(p); }
+export function suite(x, l, h, t, b) { // l'étiquette qui appelle le doigt
+  const a = Math.min(Math.max(70, b.l / 2 + 22), l / 2 - 12), m = mot('La suite', 'chute', 16, { ecart: 0.08 }), A = m.l / 2 + 12, k = [0, -5, -2, 0, 0, 0][Math.floor(t * 8) % 6];
+  x.save(); x.translate(Math.min(l - A - 8, l / 2 + a * 0.62), h - 15 + k); x.rotate(-0.04); const e = cadre(-A, -13, A, 13, 8, 4, t); x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = C.noir; x.lineWidth = 6;
+  x.save(); x.translate(0, 3); x.stroke(e); x.fill(e); x.restore(); x.stroke(e); x.fillStyle = C.rouge; x.fill(e); enchainer(x, m.L.map((g) => ({ ...g, x: g.x - m.l / 2, y: g.y + 5.5, k: 1 }))); x.restore();
 }
 export function bulle(x, l, h, t, b, vus, souffle, sansQueue = false) {
   const a = Math.max(70, b.l / 2 + 22), H = Math.max(26, b.h / 2 + 11), cx = l / 2, bas = h - 24, cy = bas - H;

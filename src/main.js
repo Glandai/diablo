@@ -25,11 +25,10 @@ let diable = null, repos = 0, choc = 9, grainChoc = 1, gonfle = 0, elan = 0, app
 
 /* ---------- Répliques ---------- */
 const replique = { texte: '', compo: null, vus: 0, age: 0 };
-let chute = null, minuterie = 0, finChute = 0;
+let chute = null, finChute = 0;
 // `question` : rempli quand `texte` est la chute d'une blague.
 function dire([pose, texte, poseChute, fin, question = '']) {
-  clearTimeout(minuterie); chute = fin ? [poseChute, fin, null, null, texte] : null; finChute = question ? performance.now() + 1100 : 0; calmer();
-  if (chute) minuterie = setTimeout(() => chute && dire(chute), 700 + texte.length * 26); // juste le temps de lire
+  chute = fin ? [poseChute, fin, null, null, texte] : null; finChute = question ? performance.now() + 1100 : 0; calmer();
   Object.assign(replique, { texte, question, vus: calme.matches ? 999 : 0, age: 0 });
   composerReplique();
   $('replique').textContent = texte.replaceAll('*', '');
@@ -43,7 +42,7 @@ function toucher() { if (performance.now() < finChute) diable?.changer(diable.po
 const bonjour = () => ACCUEILS[(Math.random() * ACCUEILS.length) | 0];
 const sacs = []; let tour = 0;
 function auHasard() {
-  if (chute) return chute; // impatient : la chute tombe tout de suite
+  if (chute) return chute; // elle n'arrive jamais toute seule : chacun lit à son rythme
   // On vide le sac avant de répéter une réplique, et on change toujours de position.
   // Une vanne limite, une blague de cul, une insulte, et on recommence.
   const L = [VANNES, CUL, REPLIQUES], k = tour++ % L.length, tout = L[k], sac = (sacs[k] ||= []); if (!sac.length) sac.push(...tout.map((r) => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map((x) => x[1]));
@@ -81,7 +80,7 @@ function dessiner(t) {
   if (replique.compo) {
     const [l, h] = T.bulle, x = toile($('bulle-dessin'), l, h + G.DEBORD); x.translate(0, G.DEBORD);
     G.bulle(x, l, h, t, replique.compo, replique.vus, calme.matches ? 1 : (replique.question ? [0.5, 1.16, 0.94, 1.04] : [0.7, 1.1, 0.96, 1.02])[replique.age] ?? 1);
-    if (chute && replique.vus >= replique.compo.L.length) G.points3(x, l, h, t, replique.compo);
+    if (chute && replique.vus >= replique.compo.L.length) G.suite(x, l, h, t, replique.compo);
   }
   if (etape === 'pseudo') { dessinerChamp(t); dessinerVignette(t); dessinerBouton(t); } else dessinerSuite(t);
 }
@@ -108,6 +107,7 @@ reveiller().catch((e) => { console.error(e); const i = new Image(); i.src = 'ass
 // On réagit au contact du doigt, pas au relâcher. Le clic ne sert qu'au clavier et aux lecteurs d'écran.
 let contact = 0;
 zone.addEventListener('pointerdown', (e) => { if (e.button) return; contact = performance.now(); toucher(); });
+$('bulle').addEventListener('pointerdown', (e) => { if (!e.button) toucher(); });
 zone.addEventListener('click', () => { if (performance.now() - contact > 900) toucher(); });
 
 /* ---------- Photo ---------- */

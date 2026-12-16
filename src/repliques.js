@@ -1,32 +1,39 @@
 // Tout ce que dit le diable. Chaque réplique : [position, texte]. *Entre étoiles* : crié, en gros et en rouge.
-// Avec une chute : [position, amorce, position de la chute, chute]. La chute tombe toute seule, ou dès qu'on touche le diable.
+// Avec une chute : [position, amorce, position de la chute, chute]. La chute attend qu'on touche le diable ou la bulle.
 //
 // LE TON : il parle, il n'écrit pas. Deux phrases courtes maximum, pas de jeu de mots, pas de comparaison recherchée, il insulte en face.
-// LES VANNES : l'amorce est une blague raciste (sexiste, homophobe…) que tout le monde connaît déjà ; la chute la casse net
-// et défonce le joueur qui l'avait finie dans sa tête. Jamais de chute contre les gens de la blague.
+// LES VANNES : l'amorce est une blague raciste (sexiste, homophobe…) que tout le monde connaît déjà ; la chute la casse net.
+// Elle défonce soit le joueur qui l'avait finie dans sa tête, soit les gens de la blague, mais parce qu'ils sont cons, bourrés ou nuls,
+// comme n'importe qui. Jamais pour leur origine, ni avec un cliché qui colle à leur origine.
 export const VANNES = [
   ['reflechit', "Qu'est-ce qui est *noir* et qui vole ?", 'pointe', 'Un *corbeau*, sale raciste de merde.'],
-  ['accueil', 'Un *Noir* et un *Arabe* en bagnole. Qui conduit ?', 'pointe', "Le *Noir*. T'allais dire « les flics », sale merde."],
-  ['reflechit', 'Un *Noir* court dans la rue. Il a volé quoi ?', 'pointe', '*Rien*, connard. Il rate son bus.'],
-  ['hanches', 'Un *Arabe* sonne chez toi à minuit. Il veut quoi ?', 'triomphe', "Que tu fermes ta *gueule*. C'est ton voisin, il bosse demain."],
-  ['accueil', "Un *barbu* avec un gros sac à l'aéroport...", 'pointe', "Il part en *vacances*. T'as serré les fesses, hein, grosse merde ?"],
+  ['accueil', 'Un *Noir* et un *Arabe* en bagnole. Qui conduit ?', 'pointe', "Le *Noir*. Et il conduit comme une *merde*, ils sont dans le fossé."],
+  ['reflechit', 'Un *Noir* court dans la rue. Il a volé quoi ?', 'pointe', "*Rien.* Il a la *chiasse*. Et c'est trop tard."],
+  ['hanches', 'Un *Arabe* sonne chez toi à minuit. Il veut quoi ?', 'triomphe', "Il s'est *trompé* d'étage. Il est complètement bourré, ce con."],
+  ['accueil', "Un *barbu* avec un gros sac à l'aéroport...", 'pointe', "Il a *raté* son vol. C'était hier. Quel con."],
   ['reflechit', 'Un *Juif* trouve cent balles par terre. Il fait quoi ?', 'hanches', 'Il les *rend*. Toi tu les aurais sniffés, raclure.'],
   ['accueil', 'Un *Chinois* et un chien entrent dans un resto...', 'pointe', "Le chien *s'assoit*. T'allais le dire, espèce de gros con."],
   ['hanches', 'Un *Rom* monte dans ton métro. Tu fais quoi ?', 'pointe', 'Tu planques ton *tel*. Il va au taf, fils de chien.'],
-  ['reflechit', 'Un *Portugais* sur un chantier. Il fait quoi ?', 'triomphe', "*L'architecte.* Et toi t'es au chômage, sac à merde."],
+  ['reflechit', 'Un *Portugais* sur un chantier. Il fait quoi ?', 'triomphe', "Il s'est *perdu*. Il est dentiste, ce con."],
   ['accueil', 'Comment on appelle un *Noir* en Rolex ?', 'triomphe', '*Monsieur.* Et toi tu lui gares sa caisse, clochard.'],
   ['reflechit', 'Pourquoi les *femmes* savent pas conduire ?', 'pointe', "Elles savent. C'est *toi* qui t'es mangé un poteau à jeun."],
-  ['hanches', 'Deux *mecs* à poil dans un lit. Ils font quoi ?', 'triomphe', 'Ils *dorment*. Arrête de bander.'],
+  ['hanches', 'Deux *mecs* à poil dans un lit. Ils font quoi ?', 'triomphe', "Ils *s'engueulent*. Y a un gros con qui a pris toute la couette."],
   ['reflechit', 'Une *trans* va aux toilettes. Elle fait quoi ?', 'pointe', "Elle *pisse*. Qu'est-ce que ça peut te foutre ?"],
   ['accueil', "Une *blonde*, c'est con comment ?", 'pointe', 'Moins que *toi*. Tu parles à un téléphone, abruti.'],
-  ['hanches', 'Un *nain* ramène une meuf chez lui...', 'triomphe', 'Il la fait *jouir*. Toi elles font semblant.'],
-  ['accueil', "Un mec en *fauteuil* arrive en boîte. Il se passe quoi ?", 'triomphe', "Il *baise*. Toi t'as vomi sur la meuf."],
+  ['hanches', 'Un *nain* ramène une meuf chez lui...', 'triomphe', "Il jouit en *dix secondes*. Comme un gros naze."],
+  ['accueil', "Un mec en *fauteuil* arrive en boîte. Il se passe quoi ?", 'triomphe', "Il est *bourré*. Il a roulé sur le DJ, ce con."],
   ['reflechit', 'Un *Polonais* à six heures du mat dans un bar...', 'hanches', "C'est le *patron*. L'épave par terre, c'est toi."],
-  ['hanches', 'Un *Corse* avec une cagoule. Il fait quoi ?', 'pointe', "Du *ski*. T'es con ou tu le fais exprès ?"],
-  ['accueil', 'Un *gros* monte dans un ascenseur...', 'triomphe', "Ça *tient*. C'est ton odeur qui a tué tout le monde."],
+  ['hanches', 'Un *Corse* avec une cagoule. Il fait quoi ?', 'pointe', "Du *ski*. Et il s'est mangé un sapin, ce con."],
+  ['accueil', 'Un *gros* monte dans un ascenseur...', 'triomphe', "Il *pète*. Et il descend au premier. Quel fumier."],
+  ['accueil', 'Un *Blanc*, un *Noir* et un *Arabe* dans un train. Ils font quoi ?', 'triomphe', 'Langogne-Paris. Et ils ont *raté* l\'arrêt, ces trois cons.'],
+  ['reflechit', 'Un *Juif*, un *Arabe* et un *Noir* entrent dans un bar...', 'hanches', "Ils cherchaient les *chiottes*. Y en a un qui s'est pissé dessus."],
+  ['hanches', 'Un *Algérien* et un *Marocain* se battent. Qui gagne ?', 'triomphe', '*Personne.* Ils se battent comme des merdes. Y en a un qui chiale.'],
+  ['accueil', 'Un *imam* et un *rabbin* jouent au foot...', 'triomphe', 'Zéro-zéro. Ils sont *nuls à chier*, tous les deux.'],
+  ['reflechit', 'Deux *lesbiennes* au lit. Il se passe quoi ?', 'hanches', "*Rien.* Y en a une qui ronfle comme un tracteur."],
+  ['accueil', 'Un *Japonais* monte sur scène au karaoké...', 'triomphe', 'Il chante comme une *merde*. Tout le monde s\'est barré.'],
   ['hanches', 'Tu veux une bonne vanne *raciste* ?', 'triomphe', "T'as dit *oui*. Devant tes potes. Quelle merde."],
 ];
-// Le cul. Entre adultes consentants, et c'est toujours le joueur qui se fait humilier.
+// Le cul. Entre adultes consentants.
 export const CUL = [
   ['reflechit', 'Tu sais ce qui est *dur* chez toi ?', 'triomphe', "La *vie*. Parce que ta bite, non."],
   ['accueil', 'Le cul avec toi, ça dure *combien* ?', 'triomphe', "*Huit secondes.* Avec l'excuse."],
@@ -48,6 +55,9 @@ export const CUL = [
   ['reflechit', "Y a un truc *énorme* dans ton slip.", 'triomphe', 'La *trace* de merde.'],
   ['accueil', 'Le *point G*, tu sais où il est ?', 'pointe', 'Non. Et *tout le monde* ici est au courant.'],
   ['hanches', "Quelqu'un ici veut te *baiser*.", 'triomphe', 'Non je *déconne*. Regarde-toi.'],
+  ['accueil', 'Un mec ramène *deux meufs* chez lui...', 'triomphe', 'Elles ont baisé *ensemble*. Lui, il a fait les pâtes.'],
+  ['reflechit', 'Un couple *baise* dans les chiottes du bar...', 'triomphe', 'Il a *glissé*. Les pompiers l\'ont trouvé la bite à l\'air.'],
+  ['hanches', 'Ta voisine a *gémi* toute la nuit...', 'pointe', "Elle s'est *bloqué* le dos en baisant. Le mec s'est barré."],
   ['reflechit', "T'es plutôt *dessus* ou dessous ?", 'triomphe', "T'es plutôt *tout seul*, avec un mouchoir."],
   ['accueil', "T'as le *cul* de quelqu'un de célèbre.", 'pointe', 'Le *tunnel* sous la Manche.'],
 ];
