@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
+  <title>DIABLO, le jeu de soirée</title>
+  <meta name="description" content="Choisis ton pseudo et laisse le diable présenter la soirée.">
+  <meta name="theme-color" content="#120806">
+  <meta property="og:title" content="DIABLO, le jeu de soirée">
+  <meta property="og:description" content="Choisis ton pseudo et laisse le diable présenter la soirée.">
+  <link rel="icon" href="assets/icone.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icone.png">
+  <link rel="preload" href="assets/diable.glb" as="fetch" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="decor" aria-hidden="true"><canvas id="decor"></canvas></div>
+  <main class="jeu">
+    <h1 class="logo"><canvas id="logo" role="img" aria-label="DIABLO"></canvas></h1>
+
+    <div class="plateau">
+      <div class="bulle" id="bulle">
+        <canvas id="bulle-dessin" aria-hidden="true"></canvas>
+        <p id="replique" class="lu" aria-live="polite"></p>
+      </div>
+      <button type="button" class="diable" id="diable" aria-label="Faire parler le présentateur">
+        <canvas id="choc" aria-hidden="true"></canvas>
+        <canvas id="scene" aria-hidden="true"></canvas>
+      </button>
+    </div>
+
+    <form class="pupitre" id="formulaire" autocomplete="off" novalidate>
+      <div class="champ">
+        <canvas id="champ-dessin" aria-hidden="true"></canvas>
+        <input id="pseudo" name="pseudo" type="text" maxlength="12" aria-label="Ton pseudo"
+          autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      </div>
+      <button class="jouer" id="jouer" type="submit" aria-label="Jouer" disabled>
+        <canvas id="jouer-dessin" aria-hidden="true"></canvas>
+      </button>
+    </form>
+  </main>
+  <div class="pellicule" aria-hidden="true"><i></i><canvas id="poussiere"></canvas><b class="iris"></b></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

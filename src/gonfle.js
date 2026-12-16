@@ -1,0 +1,240 @@
+// Tout ce qui est gonflé : lettres graffiti, bulle, champ, bouton.
+// Dessin vectoriel lisse ; le pixel vient seulement de la toile (pixel.js).
+import { LETTRES, LOGO } from './alphabet.js';
+
+export const C = { noir: '#120806', os: '#f0deb6', osO: '#c9a877', rouge: '#cf2a1e', rougeO: '#7c1216', jaune: '#eeaa24', encre: '#1f1010', cendre: '#3c1514' };
+export const hasard = (g) => () => { g = (g + 0x6d2b79f5) | 0; let t = Math.imul(g ^ (g >>> 15), 1 | g); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const graine = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
+
+/* ---------- Lettres ---------- */
+// Écriture à la main, au trait encré. `e` : épaisseur du trait, en unités de l'alphabet.
+const R = 2.5;
+export const STYLES = {
+  logo: { clair: C.rouge, ombre: C.rougeO, reflet: '#ffd9ae', bord: 2.1, halo: 1.35, teinteHalo: C.os },
+  bouton: { e: 1.75, clair: C.noir },
+  boutonVide: { e: 1.75, clair: '#804038', ombre: '#57241f' },
+  saisie: { e: 1.5, clair: C.os, ombre: '#b08a5e' },
+  invite: { e: 1.35, clair: '#93655a' },
+  texte: { e: 1.3, clair: C.noir },
+  fort: { e: 1.75, clair: '#c4231a', ombre: '#7c1216', bord: 0.62 },
+};
+const sprites = new Map();
+// Arrondit les coins doux, garde les angles francs.
+function souple(pts) {
+  const p = new Path2D(); p.moveTo(...pts[0]);
+  if (pts.length === 2 && pts[0][0] === pts[1][0] && pts[0][1] === pts[1][1]) { p.lineTo(pts[0][0] + 0.01, pts[0][1]); return p; }
+  for (let i = 1; i < pts.length; i++) {
+    const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]]; if (!c) { p.lineTo(...b); break; }
+    const u = Math.atan2(b[1] - a[1], b[0] - a[0]), v = Math.atan2(c[1] - b[1], c[0] - b[0]); let d = Math.abs(u - v); if (d > Math.PI) d = 2 * Math.PI - d;
+    if (d > 1.42) { p.lineTo(...b); continue; }
+    const f = (q) => { const l = Math.hypot(q[0] - b[0], q[1] - b[1]), k = Math.min(0.5, 2 / l); return [b[0] + (q[0] - b[0]) * k, b[1] + (q[1] - b[1]) * k]; };
+    p.lineTo(...f(a)); p.quadraticCurveTo(...b, ...f(c));
+  }
+  return p;
+}
+function sprite(car, nom, taille) {
+  const cle = `${car}|${nom}|${taille}`; let r = sprites.get(cle); if (r) return r;
+  if (sprites.size > 900) sprites.clear();
+  const s = STYLES[nom], L = LETTRES[car.toUpperCase()], u = taille * 0.104, ux = u * 0.9, m = u * 4.4 + 2;
+  let av;
+  if (L) av = (L.l - 1) * ux + u * (s.e + 0.62); else if (car === ' ') av = u * 2.9; else { mesure.font = `${taille * 0.86}px system-ui, sans-serif`; av = mesure.measureText(car).width + u * 0.5; }
+  const l = av + m * 2, h = u * 10 + m * 1.6, base = m + u * 7.6, q = hasard(graine(car + Math.round(taille)));
+  const traits = L && L.t.map((t) => souple(t.map(([x, y], i) => [x * ux + (i && L.l > 2 ? (q() - 0.5) * u * 0.34 : 0), (y - 7) * u + (L.l > 2 ? (q() - 0.5) * u * 0.3 : 0)])));
+  const ecrit = (x, c, plus = 0, dx = 0, dy = 0) => {
+    x.save(); x.translate(m + u * (s.e + 0.62) / 2 + dx, base + dy); x.strokeStyle = x.fillStyle = c; x.lineCap = x.lineJoin = 'round'; x.lineWidth = u * (s.e + plus * 2);
+    if (traits) for (const t of traits) x.stroke(t); else { x.font = `${taille * 0.86}px system-ui, sans-serif`; x.fillText(car, -u * 0.5, 0); }
+    x.restore();
+  };
+  r = { av, m, l, h, base, ...couches(l, h, s, ecrit, u) }; sprites.set(cle, r); return r;
+}
+const mesure = document.createElement('canvas').getContext('2d');
+// Couches d'une lettre : halo, contour noir, puis l'encre avec son ombre et son reflet.
+function couches(l, h, s, ecrit, u) {
+  const neuve = () => { const c = document.createElement('canvas'); c.width = Math.ceil(l * R); c.height = Math.ceil(h * R); const x = c.getContext('2d'); x.scale(R, R); return [c, x]; }, r = {};
+  if (s.halo) { const [c, x] = neuve(); ecrit(x, s.teinteHalo, s.bord + s.halo); r.halo = c; }
+  if (s.bord) { const [c, x] = neuve(); ecrit(x, C.noir, s.bord); r.bord = c; }
+  const [c, x] = neuve(); ecrit(x, s.ombre || s.clair);
+  if (s.ombre) { x.globalCompositeOperation = 'source-atop'; ecrit(x, s.clair, 0, -u * 0.2, -u * 0.42); }
+  if (s.reflet) {
+    const [c2, y] = neuve(); ecrit(y, s.reflet, -0.75); y.globalCompositeOperation = 'destination-out'; ecrit(y, '#000', -0.35, u * 0.95, u * 0.8); y.fillRect(0, h * 0.5, l, h);
+    x.drawImage(c2, 0, 0, l, h);
+  }
+  r.plein = c; return r;
+}
+const pose = (x, g, quoi) => { const im = g.s[quoi]; if (!im) return; x.save(); x.translate(g.x + g.s.av / 2 + (g.ox || 0), g.y + (g.oy || 0)); x.rotate(g.rot || 0); const k = g.k ?? 1; x.scale(k, k); x.drawImage(im, -g.s.av / 2 - g.s.m, -g.s.base, g.s.l, g.s.h); x.restore(); };
+// Chaque lettre recouvre un peu la précédente, contour compris.
+const enchainer = (x, L) => { for (const g of L) { pose(x, g, 'bord'); pose(x, g, 'plein'); } };
+
+// Un mot aux lettres serrées, de tailles et d'angles inégaux.
+function mot(texte, nom, taille, { serre = 0, ecart = 0.1, angle = 0.05 } = {}) {
+  let X = 0; const L = [];
+  [...texte].forEach((car, i) => {
+    const r = hasard(graine(texte.slice(0, i) + car) + i * 77), t = Math.round(taille * (1 + (r() - 0.5) * 2 * ecart)), s = sprite(car, nom, t);
+    L.push({ s, x: X, y: (r() - 0.5) * taille * ecart * 0.5, rot: (r() - 0.5) * 2 * angle, i }); X += s.av - t * serre;
+  });
+  return { L, l: X };
+}
+const flotter = (L, t, amp) => L.forEach((g, i) => { g.oy = Math.sin(t * 2.2 + i * 0.9) * amp; g.rot = (g.r0 ??= g.rot || 0) + Math.sin(t * 1.7 + i * 1.3) * 0.018; });
+
+/* ---------- Formes gonflées ---------- */
+const points = (cx, cy, a, b, t, g, { n = 3.4, bosse = 2.2, vie = 1, N = 72, de = 0, a2 = 6.2832 } = {}) => {
+  const P = [];
+  for (let i = 0; i <= N; i++) {
+    const q = de + ((a2 - de) * i) / N, c = Math.cos(q), s = Math.sin(q), r = (Math.abs(c) ** n + Math.abs(s) ** n) ** (-1 / n);
+    const d = bosse * (Math.sin(q * 3 + g) * 0.7 + Math.sin(q * 5 - g * 2) * 0.6) + vie * Math.sin(q * 2 + t * 1.6 + g) + vie * 0.7 * Math.sin(q * 4 - t * 2.1);
+    P.push([cx + c * r * (a + d), cy + s * r * (b + d * 0.8)]);
+  }
+  return P;
+};
+const trace = (P, ferme = true) => { const p = new Path2D(); const n = P.length - (ferme ? 1 : 0); const mi = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let s = ferme ? mi(P[n - 1], P[0]) : P[0]; p.moveTo(...s); for (let i = 0; i < n - (ferme ? 0 : 1); i++) p.quadraticCurveTo(...P[i], ...mi(P[i], P[(i + 1) % P.length === n && ferme ? 0 : i + 1])); if (ferme) p.closePath(); return p; };
+
+export function coussin(x, cx, cy, a, b, t, g, { clair, ombre, reflet, cerne, queue, epais = 4.5, relief = 5 }) {
+  const f = trace(points(cx, cy, a, b, t, g)); const corps = new Path2D(); corps.addPath(f); if (queue) corps.addPath(queue);
+  x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = C.noir;
+  x.save(); x.translate(0, relief); x.lineWidth = epais * 2; x.stroke(corps); x.fill(corps); x.restore();
+  if (cerne) { x.strokeStyle = cerne; x.lineWidth = epais * 2 + 5; x.stroke(corps); }
+  x.strokeStyle = C.noir; x.lineWidth = epais * 2; x.stroke(corps);
+  x.fillStyle = ombre; x.fill(f); if (queue) x.fill(queue);
+  x.save(); x.clip(f); x.translate(-2, -b * 0.2); x.fillStyle = clair; x.fill(f); x.restore();
+  if (queue) { x.save(); x.clip(queue); x.fillStyle = ombre; x.fill(queue); x.restore(); }
+  if (reflet) {
+    const o = { bosse: 2.2, vie: 1, N: 14 }; x.strokeStyle = reflet; x.lineCap = 'round';
+    x.lineWidth = Math.max(3, b * 0.12); x.stroke(trace(points(cx, cy, a - 9, b - 8, t, g, { ...o, de: 3.35, a2: 4.05 }), false));
+    x.stroke(trace(points(cx, cy, a - 9, b - 8, t, g, { ...o, de: 4.2, a2: 4.24, N: 2 }), false));
+  }
+}
+
+/* ---------- Logo ---------- */
+let logoPret = null;
+function lettresLogo(k) {
+  if (logoPret?.k === k) return logoPret;
+  const s = STYLES.logo, u = k * 2.1;
+  const L = LOGO.map((o) => {
+    const M = 14, l = (o.fleche ? 46 : 30) * k + M * 2 * k, h = 62 * k + M * k, ox = M * k, oy = (M + 8) * k;
+    // trait à épaisseur variable : une suite de ronds très serrés
+    const ronds = []; const suite = (pts) => { for (let i = 0; i < pts.length - 1; i++) {
+      const P = (j) => pts[Math.max(0, Math.min(pts.length - 1, j))], [a, b2, c, d] = [P(i - 1), P(i), P(i + 1), P(i + 2)], n = Math.ceil(Math.hypot(c[0] - b2[0], c[1] - b2[1]) * 2.2);
+      for (let q = 0; q <= n; q++) { const t = q / n, v = [0, 1, 2].map((z) => { const m1 = (c[z] - a[z]) * 0.42, m2 = (d[z] - b2[z]) * 0.42, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * b2[z] + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * c[z] + (t3 - t2) * m2; }); ronds.push([v[0], v[1], Math.max(0.4, v[2])]); }
+    } };
+    o.t.forEach(suite); for (const [x, y0, y1, r] of o.g) suite([[x, y0, r * 1.5], [x, (y0 + y1) / 2, r * 0.85], [x, y1, r * 1.25]]);
+    const ecrit = (x, c, plus = 0, dx = 0, dy = 0) => {
+      x.save(); x.translate(ox + dx, oy + dy); x.fillStyle = x.strokeStyle = c; x.beginPath();
+      for (const [X, Y, r] of ronds) { const q = r * k * 1.06 + plus * k; if (q > 0.2) { x.moveTo(X * k + q, Y * k); x.arc(X * k, Y * k, q, 0, 6.2832); } } x.fill();
+      if (o.fleche) { const p = new Path2D(); o.fleche.forEach(([X, Y], i) => p[i ? 'lineTo' : 'moveTo'](X * k, Y * k)); p.closePath(); x.fill(p); if (plus > 0) { x.lineJoin = 'round'; x.lineWidth = plus * 2 * k; x.stroke(p); } }
+      x.restore();
+    };
+    return { s: { av: l - M * 2 * k, m: M * k, l, h, base: oy + 34 * k, ...couches(l, h, s, ecrit, u) }, x: o.dx * k, y: (o.dy + 34) * k };
+  });
+  return (logoPret = { k, L });
+}
+export function logo(x, l, h, t) {
+  const k = Math.round(Math.min((l - 22) / 173, (h - 10) / 60) * 100) / 100, { L } = lettresLogo(k), x0 = (l - 171 * k) / 2 + 1.5 * k, y0 = (h - 60 * k) / 2 + 14 * k;
+  const P = L.map((g, i) => ({ s: g.s, x: g.x + x0, y: g.y + y0, oy: Math.sin(t * 2.2 + i * 0.9) * 1.8, rot: Math.sin(t * 1.7 + i * 1.3) * 0.022, k: 1 + Math.sin(t * 2.6 + i * 2.1) * 0.012 }));
+  for (const g of P) pose(x, g, 'halo'); enchainer(x, P);
+}
+
+/* ---------- Bulle de parole ---------- */
+// Les mots entre *étoiles* sont criés : plus gros, en rouge.
+function composer(texte, lmax, hmax) {
+  const mots = texte.split(' ').map((m) => ({ fort: m.includes('*'), m: m.replaceAll('*', '') }));
+  for (let T = 36; ; T--) {
+    const W = mots.map(({ fort, m }, i) => mot(m, fort ? 'fort' : 'texte', fort ? T * 1.28 : T * [1, 0.9, 1.07, 0.95][(i + m.length) % 4], fort ? { ecart: 0.1, angle: 0.06 } : { ecart: 0.06, angle: 0.035 }));
+    const esp = T * 0.26, total = W.reduce((s, w) => s + w.l + esp, 0);
+    for (let nl = 1; nl <= 3; nl++) {
+      const cible = total / nl, lignes = [[]]; let X = 0;
+      W.forEach((w, i) => { if (X && X + w.l / 2 > cible && lignes.length < nl) { lignes.push([]); X = 0; } lignes.at(-1).push({ w, fort: mots[i].fort }); X += w.l + esp; });
+      const larg = lignes.map((L) => L.reduce((s, q) => s + q.w.l + esp, -esp)), ht = lignes.length * T * 1.1;
+      if ((Math.max(...larg) <= lmax && ht <= hmax) || (T <= 15 && nl === 3)) {
+        const out = []; let y = -ht / 2 + T * 0.93;
+        lignes.forEach((L, k) => { let X2 = -larg[k] / 2; for (const { w } of L) { for (const g of w.L) out.push({ ...g, x: X2 + g.x, y: y + g.y }); X2 += w.l + esp; } y += T * 1.1; });
+        return { L: out, l: Math.max(...larg), h: ht };
+      }
+    }
+  }
+}
+export function preparerBulle(texte, l, h) { return composer(texte, l - 64, h - 54); }
+export function bulle(x, l, h, t, b, vus, souffle) {
+  const a = Math.max(70, b.l / 2 + 22), H = Math.max(26, b.h / 2 + 11), cx = l / 2, bas = h - 24, cy = bas - H;
+  x.save(); x.translate(cx, bas); x.scale(souffle, 2 - souffle > 0.4 ? souffle : 1); x.translate(-cx, -bas);
+  const q = new Path2D(`M${cx - 4} ${bas - 8} Q${cx + 6} ${bas + 8} ${cx - 2 + Math.sin(t * 1.6) * 2} ${bas + 18} Q${cx + 22} ${bas + 10} ${cx + 26} ${bas - 8}Z`);
+  coussin(x, cx, cy, Math.min(a, l / 2 - 12), H, t, 1.4, { clair: C.os, ombre: C.osO, queue: q, relief: 4 });
+  flotter(b.L, t, 0.7);
+  const L = b.L.slice(0, vus).map((g, i) => ({ ...g, x: g.x + cx, y: g.y + cy - 1, k: [1.5, 1.25, 1.1][Math.floor((vus - 1 - i) / 2)] ?? 1 }));
+  enchainer(x, L);
+  x.restore();
+}
+
+/* ---------- Cadres dessinés à la main ---------- */
+// Un rectangle tracé à main levée : les bords ondulent, les coins ne sont jamais pareils.
+function cadre(x0, y0, x1, y1, r, g, t, tremble = 1.5) {
+  const q = hasard(g), P = [], v = () => { const a = q() * 6.28, f = 1.2 + q(); return (q() - 0.5) * 2 * tremble + Math.sin(t * f * 1.6 + a) * 0.5; };
+  const cote = (ax, ay, bx, by) => { const n = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / 34)); for (let i = 0; i <= n; i++) P.push([ax + ((bx - ax) * i) / n + (ax === bx ? v() : 0), ay + ((by - ay) * i) / n + (ay === by ? v() : 0)]); };
+  const coin = (cx, cy, sx, sy) => { const k = r * (0.2 + q() * 0.12); P.push([cx - sx * k, cy - sy * k]); };
+  cote(x0 + r, y0, x1 - r, y0); coin(x1, y0, 1, -1); cote(x1, y0 + r, x1, y1 - r); coin(x1, y1, 1, 1);
+  cote(x1 - r, y1, x0 + r, y1); coin(x0, y1, -1, 1); cote(x0, y1 - r, x0, y0 + r); coin(x0, y0, -1, -1);
+  P.push(P[0]); return trace(P);
+}
+// Grain d'aérographe, dense en bas et clairsemé vers le haut.
+const grains = new Map();
+function aerographe(l, h, g) {
+  const cle = `${l}|${h}|${g}`; let p = grains.get(cle); if (p) return p;
+  if (grains.size > 24) grains.clear();
+  p = new Path2D(); const q = hasard(g);
+  for (let i = 0; i < l * 1.5; i++) { const X = q() * l, Y = h - Math.abs(q() + q() - 1) * h * 0.62, r = 0.6 + q() * 0.8; p.moveTo(X + r, Y); p.arc(X, Y, r, 0, 6.29); }
+  grains.set(cle, p); return p;
+}
+// Le bloc : cadre à la main + tranche en relief (l'ancien style), gonflé et brillant (le nouveau).
+function bloc(x, x0, y0, x1, y1, t, g, { clair, haut, grain, tranche, reflet, cerne, relief, enfonce = 0 }) {
+  const r = Math.min(22, (y1 - y0) * 0.36), bas = y1 - relief;
+  const fond = cadre(x0, y0 + enfonce, x1, y1, r, g, t), face = cadre(x0, y0 + enfonce, x1, bas + enfonce, r, g + 1, t);
+  x.lineJoin = 'round';
+  if (cerne) { x.strokeStyle = cerne; x.lineWidth = 5; x.stroke(fond); }
+  x.fillStyle = C.noir; x.fill(fond); x.fill(face);
+  x.fillStyle = tranche; x.fill(cadre(x0 + 5, y0 + enfonce + 12, x1 - 5, y1 - 5, r - 3, g + 2, t, 1));
+  x.fillStyle = C.noir; x.fill(face);
+  // l'intérieur tremble autrement que le contour : l'épaisseur du trait varie, comme au feutre
+  const peau = cadre(x0 + 5.5, y0 + enfonce + 5.5, x1 - 5.5, bas + enfonce - 5, r - 4, g + 3, t, 1.7), L = x1 - x0, H = bas - y0;
+  x.save(); x.clip(peau); x.fillStyle = clair; x.fill(peau);
+  x.save(); x.translate(x0, y0 + enfonce); x.fillStyle = grain; x.fill(aerographe(Math.round(L), Math.round(H), g)); x.restore();
+  x.fillStyle = haut; x.beginPath(); x.ellipse((x0 + x1) / 2, y0 + enfonce - H * 0.32, L * 0.62, H * 0.62, 0, 0, 6.29); x.fill();
+  x.restore();
+  x.strokeStyle = reflet; x.lineCap = 'round'; x.lineWidth = 4.5; const X = x0 + 20, Y = y0 + enfonce + 15;
+  x.stroke(new Path2D(`M${X - 4} ${Y + 5} Q${X - 2} ${Y - 1} ${X + 6} ${Y - 1} L${X + 28} ${Y - 2}`)); x.stroke(new Path2D(`M${X + 39} ${Y - 2} L${X + 40} ${Y - 2}`));
+}
+
+/* ---------- Champ pseudo ---------- */
+export function champ(x, l, h, t, { valeur, invite, actif, curseur }) {
+  const cx = l / 2, cy = h / 2 - 2;
+  bloc(x, 14, 12, l - 14, h - 12, t, 41, { clair: C.encre, haut: '#33201c', grain: '#5a2a24', tranche: '#4d1d18', reflet: 'rgba(240,222,182,.36)', cerne: actif ? C.jaune : C.rouge, relief: 6 });
+  const nom = valeur ? 'saisie' : 'invite', max = l - 84; let T = 42, m = mot(valeur || invite, nom, T);
+  while (m.l > max && T > 14) { T -= 2; m = mot(valeur || invite, nom, T); }
+  flotter(m.L, t, 1); for (const g of m.L) { g.x += cx - m.l / 2; g.y += cy + T * 0.33; }
+  enchainer(x, m.L);
+  if (actif && Math.floor(t * 2) % 2 === 0) {
+    const g = valeur && curseur > 0 ? m.L[Math.min(curseur, m.L.length) - 1] : null, X = g ? g.x + g.s.av + 2 : cx - m.l / 2 - 9;
+    x.fillStyle = C.jaune; x.beginPath(); x.roundRect(X, cy - 18, 5, 34, 2.5); x.fill();
+  }
+}
+
+/* ---------- Bouton jouer ---------- */
+// gonfle : 0 = dégonflé (pas de pseudo), 1 = prêt. Peut dépasser 1 pendant le rebond.
+export function jouer(x, l, h, t, { gonfle, appuye }) {
+  const pret = gonfle > 0.4, cx = l / 2, dx = 12 * (1 - gonfle) + 14, dy = 5 * (1 - gonfle) + 11, d = appuye ? 8 : 0;
+  bloc(x, dx, dy, l - dx, h - dy, t, 23, pret
+    ? { clair: C.jaune, haut: '#f7c552', grain: '#c96512', tranche: '#9c3d0e', reflet: '#fff0cb', relief: 13, enfonce: d }
+    : { clair: C.cendre, haut: '#4a1d1a', grain: '#5e2a24', tranche: '#25100d', reflet: 'rgba(240,222,182,.2)', relief: 8 });
+  const m = mot('JOUER', pret ? 'bouton' : 'boutonVide', 52 * (0.92 + 0.08 * Math.min(gonfle, 1.2)), { ecart: 0.13, angle: 0.06 });
+  flotter(m.L, t, pret ? 1.4 : 0.4); for (const g of m.L) { g.x += cx - m.l / 2; g.y += h / 2 + 12 + d - (pret ? 1 : 0); }
+  for (const g of m.L) pose(x, g, 'plein');
+}
+
+/* ---------- Éclats derrière le diable quand il change de pose ---------- */
+export function eclats(x, l, h, cx, cy, etape, g) {
+  if (etape > 2) return; const r = hasard(g), n = 14, u = h * 0.01;
+  for (const passe of [0, 1]) { const q = hasard(g);
+    for (let i = 0; i < n; i++) {
+      const a = ((i + q() * 0.6) / n) * 6.283, r0 = u * (27 + [0, 8, 17][etape] + q() * 6), r1 = r0 + u * (13 + q() * 16) * [1, 0.8, 0.35][etape], e = u * [2.1, 1.5, 0.8][etape];
+      const c = Math.cos(a), s = Math.sin(a), p = new Path2D(); p.moveTo(cx + c * r0, cy + s * r0); p.lineTo(cx + c * r1 - s * e, cy + s * r1 + c * e); p.quadraticCurveTo(cx + c * (r1 + e), cy + s * (r1 + e), cx + c * r1 + s * e, cy + s * r1 - c * e); p.closePath();
+      if (!passe) { x.strokeStyle = C.noir; x.lineWidth = 7; x.lineJoin = 'round'; x.stroke(p); } else { x.fillStyle = i % 3 ? C.os : C.jaune; x.fill(p); }
+    } }
+}

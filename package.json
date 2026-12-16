@@ -1,0 +1,13 @@
+{
+  "name": "diablo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=app.js",
+    "dev": "esbuild src/main.js --bundle --format=esm --target=es2020 --outfile=app.js --servedir=. --serve=5173"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}
