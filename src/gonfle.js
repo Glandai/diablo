@@ -142,18 +142,18 @@ export function logo(x, l, h, t) {
 
 /* ---------- Bulle de parole ---------- */
 // Les mots entre *étoiles* sont criés : plus gros, en rouge.
-function composer(texte, lmax, hmax, [maigre, gras] = ['texte', 'fort'], plancher = 15, max = 3, depart = 36) {
+function composer(texte, lmax, hmax, [maigre, gras] = ['texte', 'fort'], plancher = 15, max = 3, depart = 36, gros = 1.28, inter = 1.1) {
   let dedans = false; const mots = texte.replaceAll('« ', '«').replaceAll(' »', '»').split(' ').map((m) => { const n = m.split('*').length - 1, fort = dedans || n > 0; if (n % 2) dedans = !dedans; return { fort, m: m.replaceAll('*', '') }; });
   for (let T = depart; ; T--) {
-    const W = mots.map(({ fort, m }, i) => mot(m, fort ? gras : maigre, fort ? T * 1.28 : T * [1, 0.9, 1.07, 0.95][(i + m.length) % 4], fort ? { ecart: 0.1, angle: 0.06 } : { ecart: 0.06, angle: 0.035 }));
+    const W = mots.map(({ fort, m }, i) => mot(m, fort ? gras : maigre, fort ? T * gros : T * [1, 0.9, 1.07, 0.95][(i + m.length) % 4], fort ? { ecart: 0.1, angle: 0.06 } : { ecart: 0.06, angle: 0.035 }));
     const esp = T * 0.26, total = W.reduce((s, w) => s + w.l + esp, 0);
     for (let nl = 1; nl <= max; nl++) {
       const cible = total / nl, lignes = [[]]; let X = 0;
       W.forEach((w, i) => { if (X && X + w.l / 2 > cible && !/^[?!:;]/.test(mots[i].m) && lignes.length < nl) { lignes.push([]); X = 0; } lignes.at(-1).push({ w, fort: mots[i].fort }); X += w.l + esp; });
-      const larg = lignes.map((L) => L.reduce((s, q) => s + q.w.l + esp, -esp)), ht = lignes.length * T * 1.1;
+      const larg = lignes.map((L) => L.reduce((s, q) => s + q.w.l + esp, -esp)), ht = lignes.length * T * inter;
       if ((Math.max(...larg) <= lmax && ht <= hmax) || (T <= plancher && nl === max)) {
         const out = []; let y = -ht / 2 + T * 0.93;
-        lignes.forEach((L, k) => { let X2 = -larg[k] / 2; for (const { w } of L) { for (const g of w.L) out.push({ ...g, x: X2 + g.x, y: y + g.y }); X2 += w.l + esp; } y += T * 1.1; });
+        lignes.forEach((L, k) => { let X2 = -larg[k] / 2; for (const { w } of L) { for (const g of w.L) out.push({ ...g, x: X2 + g.x, y: y + g.y }); X2 += w.l + esp; } y += T * inter; });
         return { L: out, l: Math.max(...larg), h: ht };
       }
     }
@@ -367,16 +367,32 @@ export function choix(x, l, h, t, { role, g, actif, nombre, appuye }) {
   if (!actif) { x.fillStyle = 'rgba(18,8,6,.52)'; x.fill(e); }
   if (nombre) plaque(x, 'x' + nombre, l - 19, 15 + d, 18, 40, { fond: C.jaune, g: g + 2, t });
 }
+// Le dos d'une carte : un damier rouge et les cornes du diable.
+function dos(x, w, e, r, k, g, t) {
+  const z = cadre(7 * k, 7 * k, w - 7 * k, e - 7 * k, r * 0.7, g + 1, t), c = w / 6; x.save(); x.clip(z); x.fillStyle = C.rougeO; x.fillRect(0, 0, w, e); x.fillStyle = C.rouge;
+  for (let i = 0; i < 7; i++) for (let j = 0; j < e / c + 1; j++) if ((i + j) % 2) x.fillRect(i * c, j * c, c, c); x.restore(); x.strokeStyle = C.noir; x.lineWidth = 3; x.stroke(z); cornes(x, w / 2, e / 2 + 12 * k, w * 0.15, 10 * k, 34 * k);
+}
+// Bouche-trou. La phrase : une carte noire, ce qu'on y a écrit en jaune.
+export function phrase(x, l, h, t, { texte: s, g, tour = 1 }) {
+  const w = l - 18, e = h - 22, r = Math.min(20, h * 0.12); x.save(); x.translate(l / 2, h / 2 - 2); x.rotate(Math.sin(t * 1.4 + g) * 0.006 - 0.008); x.scale(Math.max(0.04, Math.abs(tour)), 1); x.translate(-w / 2, -e / 2); x.lineJoin = x.lineCap = 'round';
+  const b = cadre(0, 0, w, e, r, g, t); x.fillStyle = x.strokeStyle = C.noir; x.lineWidth = 6; x.save(); x.translate(0, 6); x.fill(b); x.stroke(b); x.restore(); x.stroke(b); x.fillStyle = C.os; x.fill(b);
+  if (tour < 0) { dos(x, w, e, r, Math.min(w, e) / 150, g, t); x.restore(); return; }
+  x.fillStyle = C.encre; x.fill(cadre(5, 5, w - 5, e - 5, r * 0.8, g + 1, t, 1)); const c = bloquer(s, w - 42, e - 30, ['chute', 'chuteFort'], 11, 7, 34, 1.12, 1.3); enchainer(x, c.L.map((q) => ({ ...q, x: q.x + w / 2, y: q.y + e / 2 }))); x.restore();
+}
+// Une réponse dans le lot : une carte claire, jaune une fois choisie. La sienne est éteinte.
+export function reponse(x, l, h, t, { texte: s, g, choisi, mienne, appuye }) {
+  const d = appuye ? 4 : 0, b = cadre(6, 5 + d, l - 6, h - 11 + d, 11, g, t, 1.2), H = h - 16; x.lineJoin = 'round'; x.fillStyle = x.strokeStyle = C.noir; x.lineWidth = 5; x.save(); x.translate(0, 5 - d); x.stroke(b); x.fill(b); x.restore(); x.stroke(b);
+  x.fillStyle = choisi ? C.jaune : mienne ? '#9a8f84' : C.os; x.fill(b); const haut = !mienne ? 0 : h > 70 ? 12 : 7, c = bloquer(s, l - 34, H - 10 - haut, ['bouton', 'bouton'], 7, h > 70 ? 4 : 3, 26, 1, 1.2); enchainer(x, c.L.map((q) => ({ ...q, x: q.x + l / 2, y: q.y + 5 + d + (H + haut) / 2 })));
+  if (mienne) plaque(x, 'Ta carte', l / 2, h > 70 ? 15 : 9, h > 70 ? 19 : 14, 90, { fond: C.rouge, style: 'chute', g: g + 2, t });
+}
+function bloquer(s, l, h, styles, min, lignes, max, gros, inter) { const cle = `${s}|${Math.round(l)}|${Math.round(h)}|${styles}`; let b = blocs.get(cle); if (!b) { if (blocs.size > 90) blocs.clear(); blocs.set(cle, (b = composer(s, l, h, styles, min, lignes, max, gros, inter))); } return b; }
 // Une carte de mini-jeu. `tour` : 1 = face visible, -1 = dos ; entre les deux, elle pivote.
 export function carte(x, l, h, t, { jeu, g, appuye, tour = 1, penche = 0 }) {
   const m = 10, w = l - m * 2, e = h - m * 2 - 5, r = Math.min(20, w * 0.1), k = w / 150, d = appuye ? 4 : 0;
   x.save(); x.translate(l / 2, h / 2 + d); x.rotate(penche + Math.sin(t * 1.4 + g) * 0.008); x.scale(Math.max(0.04, Math.abs(tour)), 1); x.translate(-w / 2, -e / 2 - 2); x.lineJoin = x.lineCap = 'round';
   const bord = cadre(0, 0, w, e, r, g, t); x.save(); x.translate(0, 6 - d); x.fillStyle = x.strokeStyle = C.noir; x.lineWidth = 5; x.fill(bord); x.stroke(bord); x.restore();
   x.strokeStyle = C.noir; x.lineWidth = 6; x.stroke(bord); x.fillStyle = C.os; x.fill(bord);
-  if (tour < 0) { // le dos : un damier rouge et les cornes du diable
-    const z = cadre(7 * k, 7 * k, w - 7 * k, e - 7 * k, r * 0.7, g + 1, t), c = w / 6; x.save(); x.clip(z); x.fillStyle = C.rougeO; x.fillRect(0, 0, w, e); x.fillStyle = C.rouge;
-    for (let i = 0; i < 7; i++) for (let j = 0; j < e / c + 1; j++) if ((i + j) % 2) x.fillRect(i * c, j * c, c, c); x.restore(); x.strokeStyle = C.noir; x.lineWidth = 3; x.stroke(z); cornes(x, w / 2, e / 2 + 12 * k, w * 0.15, 10 * k, 34 * k); x.restore(); return;
-  }
+  if (tour < 0) { dos(x, w, e, r, k, g, t); x.restore(); return; }
   const bas = e * (jeu.vrai ? 0.6 : 1) - (jeu.vrai ? 0 : Math.max(34, e * 0.22)), z = cadre(8 * k, 8 * k, w - 8 * k, bas, r * 0.7, g + 1, t), A = Math.min(w - 26 * k, bas - 20 * k); x.save(); x.clip(z); x.fillStyle = jeu.fond[0]; x.fillRect(0, 0, w, e);
   x.fillStyle = jeu.fond[1]; x.beginPath(); for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.2; x.moveTo(w / 2, bas / 2); x.lineTo(w / 2 + Math.cos(a) * w * 1.4, bas / 2 + Math.sin(a) * w * 1.4); x.lineTo(w / 2 + Math.cos(a + 0.35) * w * 1.4, bas / 2 + Math.sin(a + 0.35) * w * 1.4); } x.fill();
   x.save(); x.translate(w / 2 - A / 2, (bas + 8 * k) / 2 - A / 2); x.scale(A / 100, A / 100);

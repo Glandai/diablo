@@ -184,11 +184,11 @@ export const ECHECS = {
 };
 // Autour des mini-jeux
 export const JEU = {
-  manque: (n) => `Il manque *${n}* ${n > 1 ? 'connards' : 'connard'}. Faut être cinq. Ramène ton livreur.`,
+  manque: (n, min) => `Il manque *${n}* ${n > 1 ? 'connards' : 'connard'}. Faut être ${min === 3 ? 'trois' : 'cinq'}. Ramène ton livreur.`,
   complet: "Y a plus de *place*. Vire une carte d'abord.",
   fetards: "Les *Fêtards* bouchent les trous. Aucun talent. Comme moi.",
   touche: ' *Touche* les cartes pour les mettre ou les virer.',
-  ouverture: "Les portes *s'ouvrent*. Ça sent déjà le regret.",
+  ouverture: { club: "Les portes *s'ouvrent*. Ça sent déjà le regret.", trous: 'Sortez vos *cerveaux*. Enfin, ceux qui en ont.' },
   arreter: "Tu *plantes* tout le monde ? Retouche la croix, lâche.",
   partir: "Tu te *barres* ? Retouche la croix. On dira du mal de toi.",
 };
@@ -198,12 +198,12 @@ export const CELLULE = {
   entre: (nom) => `Oh non. ${crie(nom)}. La moyenne du groupe vient de *chuter*.`,
   bienvenue: (nom) => `${crie(nom)}. Assieds-toi. Touche à *rien*, c'est de la location.`,
   retour: "Retour au *trou*. Vous nous avez manqué. Non.",
-  menu: "Choisis un *jeu*. Y en a un. On est une petite équipe.",
+  menu: "Choisis un *jeu*. Y en a deux. On s'est pas foulés.",
   attente: (nom) => `${crie(nom)} choisit. C'est comme ça que *l'Empire romain* est tombé.`,
   sort: (nom) => `${crie(nom)} s'est *barré*. On va pouvoir enfin en parler.`,
   // quand rien ne bouge
   lentSeul: ["T'as *zéro* pote, en fait. On est deux, du coup.", "Personne vient. Je peux *rester*, si tu veux. Non ? Ok.", "*Envoie* le code, putain. Ou va te coucher."],
   lentHote: ["Lance un *jeu*. Ils commencent à se parler. C'est affreux.", "On se fait *chier*. Même le décor s'emmerde, et c'est un mur.", "*Bouge-toi* ! Mon ex-femme était plus motivée, et elle me quittait !"],
   lentInvite: (nom) => [`${crie(nom)} fait *rien*. Comme au boulot, il paraît.`, "Profitez-en pour vous dire des trucs *sincères*. Je déconne. Buvez.", `Faites boire ${crie(nom)}. De l'eau. Puis le *reste*.`],
-  lentMenu: ["Y a *une* carte. J'ai vu des huîtres décider plus vite.", "*Touche* la carte ! Y en a qu'une ! C'est pas un piège !", "Prends « Le *club* ». Les autres jeux sont morts à la naissance."],
+  lentMenu: ["Y a *deux* cartes. J'ai vu des huîtres décider plus vite.", "*Touche* une carte ! C'est pas un mariage, tu peux en changer !", "Un jeu où on *meurt*, un jeu où on écrit des *horreurs*. Choisis."],
 };

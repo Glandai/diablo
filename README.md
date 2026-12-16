@@ -30,6 +30,8 @@ La page s'ouvre sur http://localhost:5173. `npm run build` régénère `app.js`,
 | `src/reseau.js` | La liaison entre téléphones |
 | `src/jeux.js` | Les cartes de mini-jeux : nom, règle, illustration |
 | `src/soiree.js` | Écran de jeu du « Club » |
+| `src/trous.js` | Écran de jeu de « Bouche-trou » |
+| `src/trous/` | Bouche-trou : règles (`regles.js`), phrases à compléter et répliques (`textes.js`) |
 | `test.html`, `src/essai.js` | Banc d'essai : une partie avec des robots, tous les écrans visibles sur un PC |
 | `src/club/` | Loup-garou : règles, rôles, textes, décors, murs tagués et personnages |
 | `src/portrait.js` | Le filtre encre et aquarelle appliqué au visage |

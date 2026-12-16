@@ -82,7 +82,7 @@ export class Theatre {
       const S = v.sel.length === 1 ? this.places.get(v.sel[0]) : null;
       v.gens.forEach((g, i) => {
         const p = this.places.get(g.id); if (!p) return; const s = v.sel.includes(g.id), mou = g.mort ? creve(t, i) : g.gagne ? { ...danse(t, i), ry: 0 } : s ? (v.peur ? panique(t) : { ...pogo(t), pose: 'haut' }) : traine(t, i); if (S && !s && !g.mort && !g.gagne) mou.tete = [0.04, Math.max(-0.75, Math.min(0.75, (S.x - p.x) * 1.4)), 0]; // les autres se tournent vers lui
-        this.mettre(g.id, { ...mou, x: p.x + (mou.x ?? 0), y: p.y + (mou.y ?? 0), z: p.z, gris: g.mort ? 1 : g.parti ? 0.6 : 0, sang: g.mort ? 0.8 : 0, vise: s ? 1 : 0, couronne: v.vip === g.id }, net, t); if (s) this.poser('fleche', { x: p.x, y: p.y + (v.vip === g.id ? 1.2 : 1.06) + abs(sin(t * 6)) * 0.07, z: p.z + 0.02, s: 0.62 });
+        this.mettre(g.id, { ...mou, x: p.x + (mou.x ?? 0), y: p.y + (mou.y ?? 0), z: p.z, gris: g.mort ? 1 : g.parti ? 0.6 : 0, sang: g.mort ? 0.8 : 0, vise: s ? 1 : 0, couronne: v.vip === g.id }, net, t); if (s && v.fleche !== false) this.poser('fleche', { x: p.x, y: p.y + (v.vip === g.id ? 1.2 : 1.06) + abs(sin(t * 6)) * 0.07, z: p.z + 0.02, s: 0.62 });
       });
     }
     for (const p of [...c.gens.values(), ...this.figurants.values()]) { p.racine.visible = this.vu.has(p); if (!this.vu.has(p)) p.jamais = true; } for (const [n, L] of this.objets) L.forEach((g, i) => { g.visible = i < (this.pris.get(n) ?? 0); });

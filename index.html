@@ -11,7 +11,7 @@
   <link rel="icon" href="assets/icone.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icone.png">
   <link rel="preload" href="assets/diable.glb" as="fetch" crossorigin>
-  <link rel="stylesheet" href="style.css?v=ee2233316d">
+  <link rel="stylesheet" href="style.css?v=83b572a1df">
 </head>
 <body>
   <div class="decor" aria-hidden="true"><canvas id="decor"></canvas></div>
@@ -76,6 +76,23 @@
       <div id="options"></div>
       <button type="button" id="fiche" aria-label="Retourner ta carte"><canvas aria-hidden="true"></canvas></button>
     </div>
+    <div class="trous" id="trous" hidden>
+      <div id="manche"><canvas aria-hidden="true"></canvas></div>
+      <div id="carte-trou" role="img"><canvas aria-hidden="true"></canvas></div>
+      <form class="champ" id="trou-champ" autocomplete="off" novalidate hidden>
+        <canvas aria-hidden="true"></canvas>
+        <input id="reponse" name="reponse" type="text" aria-label="Ta réponse" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+      </form>
+      <div id="lot" role="group" aria-label="Les cartes" hidden></div>
+      <div id="encore" hidden><canvas aria-hidden="true"></canvas></div>
+      <div id="tribune" hidden></div>
+      <div id="rangee" role="group" aria-label="Les joueurs et leurs points" hidden></div>
+    </div>
+    <div class="points" id="points" role="group" aria-label="Points pour gagner" hidden>
+      <button type="button" id="moins" aria-label="Moins de points"><canvas aria-hidden="true"></canvas></button>
+      <div id="total"><canvas aria-hidden="true"></canvas><p class="lu" id="total-texte" aria-live="polite"></p></div>
+      <button type="button" id="plus" aria-label="Plus de points"><canvas aria-hidden="true"></canvas></button>
+    </div>
     <div id="tiroir" role="button" tabindex="0" aria-label="Ta carte" hidden><canvas aria-hidden="true"></canvas></div>
     <div id="scan" role="button" tabindex="0" aria-label="QR code pour rejoindre la partie. Toucher pour fermer." hidden><canvas aria-hidden="true"></canvas></div>
     <ul class="lu" id="joueurs" aria-label="Joueurs présents"></ul>
@@ -94,6 +111,6 @@
     <input type="file" id="fichier" accept="image/*" hidden>
   </section>
   <div class="pellicule" aria-hidden="true"><i></i><canvas id="poussiere"></canvas><b class="iris"></b></div>
-  <script type="module" src="app.js?v=ee2233316d"></script>
+  <script type="module" src="app.js?v=83b572a1df"></script>
 </body>
 </html>
