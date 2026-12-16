@@ -6,6 +6,7 @@ import { PIXEL, toile } from './pixel.js';
 import * as G from './gonfle.js';
 import * as studio from './studio.js';
 import * as salon from './salon.js';
+import { verifier } from './version.js';
 import { nettoyer, LONGUEUR } from './reseau.js';
 
 const $ = (id) => document.getElementById(id);
@@ -163,6 +164,13 @@ function pas(h) {
   if (!calme.matches && ++repos > 70) { repos = 0; const p = NOMS.filter((q) => q !== diable.pose); diable.changer(p[(Math.random() * p.length) | 0]); }
   diable.image();
 }
+
+// Le pseudo survit à un rechargement, comme la photo.
+try { pseudo.value = sessionStorage.getItem('diablo.pseudo') ?? ''; bouton.disabled = !pseudo.value.trim(); } catch { /* stockage bloqué */ }
+pseudo.addEventListener('input', () => { try { sessionStorage.setItem('diablo.pseudo', pseudo.value); } catch { /* idem */ } });
+// On ne recharge jamais quelqu'un en pleine partie, en pleine photo ou en train d'écrire.
+const majour = () => verifier(() => !salon.ouvert() && !studio.ouvert() && !occupe && document.activeElement !== pseudo && document.activeElement !== code);
+majour(); document.addEventListener('visibilitychange', majour); addEventListener('pageshow', majour); setInterval(majour, 60000);
 
 mesurer(); decor.image(1); dire(ACCUEIL);
 setTimeout(ouvrir, 900);
