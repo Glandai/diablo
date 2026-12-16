@@ -168,6 +168,9 @@ export const ECHECS = {
 // Autour des mini-jeux
 export const JEU = {
   manque: (n) => `Il manque *${n}* ${n > 1 ? 'connards' : 'connard'}. Faut être cinq. Va chercher des potes.`,
+  complet: "Y a plus de *place*. Vire une carte d'abord.",
+  fetards: "Les *Fêtards* bouchent les trous. Comme toi dans la vie.",
+  touche: ' *Touche* les cartes pour les mettre ou les virer.',
   ouverture: "Les portes *s'ouvrent*. Range ta bite et sors ton bracelet.",
   arreter: "Tu *plantes* tout le monde ? Retouche la croix, lâche.",
   partir: 'Tu te *barres* ? Retouche la croix, petite merde.',

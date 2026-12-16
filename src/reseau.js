@@ -13,6 +13,7 @@ export const nettoyer = (s) => [...s.toUpperCase()].filter((c) => ALPHABET.inclu
 // Ce qui arrive d'un autre téléphone n'est jamais pris tel quel.
 const texte = (s) => (typeof s === 'string' ? [...s.trim()].slice(0, 12).join('') : '') || 'Anonyme';
 const photo = (s) => (typeof s === 'string' && s.length < 150000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s) ? s : null);
+const lireEcran = (e) => ({ nom: String(e?.nom), jeu: String(e?.jeu), compo: e?.compo && typeof e.compo === 'object' ? e.compo : null });
 const fiche = (j) => ({ id: String(j?.id ?? '').slice(0, 20), nom: texte(j?.nom), tete: photo(j?.tete) });
 
 export class Partie {
@@ -54,8 +55,8 @@ export class Partie {
     const adieu = () => { if (id && this.liens.get(id)?.c === c) this.retirer(id); };
     c.on('close', adieu); c.on('error', adieu);
   }
-  // Tous les téléphones affichent le même écran que l'hôte.
-  montrer(nom, jeu = null) { if (!this.hote) return; this.ecran = { nom, jeu }; this.diffuser({ t: 'ecran', ecran: this.ecran }); this.surEcran(this.ecran); }
+  // Tous les téléphones affichent le même écran que l'hôte. `compo` : les cartes choisies pour le jeu.
+  montrer(nom, jeu = null, compo = null) { if (!this.hote) return; this.ecran = { nom, jeu, compo }; this.diffuser({ t: 'ecran', ecran: this.ecran }); this.surEcran(this.ecran); }
   envoyer(id, m) { const l = this.liens.get(id); if (l?.c.open) l.c.send(m); }
   jouer(c) { if (this.lien?.open) this.lien.send({ t: 'coup', c }); }
   retirer(id, muet = false) {
@@ -82,8 +83,8 @@ export class Partie {
           this.vu = Date.now(); if (c !== this.lien) return;
           if (m?.t === 'plein') rate('plein');
           else if (m?.t === 'fin') this.finir('fin');
-          else if (m?.t === 'salon' && Array.isArray(m.joueurs)) { recu = true; clearTimeout(garde); this.moi = String(m.toi); this.joueurs = m.joueurs.slice(0, MAX).map(fiche); this.ecran = { nom: String(m.ecran?.nom), jeu: String(m.ecran?.jeu) }; oui(); this.surListe(this.joueurs); this.surEcran(this.ecran); }
-          else if (m?.t === 'ecran') { this.ecran = { nom: String(m.ecran?.nom), jeu: String(m.ecran?.jeu) }; this.surEcran(this.ecran); }
+          else if (m?.t === 'salon' && Array.isArray(m.joueurs)) { recu = true; clearTimeout(garde); this.moi = String(m.toi); this.joueurs = m.joueurs.slice(0, MAX).map(fiche); this.ecran = lireEcran(m.ecran); oui(); this.surListe(this.joueurs); this.surEcran(this.ecran); }
+          else if (m?.t === 'ecran') { this.ecran = lireEcran(m.ecran); this.surEcran(this.ecran); }
           else if (m?.t === 'vue') this.surVue(m.v);
           else if (m?.t === 'arrive') { const j = fiche(m.joueur); this.joueurs = [...this.joueurs.filter((k) => k.id !== j.id), j].slice(0, MAX); this.surListe(this.joueurs); }
           else if (m?.t === 'part') { this.joueurs = this.joueurs.filter((k) => k.id !== m.id); this.surListe(this.joueurs); }

@@ -63,7 +63,7 @@ button, input { font: inherit; color: inherit; background: none; border: 0; padd
 .hote:not(.menu, .carte, .jeu-ouvert) .annonce { bottom: calc(88px + env(safe-area-inset-bottom)); height: 100px; }
 /* Le menu des mini-jeux : la cellule s'efface, les flammes reviennent. */
 .salon:is(.menu, .carte, .jeu-ouvert) { background: rgb(18 8 6 / .5); }
-.salon:is(.menu, .carte, .jeu-ouvert) :is(#cellule, .affiche) { display: none; }
+.salon:is(.menu, .carte, .jeu-ouvert) .affiche, .salon:is(.menu, .carte) #cellule { display: none; }
 .salon:is(.menu, .carte, .jeu-ouvert) .annonce { top: calc(4px + env(safe-area-inset-top)); bottom: auto; left: 0; width: calc(100% - 52px); height: 118px; transform: none; }
 .cartes { position: absolute; inset: calc(122px + env(safe-area-inset-top)) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 190px)); grid-auto-rows: max(150px, calc((100% - 12px - env(safe-area-inset-bottom)) / 3)); justify-content: center; padding: 0 8px calc(12px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .cartes button { position: relative; cursor: pointer; touch-action: manipulation; }
@@ -71,30 +71,37 @@ button, input { font: inherit; color: inherit; background: none; border: 0; padd
 .cartes canvas, .elue canvas { position: absolute; left: 0; top: 0; }
 .elue { position: absolute; left: 50%; top: calc(126px + env(safe-area-inset-top)); bottom: calc(100px + env(safe-area-inset-bottom)); width: min(100% - 40px, 340px); transform: translateX(-50%); }
 
-/* La boîte : une rangée d'icônes, la bulle du diable, puis la scène ou les têtes des joueurs. */
-.jeu-ouvert { --haut: calc(60px + env(safe-area-inset-top)); --bulle: clamp(104px, 20dvh, 156px); --bas: calc(12px + env(safe-area-inset-bottom)); }
-.salon.jeu-ouvert .annonce { top: calc(var(--haut) - 10px); left: 50%; width: min(100%, 480px); height: var(--bulle); transform: translateX(-50%); z-index: 2; }
-.salon.nuit { background: rgb(8 5 16 / .78); }
+/* Le choix des cartes : tout tient sur un écran, sans défiler. */
+.reglage { position: absolute; left: 50%; width: min(100% - 8px, 520px); transform: translateX(-50%); top: calc(clamp(98px, 17dvh, 124px) + env(safe-area-inset-top)); bottom: calc(10px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 0 1px; }
+.hote .reglage { bottom: calc(90px + env(safe-area-inset-bottom)); }
+.reglage button { position: relative; min-width: 0; cursor: pointer; touch-action: manipulation; }
+.reglage button:last-child { grid-column: span 2; }
+.reglage button:disabled { cursor: default; }
+.reglage canvas { position: absolute; left: 0; top: 0; }
+.salon.reglages .annonce { top: calc(env(safe-area-inset-top) - 4px); height: clamp(112px, 18dvh, 132px); width: calc(100% - 42px); }
+
+/* Le club : une rangée d'icônes, la bulle du diable, puis la scène ou les têtes des joueurs. */
+.jeu-ouvert { --haut: calc(60px + env(safe-area-inset-top)); --bulle: clamp(96px, 17dvh, 136px); --bas: calc(12px + env(safe-area-inset-bottom)); }
+.salon.jeu-ouvert .annonce { top: calc(var(--haut) - 14px); left: 50%; width: min(100%, 480px); height: var(--bulle); transform: translateX(-50%); z-index: 2; }
 .soiree { position: absolute; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.soiree canvas { position: absolute; left: 0; top: 0; }
-#ma-carte { position: absolute; left: calc(8px + env(safe-area-inset-left)); top: calc(2px + env(safe-area-inset-top)); width: 48px; height: 60px; z-index: 3; cursor: pointer; touch-action: none; }
-#ma-carte canvas { left: -8px; top: -6px; }
-#minuteur { position: absolute; left: 60px; right: 60px; top: calc(10px + env(safe-area-inset-top)); height: 44px; pointer-events: none; }
-#estrade, #pions, #fiche { position: absolute; left: 50%; width: min(100%, 520px); top: calc(var(--haut) + var(--bulle) - 18px); bottom: var(--bas); transform: translateX(-50%); }
+.soiree canvas, #tiroir canvas { position: absolute; left: 0; top: 0; }
+#ma-carte { position: absolute; left: calc(6px + env(safe-area-inset-left)); top: 0; width: 64px; height: calc(62px + env(safe-area-inset-top)); z-index: 3; cursor: pointer; touch-action: manipulation; }
+#ma-carte canvas { top: env(safe-area-inset-top); }
+#tiroir { position: absolute; inset: 0; z-index: 6; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; }
+#minuteur { position: absolute; left: 72px; right: 58px; top: calc(6px + env(safe-area-inset-top)); height: 44px; }
+#sens { position: absolute; left: 50%; width: 220px; height: 34px; top: calc(var(--haut) + var(--bulle) - 30px); transform: translateX(-50%); z-index: 3; }
+#estrade, #pions, #fiche { position: absolute; left: 50%; width: min(100%, 520px); top: calc(var(--haut) + var(--bulle) + 4px); bottom: var(--bas); transform: translateX(-50%); }
 #ma-carte, #pions button, #options button, #fiche { pointer-events: auto; }
-#estrade { top: auto; bottom: 0; height: min(calc(100% - var(--haut) - var(--bulle) + 50px), 620px, 122vw); }
+#estrade { top: auto; bottom: 0; height: min(calc(100% - var(--haut) - var(--bulle) + 40px), 620px, 122vw); }
 .jeu-ouvert :is(#action, #quitter) { z-index: 3; }
-.pied #estrade { bottom: 40px; height: min(calc(100% - var(--haut) - var(--bulle) + 10px), 600px, 122vw); }
+.pied #estrade { bottom: 40px; height: min(calc(100% - var(--haut) - var(--bulle)), 600px, 122vw); }
 .pied #pions, .pied #fiche { bottom: calc(96px + env(safe-area-inset-bottom)); }
-.choix #estrade { bottom: 34%; height: min(calc(66% - var(--haut) - var(--bulle) + 50px), 122vw); }
-#pions { display: grid; align-content: center; justify-content: center; }
-#pions button { position: relative; cursor: pointer; touch-action: manipulation; }
+.choix #estrade { bottom: calc(246px + env(safe-area-inset-bottom)); height: min(calc(100% - var(--haut) - var(--bulle) - 246px), 122vw); }
+#pions button { position: absolute; cursor: pointer; touch-action: manipulation; }
 #pions button:disabled { cursor: default; }
-#fiche { cursor: pointer; touch-action: manipulation; padding: 0; width: min(100% - 40px, 360px); }
-#polaroid { position: absolute; left: 8px; bottom: 6%; width: 128px; height: 156px; z-index: 1; }
+#fiche { cursor: pointer; touch-action: manipulation; padding: 0; width: min(100% - 40px, 340px); }
 #options canvas { left: -14px; top: -14px; }
-.pied #polaroid { bottom: 72px; }
-#options { position: absolute; left: 50%; bottom: var(--bas); width: min(100% - 28px, 440px); transform: translateX(-50%); display: grid; gap: 10px; }
+#options { position: absolute; left: 50%; bottom: var(--bas); width: min(100% - 28px, 440px); transform: translateX(-50%); display: grid; gap: 8px; }
 
 /* L'écran photo : par-dessus la page, sous le grain de la pellicule. */
 .studio { position: fixed; inset: 0; z-index: 4; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: env(safe-area-inset-top) 14px calc(14px + env(safe-area-inset-bottom)); background: rgb(18 8 6 / .66); overflow: hidden; }
@@ -139,13 +146,18 @@ button, input { font: inherit; color: inherit; background: none; border: 0; padd
   .elue { left: 26%; top: 8px; bottom: 8px; width: 250px; }
   .carte .annonce { left: 48% !important; width: 44% !important; top: 60px !important; height: 130px !important; }
   .carte #action { left: 70%; width: 44%; }
-  .salon.jeu-ouvert .annonce { --x: 0; left: 0; top: 52px; width: 46%; height: 128px; transform: none; }
-  #estrade { left: 0; width: 46%; top: 128px; height: auto !important; transform: none; bottom: 0 !important; }
-  #pions { left: 46%; width: 54%; top: 56px; transform: none; bottom: 8px; }
+  .salon.jeu-ouvert .annonce { left: 0; top: 46px; width: 46%; height: 120px; transform: none; }
+  #minuteur { right: 54%; }
+  #sens { left: 23%; top: 156px; }
+  #estrade { left: 0; width: 46%; top: 150px; height: auto !important; transform: none; bottom: 0 !important; }
+  #pions { left: 46%; width: 54%; top: 50px; transform: none; bottom: 8px; }
   .pied #pions { bottom: 92px !important; }
-  #fiche { left: 48%; width: 50%; top: 8px; transform: none; bottom: 92px !important; }
-  #options { left: 48%; width: 48%; bottom: 14px; transform: none; gap: 6px; }
+  #fiche { left: 48%; width: 44%; top: 4px; transform: none; bottom: 88px !important; }
+  #options { left: 48%; width: 46%; bottom: 14px; transform: none; gap: 6px; }
   .jeu-ouvert #action { left: 73%; width: 48%; }
+  .salon.reglages .annonce { left: 0 !important; top: 46px !important; width: 31% !important; height: 190px !important; }
+  .reglage, .hote .reglage { left: 31%; right: 54px; width: auto; transform: none; top: 8px; bottom: 8px; grid-template-columns: repeat(3, 1fr); }
+  .salon.reglages #action { left: 15.5%; width: 28%; }
   .studio { display: grid; grid-template: 1fr 1fr / auto minmax(0, 360px); gap: 0 14px; }
   .viseur { grid-area: 1 / 1 / 3 / 2; width: min(92dvh, 48vw); }
   .consigne { grid-area: 1 / 2; align-self: end; }

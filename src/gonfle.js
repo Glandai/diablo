@@ -17,6 +17,7 @@ export const STYLES = {
   invite: { e: 1.35, clair: '#93655a' },
   texte: { e: 1.3, clair: C.noir },
   fort: { e: 1.75, clair: '#c4231a', ombre: '#7c1216', bord: 0.62 },
+  rouge: { e: 1.6, clair: '#c4231a' },
   chute: { e: 1.45, clair: '#fff3d2' },
   chuteFort: { e: 1.8, clair: '#ffc83a', ombre: '#c96512', bord: 0.7 },
 };
@@ -141,9 +142,9 @@ export function logo(x, l, h, t) {
 
 /* ---------- Bulle de parole ---------- */
 // Les mots entre *étoiles* sont criés : plus gros, en rouge.
-function composer(texte, lmax, hmax, [maigre, gras] = ['texte', 'fort'], plancher = 15, max = 3) {
+function composer(texte, lmax, hmax, [maigre, gras] = ['texte', 'fort'], plancher = 15, max = 3, depart = 36) {
   let dedans = false; const mots = texte.split(' ').map((m) => { const n = m.split('*').length - 1, fort = dedans || n > 0; if (n % 2) dedans = !dedans; return { fort, m: m.replaceAll('*', '') }; });
-  for (let T = 36; ; T--) {
+  for (let T = depart; ; T--) {
     const W = mots.map(({ fort, m }, i) => mot(m, fort ? gras : maigre, fort ? T * 1.28 : T * [1, 0.9, 1.07, 0.95][(i + m.length) % 4], fort ? { ecart: 0.1, angle: 0.06 } : { ecart: 0.06, angle: 0.035 }));
     const esp = T * 0.26, total = W.reduce((s, w) => s + w.l + esp, 0);
     for (let nl = 1; nl <= max; nl++) {
@@ -158,7 +159,7 @@ function composer(texte, lmax, hmax, [maigre, gras] = ['texte', 'fort'], planche
     }
   }
 }
-export function preparerBulle(texte, l, h, lignes = 3) { return composer(texte, l - 64, h - 54, undefined, lignes > 3 ? 12 : 15, lignes); }
+export function preparerBulle(texte, l, h, lignes = 3) { return composer(texte, l - 64, h - 54, undefined, lignes > 3 ? 10 : 15, lignes); }
 // Une blague en deux temps. La question : bulle claire et une étiquette « la suite » qui trépigne. La chute : bulle rouge,
 // la question reste accrochée au-dessus. Tout le reste garde la bulle claire toute simple.
 export const DEBORD = 44; // la chute dépasse d'autant au-dessus de la place de la bulle
@@ -311,23 +312,53 @@ export function bouton(x, l, h, t, { texte, sombre, appuye, grain = 23 }) {
   const nom = sombre ? 'saisie' : 'bouton', o = { ecart: 0.11, angle: 0.05 }; let T = 46, m = mot(texte, nom, T, o); while (m.l > l - 60 && T > 14) { T -= 2; m = mot(texte, nom, T, o); }
   flotter(m.L, t, 1); for (const q of m.L) { q.x += l / 2 - m.l / 2; q.y += h / 2 - 5 + T * 0.33 + d; } for (const q of m.L) pose(x, q, 'plein');
 }
-// La tête d'un joueur, avec son nom. `marque` : nombre de voix ; `sous` : son rôle, ou pour qui il a voté.
-export function jeton(x, l, h, t, { image, nom, g, choisi, mort, absent, pale, vip, marque, sous, penche = 0 }) {
-  const b = Math.max(17, h * 0.17), s = Math.min(l - 22, h - b - 16), cx = l / 2, x0 = cx - s / 2, y0 = 7, y1 = y0 + s; x.save(); x.translate(cx, h / 2); x.rotate(penche + Math.sin(t * 1.3 + g) * 0.012 + (choisi ? -0.03 : 0)); if (choisi) x.scale(1.04, 1.04); x.translate(-cx, -h / 2); x.lineJoin = x.lineCap = 'round';
-  if (choisi) { x.strokeStyle = C.noir; x.lineWidth = 13; x.stroke(cadre(x0, y0, x0 + s, y1, 14, g, t)); x.strokeStyle = C.jaune; x.lineWidth = 8; x.stroke(cadre(x0, y0, x0 + s, y1, 14, g, t)); }
-  tirage(x, x0, y0, x0 + s, y1, t, g, image, 3, 0.09); const int = cadre(x0 + 4, y0 + 4, x0 + s - 4, y1 - 4, 10, g, t);
-  if (!image) { x.fillStyle = '#8d8378'; x.fill(int); const m = mot('?', 'bouton', s * 0.6); x.save(); x.translate(cx - m.l / 2, y0 + s * 0.68); for (const q of m.L) pose(x, q, 'plein'); x.restore(); }
-  if (mort || absent || pale) { x.fillStyle = mort ? 'rgba(18,8,6,.62)' : 'rgba(18,8,6,.5)'; x.fill(int); }
-  if (mort) for (const [e, c] of [[s * 0.16, C.noir], [s * 0.09, C.rouge]]) { const a = s * 0.24; x.strokeStyle = c; x.lineWidth = e; x.stroke(new Path2D(`M${x0 + a} ${y0 + a} L${x0 + s - a} ${y1 - a * 1.2} M${x0 + s - a} ${y0 + a * 0.8} L${x0 + a * 1.1} ${y1 - a}`)); }
-  const plaque = (texte, Y, H, fond, style, gg) => { let T = Math.round(H * 0.82), m = mot(texte, style, T, { ecart: 0.07 }); while (m.l > l - 14 && T > 7) m = mot(texte, style, --T, { ecart: 0.07 }); const A = Math.min(l / 2 - 2, m.l / 2 + 6), e = cadre(cx - A, Y - H / 2, cx + A, Y + H / 2, 5, gg, t, 1); x.strokeStyle = C.noir; x.lineWidth = 4; x.stroke(e); x.fillStyle = fond; x.fill(e); for (const q of m.L) pose(x, { ...q, x: q.x + cx - m.l / 2, y: q.y + Y + T * 0.35 }, 'plein'); };
-  plaque(nom, y1 + b * 0.32, b, C.os, 'bouton', g + 2); if (sous) plaque(sous, y1 - b * 0.62, b * 0.86, sous[0] === '>' ? C.jaune : C.rouge, sous[0] === '>' ? 'bouton' : 'chute', g + 4);
-  if (vip) { let d = ''; const X = x0 + 9, Y = y0 + 10, r = Math.max(11, s * 0.15); for (let i = 0; i < 10; i++) { const a = -1.57 + i * 0.6283, k = i % 2 ? r * 0.48 : r; d += `${i ? 'L' : 'M'}${X + Math.cos(a) * k} ${Y + Math.sin(a) * k}`; } const e = new Path2D(d + 'Z'); x.strokeStyle = C.noir; x.lineWidth = 5; x.stroke(e); x.fillStyle = C.jaune; x.fill(e); }
-  if (marque) { const r = Math.max(11, s * 0.14), X = x0 + s - r * 0.6, Y = y0 + r * 0.7, e = new Path2D(); e.arc(X, Y, r, 0, 7); x.strokeStyle = C.noir; x.lineWidth = 5; x.stroke(e); x.fillStyle = C.rouge; x.fill(e); const m = mot(String(marque), 'chute', r * 1.3); for (const q of m.L) pose(x, { ...q, x: q.x + X - m.l / 2, y: q.y + Y + r * 0.48 }, 'plein'); }
-  x.restore();
+// Ce qu'on écrit sur un joueur en 3D : son nom, les voix contre lui, son rôle une fois mort ou son vote.
+export function pion(x, l, h, t, { nom, g, choisi, mort, marque, sous }) {
+  const b = Math.max(16, Math.min(30, l * 0.23)), Y = l * 1.1, cx = l / 2; plaque(x, nom, cx, Y, b, l - 8, { fond: choisi ? C.jaune : mort ? '#9a8f84' : C.os, g, t });
+  if (sous) plaque(x, sous, cx, Y - b * 0.98, b * 0.88, l - 6, { fond: sous[0] === '>' ? C.jaune : C.rouge, style: sous[0] === '>' ? 'bouton' : 'chute', g: g + 4, t });
+  if (marque) plaque(x, String(marque), l * 0.8, l * 0.24, b * 1.25, l * 0.4, { fond: C.rouge, style: 'chute', g: g + 2, t });
 }
 // Le temps qui reste et le nombre de réponses, en haut de l'écran.
 export function etiquette(x, l, h, t, texte, urgent) {
-  if (!texte) return; const m = mot(texte, urgent ? 'chuteFort' : 'chute', 22, { ecart: 0.04, angle: 0.03 }), k = urgent && Math.floor(t * 4) % 2 ? 1.12 : 1; x.save(); x.translate(l / 2, h / 2 + 7); x.scale(k, k); enchainer(x, m.L.map((q) => ({ ...q, x: q.x - m.l / 2, k: 1 }))); x.restore();
+  if (!texte) return; let T = 22, m; do m = mot(texte, urgent ? 'chuteFort' : 'chute', T, { ecart: 0.04, angle: 0.03 }); while (m.l > l - 8 && T-- > 12); const k = urgent && Math.floor(t * 4) % 2 ? 1.12 : 1; x.save(); x.translate(l / 2, h / 2 + 7); x.scale(k, k); enchainer(x, m.L.map((q) => ({ ...q, x: q.x - m.l / 2, k: 1 }))); x.restore();
+}
+// Un mot écrit droit, ramené à la largeur voulue. `cote` : 0 centré, 1 calé à gauche.
+export function ecrire(x, texte, X, Y, T, lmax, style, cote = 0) { let m = mot(texte, style, T, { ecart: 0.06 }); while (m.l > lmax && T > 6) m = mot(texte, style, --T, { ecart: 0.06 }); enchainer(x, m.L.map((q) => ({ ...q, x: q.x + X - (cote ? 0 : m.l / 2), y: q.y + Y }))); return m.l; }
+const blocs = new Map();
+// Quelques lignes de texte centrées sur (X, Y), ou calées à gauche.
+export function texte(x, s, X, Y, l, h, { style = 'texte', min = 7, lignes = 3, max = 20, cote = 0 } = {}) {
+  const cle = `${s}|${Math.round(l)}|${Math.round(h)}|${style}|${cote}`; let b = blocs.get(cle); if (!b) { if (blocs.size > 90) blocs.clear(); blocs.set(cle, (b = composer(s, l, h, [style, style], min, lignes, max))); }
+  enchainer(x, b.L.map((q) => ({ ...q, x: q.x + X + (cote ? b.l / 2 : 0), y: q.y + Y }))); return b;
+}
+// Sous l'image d'un rôle : son nom, en rouge la carte du vrai loup-garou, puis ce qu'il fait.
+function legende(x, w, bas, e, r) { const H = e - bas; if (w < 125) { ecrire(x, r.nom, w / 2, bas + H * 0.52, Math.round(H * 0.46), w * 0.88, 'bouton'); ecrire(x, r.vrai, w / 2, bas + H * 0.82, Math.round(H * 0.28), w * 0.84, 'rouge'); return; } ecrire(x, r.nom, w / 2, bas + H * 0.3, Math.round(H * 0.3), w * 0.88, 'bouton'); ecrire(x, r.vrai, w / 2, bas + H * 0.49, Math.round(H * 0.16), w * 0.8, 'rouge'); texte(x, r.court, w / 2, bas + H * 0.74, w * 0.86, H * 0.4, { lignes: 3, max: Math.round(H * 0.19) }); }
+// Le petit panneau écrit : fond plat, cerné d'encre.
+export function plaque(x, s, cx, cy, H, lmax, { fond = C.os, style = 'bouton', g = 3, t = 0 } = {}) {
+  let T = Math.round(H * 0.82), m = mot(s, style, T, { ecart: 0.07 }); while (m.l > lmax - 12 && T > 7) m = mot(s, style, --T, { ecart: 0.07 });
+  const A = m.l / 2 + 7, e = cadre(cx - A, cy - H / 2, cx + A, cy + H / 2, 5, g, t, 1); x.strokeStyle = C.noir; x.lineWidth = 4.5; x.stroke(e); x.fillStyle = fond; x.fill(e); enchainer(x, m.L.map((q) => ({ ...q, x: q.x + cx - m.l / 2, y: q.y + cy + T * 0.35 }))); return A;
+}
+// Les yeux du joueur : ouverts, son vote compte ; fermés, il fait semblant.
+export function yeux(x, cx, cy, k, ouvert, t = 0) {
+  const cligne = ouvert && Math.floor(t * 6) % 22 === 0; for (const s of [-1, 1]) {
+    x.save(); x.translate(cx + s * 10.5 * k, cy); x.scale(k, k); x.strokeStyle = C.noir; x.lineCap = 'round'; x.lineWidth = 2.6;
+    if (ouvert && !cligne) { x.beginPath(); x.ellipse(0, 0, 8, 7.4, 0, 0, 7); x.fillStyle = '#fff8e6'; x.fill(); x.stroke(); x.fillStyle = C.noir; x.beginPath(); x.arc(Math.sin(t * 0.9) * 2.4, 0.6, 3.5, 0, 7); x.fill(); } else { x.beginPath(); x.moveTo(-7.5, -1); x.quadraticCurveTo(0, 6.5, 7.5, -1); x.moveTo(-5, 3); x.lineTo(-7, 6); x.moveTo(0, 4.5); x.lineTo(0, 8); x.moveTo(5, 3); x.lineTo(7, 6); x.stroke(); }
+    x.restore();
+  }
+}
+export function sens(x, l, h, t, vrai) {
+  const s = vrai ? 'Pour de vrai' : 'Pour de faux', T = 17, m = mot(s, 'bouton', T, { ecart: 0.06 }), A = (m.l + 62) / 2, cx = l / 2, cy = h / 2, e = cadre(cx - A, cy - 13, cx + A, cy + 13, 8, 9, t, 1);
+  x.strokeStyle = C.noir; x.lineWidth = 5; x.stroke(e); x.fillStyle = C.os; x.fill(e); yeux(x, cx - A + 25, cy, 0.95, vrai, t); enchainer(x, m.L.map((q) => ({ ...q, x: q.x + cx - A + 50, y: q.y + cy + 6 })));
+}
+// Une case du menu de choix : l'image à gauche, les trois textes à droite. Éteinte, la carte n'est pas dans la partie.
+export function choix(x, l, h, t, { role, g, actif, nombre, appuye }) {
+  const d = appuye ? 2 : 0, e = cadre(4, 4 + d, l - 4, h - 7 + d, 9, g, t, 1), c = Math.min(h - 22, l * 0.3), X = 10 + c + 7, L = l - X - 9, H = h - 11;
+  x.lineJoin = 'round'; x.fillStyle = x.strokeStyle = C.noir; x.lineWidth = 4; x.save(); x.translate(0, 4 - d); x.stroke(e); x.fill(e); x.restore(); x.stroke(e); x.fillStyle = actif ? C.os : '#8f7d66'; x.fill(e);
+  const y0 = (h - 3 - c) / 2 + d, z = cadre(10, y0, 10 + c, y0 + c, 7, g + 1, t, 0.8); x.save(); x.clip(z); x.fillStyle = role.fond[0]; x.fillRect(0, 0, l, h); x.translate(10 + c * 0.06, y0 + c * 0.06); x.scale(c * 0.0088, c * 0.0088);
+  role.dessin((tr, k, ep = 4) => { const p = new Path2D(tr); if (k) { x.fillStyle = k; x.fill(p); } if (ep) { x.strokeStyle = C.noir; x.lineWidth = ep; x.stroke(p); } }, actif ? t : 0); x.restore(); x.lineWidth = 3; x.strokeStyle = C.noir; x.stroke(z);
+  const n = Math.min(21, H * 0.27), v = Math.min(14, H * 0.19); ecrire(x, role.nom, X, 4 + d + n * 1.02, n, L - (nombre ? 26 : 0), 'bouton', 1); ecrire(x, role.vrai, X, 4 + d + n * 1.1 + v, v, L, 'rouge', 1);
+  const y = 4 + n * 1.1 + v * 1.25, R = h - 10 - y; texte(x, role.court, X, y + R / 2 + d, L, R, { lignes: 3, min: 8, max: Math.min(15, R / 2), cote: 1 });
+  if (!actif) { x.fillStyle = 'rgba(18,8,6,.52)'; x.fill(e); }
+  if (nombre) plaque(x, 'x' + nombre, l - 19, 15 + d, 18, 40, { fond: C.jaune, g: g + 2, t });
 }
 // Une carte de mini-jeu. `tour` : 1 = face visible, -1 = dos ; entre les deux, elle pivote.
 export function carte(x, l, h, t, { jeu, g, appuye, tour = 1, penche = 0 }) {
@@ -339,11 +370,12 @@ export function carte(x, l, h, t, { jeu, g, appuye, tour = 1, penche = 0 }) {
     const z = cadre(7 * k, 7 * k, w - 7 * k, e - 7 * k, r * 0.7, g + 1, t), c = w / 6; x.save(); x.clip(z); x.fillStyle = C.rougeO; x.fillRect(0, 0, w, e); x.fillStyle = C.rouge;
     for (let i = 0; i < 7; i++) for (let j = 0; j < e / c + 1; j++) if ((i + j) % 2) x.fillRect(i * c, j * c, c, c); x.restore(); x.strokeStyle = C.noir; x.lineWidth = 3; x.stroke(z); cornes(x, w / 2, e / 2 + 12 * k, w * 0.15, 10 * k, 34 * k); x.restore(); return;
   }
-  const bas = e - Math.max(34, e * 0.22), z = cadre(8 * k, 8 * k, w - 8 * k, bas, r * 0.7, g + 1, t), A = Math.min(w - 26 * k, bas - 20 * k); x.save(); x.clip(z); x.fillStyle = jeu.fond[0]; x.fillRect(0, 0, w, e);
+  const bas = e * (jeu.vrai ? 0.6 : 1) - (jeu.vrai ? 0 : Math.max(34, e * 0.22)), z = cadre(8 * k, 8 * k, w - 8 * k, bas, r * 0.7, g + 1, t), A = Math.min(w - 26 * k, bas - 20 * k); x.save(); x.clip(z); x.fillStyle = jeu.fond[0]; x.fillRect(0, 0, w, e);
   x.fillStyle = jeu.fond[1]; x.beginPath(); for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.2; x.moveTo(w / 2, bas / 2); x.lineTo(w / 2 + Math.cos(a) * w * 1.4, bas / 2 + Math.sin(a) * w * 1.4); x.lineTo(w / 2 + Math.cos(a + 0.35) * w * 1.4, bas / 2 + Math.sin(a + 0.35) * w * 1.4); } x.fill();
   x.save(); x.translate(w / 2 - A / 2, (bas + 8 * k) / 2 - A / 2); x.scale(A / 100, A / 100);
   jeu.dessin((tr, c, ep = 4) => { const p = new Path2D(tr); if (c) { x.fillStyle = c; x.fill(p); } if (ep) { x.strokeStyle = C.noir; x.lineWidth = ep; x.stroke(p); } }, t); x.restore(); x.restore();
   x.strokeStyle = C.noir; x.lineWidth = 3.5; x.stroke(z);
+  if (jeu.vrai) { legende(x, w, bas, e, jeu); x.restore(); return; }
   let T = Math.round((e - bas) * 0.72), n = mot(jeu.nom, 'bouton', T, { ecart: 0.08 }); while (n.l > w - 18 * k && T > 10) { T--; n = mot(jeu.nom, 'bouton', T, { ecart: 0.08 }); }
   for (const q of n.L) { q.x += w / 2 - n.l / 2; q.y += (bas + e) / 2 + T * 0.32; pose(x, q, 'plein'); }
   if (!jeu.pret) { // tampon

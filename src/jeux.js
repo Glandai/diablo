@@ -8,7 +8,7 @@
 const N = '#120806', OS = '#f0deb6', OSO = '#c9a877', R = '#cf2a1e', RO = '#7c1216', J = '#eeaa24', O = '#e2691d', S = '#3c1514';
 export const JEUX = [
   {
-    id: 'boite', nom: 'La boîte', fond: ['#9c1a24', '#5e0e16'], pret: true, regle: "Un loup-garou en *boîte de nuit*. Des tarés tabassent tout le monde. Trouvez-les. Cinq joueurs minimum.",
+    id: 'club', nom: 'Le club', fond: ['#9c1a24', '#5e0e16'], pret: true, regle: "Chaque soir au club, les *Agresseurs* en défoncent un. Chaque matin, vous *votez* pour en virer un.",
     dessin(p, t) { // une boule à facettes
       const a = Math.floor(t * 6); p('M50 0 L50 20', null, 5); p('M12 54 a38 38 0 1 0 76 0 a38 38 0 1 0 -76 0Z', OSO);
       const X = (y, u) => 50 + Math.sqrt(Math.max(0, 38 * 38 - (y - 54) ** 2)) * u;

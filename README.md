@@ -28,8 +28,8 @@ La page s'ouvre sur http://localhost:5173. `npm run build` régénère `app.js`,
 | `src/cellule.js` | La 3D de la cellule : décor, prisonniers, visage et pseudo |
 | `src/reseau.js` | La liaison entre téléphones |
 | `src/jeux.js` | Les cartes de mini-jeux : nom, règle, illustration |
-| `src/soiree.js` | Écran de jeu de « La boîte » |
-| `src/boite/` | Loup-garou : règles, rôles et textes |
+| `src/soiree.js` | Écran de jeu du « Club » |
+| `src/club/` | Loup-garou : règles, rôles, textes, décors et animations |
 | `src/portrait.js` | Le filtre encre et aquarelle appliqué au visage |
 
 ## La photo du joueur

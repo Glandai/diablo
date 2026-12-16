@@ -1,23 +1,26 @@
 // La cellule : connexion, liste des joueurs, et l'interface posée sur la 3D.
 import { Partie, LONGUEUR } from './reseau.js';
 import { Cellule } from './cellule.js';
+import { Theatre } from './club/theatre.js';
 import { JEUX, jeu } from './jeux.js';
 import * as soiree from './soiree.js';
+import { ROLES, ORDRE } from './club/roles.js';
 import { CELLULE, JEU } from './repliques.js';
 import { COTE } from './portrait.js';
 import { PIXEL, toile } from './pixel.js';
 import * as G from './gonfle.js';
 
 const $ = (id) => document.getElementById(id), boite = $('salon');
-let partie = null, cellule = null, chargement = null, dessins = new Map(), avant = [], compo = null, phrase = '', vus = 0, age = 0, appuye = false, essai = 0, veille = null, auDepart = () => {}, tic = 0;
+let partie = null, cellule = null, theatre = null, presents = [], chargement = null, dessins = new Map(), avant = [], compo = null, phrase = '', vus = 0, age = 0, appuye = false, essai = 0, veille = null, auDepart = () => {}, tic = 0;
 export const ouvert = () => !boite.hidden;
 export const enMenu = () => ouvert() && ecran.nom !== 'cellule';
+export const flammes = () => !ouvert() || (enMenu() && ecran.nom !== 'jeu'); // en jeu, le décor du club les cache
 let ecran = { nom: 'cellule', jeu: null }, etape = 0, actionAppuyee = false, carteAppuyee = null;
 export const preparer = (depart) => { auDepart = depart; };
 
 // Le modèle se charge dès qu'on s'approche, pour que l'entrée soit immédiate.
 export function chauffer() {
-  return (chargement ??= (async () => { const c = new Cellule($('cellule'), PIXEL); await c.charger('assets/prisonnier.glb'); cellule = c; })().catch((e) => { chargement = null; throw e; }));
+  return (chargement ??= (async () => { const c = new Cellule($('cellule'), PIXEL); await c.charger('assets/prisonnier.glb'); cellule = c; theatre = new Theatre(c); })().catch((e) => { chargement = null; throw e; }));
 }
 // Seule la version dessinée du visage part vers les autres téléphones.
 function tete(dessin) { if (!dessin) return null; const c = document.createElement('canvas'); c.width = c.height = 320; c.getContext('2d').drawImage(dessin, 0, 0, 320, 320); return c.toDataURL('image/jpeg', 0.82); }
@@ -38,8 +41,8 @@ async function actualiser(liste) {
   if (p !== partie || !ouvert()) return; const L = p.joueurs.filter((j) => prets.has(j.id)); // la liste a pu changer pendant le décodage
   const venus = L.filter((j) => !avant.some((k) => k.id === j.id)), partis = avant.filter((j) => !L.some((k) => k.id === j.id));
   if (!soiree.enCours()) for (const id of dessins.keys()) if (!L.some((j) => j.id === id)) dessins.delete(id); // pendant un jeu, on garde la tête des absents
-  for (const j of L) tetes.set(j.id, prets.get(j.id)); soiree.changement();
-  const premier = !avant.length; avant = [...L]; cellule.peupler(L.map((j) => ({ id: j.id, nom: j.nom, dessin: prets.get(j.id) })));
+  soiree.changement();
+  const premier = !avant.length; avant = [...L]; presents = L.map((j) => ({ id: j.id, nom: j.nom, dessin: prets.get(j.id) })); cellule.peupler(presents, ecran.nom === 'jeu');
   $('joueurs').replaceChildren(...L.map((j) => Object.assign(document.createElement('li'), { textContent: j.nom })));
   if (enMenu()) return; // le menu garde la parole
   if (premier) annoncer(p.hote ? CELLULE.seul : CELLULE.bienvenue(L.find((j) => j.id === p.moi)?.nom ?? '')); else if (venus.length) annoncer(CELLULE.entre(venus.at(-1).nom)); else if (partis.length) annoncer(CELLULE.sort(partis.at(-1).nom));
@@ -51,9 +54,9 @@ setInterval(() => {
   if (!ouvert() || document.hidden || ecran.nom === 'carte' || ecran.nom === 'jeu' || !avant.length) { calmer(); colere = 0; return; } if (performance.now() - calmeDepuis < 20000) return;
   const hote = partie.joueurs.find((j) => j.id === 'hote')?.nom ?? '', L = !partie.hote ? CELLULE.lentInvite(hote) : ecran.nom === 'menu' ? CELLULE.lentMenu : avant.length < 2 ? CELLULE.lentSeul : CELLULE.lentHote; annoncer(L[colere++ % L.length]);
 }, 1000);
-const tetes = new Map(), lignes = () => (ecran.nom === 'jeu' ? 5 : 3);
+const lignes = () => (ecran.nom === 'jeu' || reglage() ? 5 : 3);
 function annoncer(s) { calmer(); phrase = s; vus = age = 0; compo = G.preparerBulle(s, $('annonce').clientWidth, $('annonce').clientHeight, lignes()); $('annonce-texte').textContent = s.replaceAll('*', ''); }
-export function fermer(raison) { essai++; const p = partie; partie = null; p?.finir(); soiree.arreter(); tetes.clear(); boite.hidden = true; ecran = { nom: 'cellule', jeu: null }; document.querySelector('.jeu').inert = false; cellule?.peupler([]); veille?.release().catch(() => {}); veille = null; auDepart(raison); }
+export function fermer(raison) { essai++; const p = partie; partie = null; p?.finir(); soiree.arreter(); presents = []; boite.hidden = true; ecran = { nom: 'cellule', jeu: null }; document.querySelector('.jeu').inert = false; cellule?.peupler([]); veille?.release().catch(() => {}); veille = null; auDepart(raison); }
 
 // L'écran reste allumé : s'il s'éteint, le téléphone coupe la liaison.
 async function garderEveille() { try { veille = await navigator.wakeLock?.request('screen'); } catch { /* batterie faible ou navigateur ancien */ } }
@@ -69,25 +72,38 @@ $('quitter').addEventListener('click', () => {
 });
 
 /* ---------- Les mini-jeux ---------- */
+let gardee = null; // les cartes choisies restent d'une partie à l'autre
 const cartes = JEUX.map((j, i) => {
   const e = document.createElement('button'); e.type = 'button'; e.append(document.createElement('canvas')); e.setAttribute('aria-label', `${j.nom}. ${j.regle.replaceAll('*', '')}${j.pret ? '' : ' Bientôt.'}`); $('cartes').append(e);
   for (const [q, v] of [['pointerdown', i], ['pointerup', null], ['pointerleave', null], ['pointercancel', null]]) e.addEventListener(q, () => { carteAppuyee = v; if (enMenu()) interfaces(tic); });
-  e.addEventListener('click', () => partie?.montrer('carte', j.id)); return e;
+  e.addEventListener('click', () => partie?.montrer('carte', j.id, gardee)); return e;
 });
 for (const [q, v] of [['pointerdown', true], ['pointerup', false], ['pointerleave', false], ['pointercancel', false]]) $('action').addEventListener(q, () => { actionAppuyee = v; if (ouvert()) interfaces(tic); });
-const contexte = () => ({ partie, tete: (id) => tetes.get(id) ?? null, annoncer, redessiner: () => { if (ouvert()) interfaces(tic); } });
+// Le choix des cartes : tout le monde voit le tableau, seul l'hôte y touche.
+const reglage = () => ecran.nom === 'carte' && ecran.jeu.id === 'club', cartesChoisies = () => soiree.ajuster(ecran.compo, partie?.joueurs.length ?? 0), places = () => Math.max(soiree.MIN, partie.joueurs.length);
+const choix = ORDRE.map((r) => { const e = document.createElement('button'); e.type = 'button'; e.append(document.createElement('canvas')); $('reglage').append(e); for (const [q, v] of [['pointerdown', r], ['pointerup', null], ['pointerleave', null], ['pointercancel', null]]) e.addEventListener(q, () => { carteAppuyee = v; if (enMenu()) interfaces(tic); }); e.addEventListener('click', () => basculer(r)); return e; });
+function basculer(r) {
+  if (!partie?.hote || !reglage()) return; const c = cartesChoisies(), n = places(); if (r === 'fetard') return annoncer(JEU.fetards);
+  if (r === 'vip') c.vip = !c.vip; else if (r === 'agresseur') { c.agresseurs = (c.agresseurs % soiree.plafond(n)) + 1; c.cartes = c.cartes.slice(0, n - c.agresseurs); } else if (c.cartes.includes(r)) c.cartes = c.cartes.filter((k) => k !== r); else if (c.cartes.length + c.agresseurs >= n) return annoncer(JEU.complet); else c.cartes = [...c.cartes, r];
+  gardee = c; partie.montrer('carte', 'club', c);
+}
+function dessinerReglage(t) {
+  const c = cartesChoisies(), n = places(), f = n - c.agresseurs - c.cartes.length; ORDRE.forEach((r, i) => { const e = choix[i], d = taille(e), nombre = r === 'agresseur' ? c.agresseurs : r === 'fetard' ? f : 0, actif = r === 'vip' ? c.vip : r === 'agresseur' || (r === 'fetard' ? f > 0 : c.cartes.includes(r)); G.choix(toile(e.firstElementChild, ...d), ...d, t, { role: ROLES[r], g: 200 + i * 5, actif, nombre, appuye: partie?.hote && carteAppuyee === r }); e.setAttribute('aria-pressed', actif); const s = `${ROLES[r].nom}, ${ROLES[r].vrai}. ${ROLES[r].court}${nombre ? ` ${nombre} dans la partie.` : ''}`; if (e.ariaLabel !== s) e.ariaLabel = s; });
+}
+export const vif = () => ouvert() && ecran.nom === 'jeu' && soiree.vif();
+const contexte = () => ({ partie, theatre, compo: cartesChoisies(), annoncer, redessiner: () => { if (ouvert()) interfaces(tic); } });
 $('action').addEventListener('click', () => {
   if (ecran.nom === 'jeu') return soiree.appuyer(); if (ecran.nom !== 'carte' || !ecran.jeu.pret) return partie?.montrer('menu');
-  const n = soiree.MIN - partie.joueurs.length; if (n > 0) return annoncer(JEU.manque(n)); const id = ecran.jeu.id; partie.montrer('jeu', id); soiree.lancer(contexte());
+  const n = soiree.MIN - partie.joueurs.length; if (n > 0) return annoncer(JEU.manque(n)); const c = contexte(), id = ecran.jeu.id; partie.montrer('jeu', id); soiree.lancer(c);
 });
-function montrer({ nom, jeu: id }) {
-  const j = jeu(id), n = (nom === 'carte' || (nom === 'jeu' && j?.pret)) && j ? nom : nom === 'menu' ? 'menu' : 'cellule'; if (n === ecran.nom && j === ecran.jeu) return;
-  if (n !== 'jeu') soiree.arreter(); ecran = { nom: n, jeu: n === 'menu' || n === 'cellule' ? null : j }; disposer(); if (n === 'jeu') { if (!partie.hote) soiree.rejoindre(contexte()); return annoncer(JEU.ouverture); }
-  annoncer(n === 'carte' ? j.regle : n === 'menu' ? (partie.hote ? CELLULE.menu : CELLULE.attente(partie.joueurs.find((k) => k.id === 'hote')?.nom ?? '')) : CELLULE.retour); interfaces(tic);
+function montrer({ nom, jeu: id, compo: choisie }) {
+  const j = jeu(id), n = (nom === 'carte' || (nom === 'jeu' && j?.pret)) && j ? nom : nom === 'menu' ? 'menu' : 'cellule'; if (n === ecran.nom && j === ecran.jeu) { ecran.compo = choisie; return interfaces(tic); }
+  if (n !== 'jeu') { soiree.arreter(); if (ecran.nom === 'jeu') cellule.peupler(presents); } ecran = { nom: n, jeu: n === 'menu' || n === 'cellule' ? null : j, compo: choisie }; disposer(); if (n === 'jeu') { if (!partie.hote) soiree.rejoindre(contexte()); return annoncer(JEU.ouverture); }
+  annoncer(n === 'carte' ? j.regle + (reglage() && partie.hote ? JEU.touche : '') : n === 'menu' ? (partie.hote ? CELLULE.menu : CELLULE.attente(partie.joueurs.find((k) => k.id === 'hote')?.nom ?? '')) : CELLULE.retour); interfaces(tic);
 }
 function disposer() {
   etape = 0; carteAppuyee = null; actionAppuyee = false; for (const k of ['menu', 'carte', 'jeu']) boite.classList.toggle(k === 'jeu' ? 'jeu-ouvert' : k, ecran.nom === k);
-  $('cartes').hidden = ecran.nom !== 'menu'; $('elue').hidden = ecran.nom !== 'carte'; $('action').hidden = !partie?.hote || ecran.nom === 'menu'; for (const c of cartes) c.disabled = !partie?.hote;
+  $('cartes').hidden = ecran.nom !== 'menu'; $('elue').hidden = ecran.nom !== 'carte' || reglage(); $('reglage').hidden = !reglage(); boite.classList.toggle('reglages', reglage()); for (const c of choix) c.disabled = !partie?.hote; $('action').hidden = !partie?.hote || ecran.nom === 'menu'; for (const c of cartes) c.disabled = !partie?.hote;
   $('quitter').setAttribute('aria-label', partie?.hote && enMenu() ? 'Revenir en arrière' : 'Quitter la partie'); mesurer();
 }
 const PIVOT = [-1, -0.5, 0.15, 0.8, 1.06, 0.97];
@@ -96,13 +112,14 @@ function dessinerMenu(t) {
   if (ecran.nom === 'menu') cartes.forEach((e, i) => { // elles sont distribuées une à une
     const d = taille(e), a = fige ? 99 : etape - i, x = toile(e.firstElementChild, ...d); if (a > 0) { if (a < 3) x.translate(0, [0, d[1] * 0.35, -6][a]); G.carte(x, ...d, t, { jeu: JEUX[i], g: 70 + i * 9, appuye: carteAppuyee === i, penche: [-0.02, 0.018, 0.015, -0.02][i % 4] }); }
   });
+  if (reglage()) return dessinerReglage(t);
   if (ecran.nom === 'carte') { const e = $('elue'), [l, h] = taille(e), w = Math.min(l, h * 0.76), k = w * 1.3, x = toile(e.firstElementChild, l, h); x.translate((l - w) / 2, Math.max(0, (h - k) / 2)); G.carte(x, w, k, t, { jeu: ecran.jeu, g: 70, tour: fige ? 1 : PIVOT[etape - 1] ?? 1, penche: -0.02 }); }
 }
 
 const taille = (e) => [e.clientWidth, e.clientHeight];
 export function mesurer() {
   if (!ouvert()) return; const l = boite.clientWidth, h = boite.clientHeight, couche = h <= 500 && l >= 560, a = $('affiche').getBoundingClientRect(), b = $('annonce').getBoundingClientRect();
-  if (!enMenu()) cellule.dimensionner(l, h, couche ? 14 : a.bottom + 6, couche ? 14 : h - b.top - 16);
+  if (!enMenu() || ecran.nom === 'jeu') cellule.dimensionner(l, h, couche ? 14 : a.bottom + 6, couche ? 14 : h - b.top - 16);
   soiree.mesurer(); if (phrase) compo = G.preparerBulle(phrase, ...taille($('annonce')), lignes()); interfaces(tic);
 }
 function interfaces(t, avancer = false) {

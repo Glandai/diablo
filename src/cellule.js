@@ -12,7 +12,7 @@ const LARGE = 0.46, MARCHE = 0.56, FOND = 0.5; // place d'un joueur, hauteur et 
 const fragPrisonnier = /* glsl */ `
 precision highp float;
 in vec2 vUv; in vec3 vN; in vec3 vRepos; in vec3 vNRepos; in vec3 vVue;
-uniform sampler2D zones, tete, nom; uniform vec3 clair[5], ombre[5], peau, poil, lumiere, braise;
+uniform sampler2D zones, tete, nom; uniform vec3 clair[5], ombre[5], peau, poil, lumiere, braise; uniform float gris, vert, vise;
 out vec4 sortie;
 float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float b(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1,0)), f.x), mix(h(i + vec2(0,1)), h(i + vec2(1,1)), f.x), f.y); }
@@ -41,6 +41,8 @@ void main(){
     if (vRepos.z > 0.0 && vNRepos.z > 0.1 && e.x > 0.0 && e.x < 1.0 && e.y > 0.0 && e.y < 1.0) c = mix(c, eclaire ? d.rgb : d.rgb * vec3(0.8, 0.7, 0.7), step(0.5, d.a));
   }
   if (1.0 - max(0.0, dot(normalize(vN), normalize(vVue))) > (z == 0 ? 0.74 : 0.6) && dot(normalize(vN), braise) > 0.35) c = z == 4 ? vec3(0.78, 0.16, 0.07) : vec3(1.0, 0.62, 0.25);
+  // mort : il perd ses couleurs ; empoisonné : il verdit ; visé : il s'allume
+  c = mix(c, vec3(dot(c, vec3(0.35, 0.5, 0.15))) * vec3(0.62, 0.66, 0.72), gris); if (z == 0) c = mix(c, vec3(0.50, 0.74, 0.22) * (0.45 + c.g), vert * 0.75); c = mix(c, min(vec3(1.0), c * 1.25 + vec3(0.12, 0.07, 0.0)), vise);
   sortie = vec4(c, float(z + 4) / 16.0);
 }`;
 const fragDecor = /* glsl */ `
@@ -119,23 +121,24 @@ export class Cellule {
     const t = this.zones = m.material.map; t.magFilter = t.minFilter = NearestFilter; t.generateMipmaps = false; t.colorSpace = NoColorSpace; t.needsUpdate = true;
   }
   // Met la scène à jour d'après la liste { id, nom, dessin }.
-  peupler(liste) {
-    for (const [id, p] of this.gens) if (!liste.some((j) => j.id === id)) { this.scene.remove(p.racine); p.mat.dispose(); p.mat.uniforms.tete.value.dispose(); p.mat.uniforms.nom.value.dispose(); this.gens.delete(id); }
+  peupler(liste, garder = false) {
+    if (!garder) for (const [id, p] of this.gens) if (!liste.some((j) => j.id === id)) { this.scene.remove(p.racine); p.mat.dispose(); p.mat.uniforms.tete.value.dispose(); p.mat.uniforms.nom.value.dispose(); this.gens.delete(id); }
     for (const j of liste) if (!this.gens.has(j.id)) this.gens.set(j.id, this.incarner(j));
-    this.ordre = liste.map((j) => j.id); this.ranger();
+    this.ordre = liste.map((j) => j.id); if (!garder) this.ranger();
   }
   incarner({ nom, dessin }) {
     const racine = clone(this.modele), os = {}; let mesh; racine.traverse((o) => { if (o.isSkinnedMesh) mesh = o; if (o.isBone) os[o.name] = o; });
     const c = dessin || this.anonyme, tons = dessin ? teintes(c) : { peau: brut('#b9a084'), poil: brut('#b9a084') };
     const mat = mesh.material = new ShaderMaterial({ glslVersion: GLSL3, vertexShader: vertModele, fragmentShader: fragPrisonnier, uniforms: {
       zones: { value: this.zones }, tete: { value: texture(c) }, nom: { value: texture(etiquette(nom)) }, peau: { value: tons.peau }, poil: { value: tons.poil }, clair: { value: ZONES.map((z) => brut(z[0])) }, ombre: { value: ZONES.map((z) => brut(z[1])) },
-      lumiere: { value: new Vector3(-0.45, 0.4, 0.8).normalize() }, braise: { value: new Vector3(0.9, 0.1, -0.2).normalize() } } });
+      lumiere: { value: new Vector3(-0.45, 0.4, 0.8).normalize() }, braise: { value: new Vector3(0.9, 0.1, -0.2).normalize() }, gris: { value: 0 }, vert: { value: 0 }, vise: { value: 0 } } });
     mesh.frustumCulled = false; this.scene.add(racine); const g = this.numero = (this.numero ?? -1) + 1;
     return { racine, os, mat, base: COMPILE[g % COMPILE.length], g, age: 0, x: null, hanches: os.hips.position.clone(), torse: os.chest.position.clone() };
   }
   // Choisit le nombre de rangs qui laisse les joueurs les plus grands possibles.
+  // (`joue` : le théâtre du club occupe la scène, la cellule ne touche à rien.)
   ranger() {
-    const n = this.ordre?.length; if (!n || !this.l) return; let mieux = null; const utile = this.h - this.haut - this.bas;
+    const n = this.ordre?.length; if (!n || !this.l || this.joue) return; let mieux = null; const utile = this.h - this.haut - this.bas;
     for (let r = 1; r <= 3; r++) { const col = Math.ceil(n / r), k = Math.min(this.l / (Math.max(col, 1.6) * LARGE + 0.06), utile / (1.12 + (r - 1) * MARCHE)); if (!mieux || k > mieux.k * 1.02) mieux = { r, col, k }; }
     const { r, col, k } = mieux; this.rangs = r;
     this.ordre.forEach((id, i) => { const rang = Math.floor(i / col), la = Math.min(col, n - rang * col), p = this.gens.get(id); p.cx = ((i % col) - (la - 1) / 2) * LARGE; p.cy = rang * MARCHE; p.cz = -rang * FOND; if (p.x === null) { p.x = p.cx; p.y = p.cy; p.z = p.cz; } });
@@ -165,7 +168,11 @@ export class Cellule {
       if (i < 8) O.set([p.x, p.y, p.z + 0.02, Math.max(0.3, 1 - dy * 0.4)], i++ * 4);
     }
     const v = this.vue; v.c += (this.cible.c - v.c) * (fige ? 1 : 0.5); v.dist += (this.cible.dist - v.dist) * (fige ? 1 : 0.5);
-    this.cam.position.set(0, v.c + 0.35, v.dist); this.cam.lookAt(0, v.c, 0); this.cam.updateProjectionMatrix(); this.u.encre.value = (this.n >> 1) % 5;
+    this.cam.clearViewOffset(); this.cam.position.set(0, v.c + 0.35, v.dist); this.cam.lookAt(0, v.c, 0); this.cam.updateProjectionMatrix();
+    this.rendre();
+  }
+  rendre() {
+    this.u.encre.value = (this.n >> 1) % 5;
     this.r.setRenderTarget(this.a); this.r.render(this.scene, this.cam); this.r.setRenderTarget(null); this.r.render(this.sq, this.co);
   }
 }

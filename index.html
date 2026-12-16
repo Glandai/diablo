@@ -11,7 +11,7 @@
   <link rel="icon" href="assets/icone.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icone.png">
   <link rel="preload" href="assets/diable.glb" as="fetch" crossorigin>
-  <link rel="stylesheet" href="style.css?v=c1efc2e300">
+  <link rel="stylesheet" href="style.css?v=dcd84b831c">
 </head>
 <body>
   <div class="decor" aria-hidden="true"><canvas id="decor"></canvas></div>
@@ -62,16 +62,20 @@
     <button type="button" class="fermer" id="quitter" aria-label="Quitter la partie"><canvas aria-hidden="true"></canvas></button>
     <div class="annonce" id="annonce"><canvas aria-hidden="true"></canvas><p class="lu" id="annonce-texte" aria-live="polite"></p></div>
     <div class="cartes" id="cartes" role="group" aria-label="Les mini-jeux" hidden></div>
+    <div class="reglage" id="reglage" role="group" aria-label="Les cartes de la partie" hidden></div>
     <div class="elue" id="elue" hidden><canvas aria-hidden="true"></canvas></div>
     <button type="button" class="gros" id="action" hidden><canvas aria-hidden="true"></canvas></button>
     <div class="soiree" id="soiree" hidden>
-      <button type="button" id="ma-carte" aria-label="Garder appuyé pour voir ta carte"><canvas aria-hidden="true"></canvas></button>
+      <canvas id="theatre" aria-hidden="true"></canvas>
+      <button type="button" id="ma-carte" aria-label="Revoir ta carte" aria-expanded="false"><canvas aria-hidden="true"></canvas></button>
       <div id="minuteur"><canvas aria-hidden="true"></canvas></div>
-      <div id="estrade"><div id="polaroid"><canvas aria-hidden="true"></canvas></div></div>
+      <div id="sens" hidden><canvas aria-hidden="true"></canvas></div>
+      <div id="estrade"></div>
       <div id="pions" role="group" aria-label="Les joueurs"></div>
       <div id="options"></div>
       <button type="button" id="fiche" aria-label="Retourner ta carte"><canvas aria-hidden="true"></canvas></button>
     </div>
+    <div id="tiroir" role="button" tabindex="0" aria-label="Ta carte" hidden><canvas aria-hidden="true"></canvas></div>
     <ul class="lu" id="joueurs" aria-label="Joueurs présents"></ul>
   </section>
   <section class="studio" id="studio" role="dialog" aria-modal="true" aria-label="Ta photo" hidden>
@@ -88,6 +92,6 @@
     <input type="file" id="fichier" accept="image/*" hidden>
   </section>
   <div class="pellicule" aria-hidden="true"><i></i><canvas id="poussiere"></canvas><b class="iris"></b></div>
-  <script type="module" src="app.js?v=c1efc2e300"></script>
+  <script type="module" src="app.js?v=dcd84b831c"></script>
 </body>
 </html>
