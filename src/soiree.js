@@ -18,7 +18,7 @@ export function lancer(l) {
   arreter(); lien = l; const p = l.partie; moteur = new Soiree(p.joueurs, { compo: l.compo, surChange: diffuser }); battement = setInterval(() => moteur?.tic(), 500); diffuser();
 }
 // plusieurs changements d'affilée ne font qu'un envoi
-function diffuser() { if (prevu) return; prevu = true; queueMicrotask(() => { prevu = false; if (!moteur) return; for (const j of lien.partie.joueurs) { const v = moteur.vue(j.id); if (j.id === 'hote') recevoir(v); else lien.partie.envoyer(j.id, { t: 'vue', v }); } }); }
+function diffuser() { if (prevu) return; prevu = true; queueMicrotask(() => { prevu = false; if (!moteur) return; for (const j of lien.partie.joueurs) { const v = moteur.vue(j.id); if (j.id === 'hote') { recevoir(v); lien.partie.espionner?.(v); } else lien.partie.envoyer(j.id, { t: 'vue', v }); } }); }
 export function coupRecu(id, c) { moteur?.coup(id, c); }
 export function changement() { if (moteur) { moteur.presents(lien.partie.joueurs.map((j) => j.id)); diffuser(); } }
 export function arreter() { clearInterval(battement); clearTimeout(reveil); moteur = null; vue = null; dit = question = ''; sel = []; retournee = false; titre = 0; fermerTiroir(); if (lien?.theatre.ouvert) lien.theatre.ouvrir(false); pions = []; $('pions').replaceChildren(); $('soiree').hidden = true; }

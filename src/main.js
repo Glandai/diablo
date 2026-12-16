@@ -6,6 +6,7 @@ import { PIXEL, toile } from './pixel.js';
 import * as G from './gonfle.js';
 import * as studio from './studio.js';
 import * as salon from './salon.js';
+import { BANC, demarrer } from './essai.js';
 import { verifier } from './version.js';
 import { nettoyer, LONGUEUR } from './reseau.js';
 
@@ -19,7 +20,8 @@ const MARGE = 14; // les formes gonflées débordent de leur boîte
 const zone = $('diable'), pseudo = $('pseudo'), bouton = $('jouer'), code = $('code');
 const ETAPES = { pseudo: $('formulaire'), choix: $('choix'), code: $('saisie') };
 let etape = 'pseudo', occupe = false;
-const decor = new Decor($('decor'), PIXEL);
+// le banc d'essai affiche beaucoup d'écrans à la fois : il se passe des flammes
+const decor = BANC ? { dimensionner() {}, image() {} } : new Decor($('decor'), PIXEL);
 let T = { logo: [0, 0], bulle: [0, 0], champ: [0, 0], jouer: [0, 0], portrait: [0, 0], scene: [0, 0] };
 let diable = null, repos = 0, choc = 9, grainChoc = 1, gonfle = 0, elan = 0, appuye = false, tic = 0, parleJusqua = 0;
 
@@ -205,10 +207,11 @@ function pas(h) {
 try { pseudo.value = sessionStorage.getItem('diablo.pseudo') ?? ''; bouton.disabled = !pseudo.value.trim(); } catch { /* stockage bloqué */ }
 pseudo.addEventListener('input', () => { try { sessionStorage.setItem('diablo.pseudo', pseudo.value); } catch { /* idem */ } });
 // On ne recharge jamais quelqu'un en pleine partie, en pleine photo ou en train d'écrire.
-const majour = () => verifier(() => !salon.ouvert() && !studio.ouvert() && !occupe && document.activeElement !== pseudo && document.activeElement !== code);
+const majour = () => BANC || verifier(() => !salon.ouvert() && !studio.ouvert() && !occupe && document.activeElement !== pseudo && document.activeElement !== code);
 majour(); document.addEventListener('visibilitychange', majour); addEventListener('pageshow', majour); setInterval(majour, 60000);
 
 mesurer(); decor.image(1); dire(bonjour());
 setTimeout(ouvrir, 900);
 new ResizeObserver(mesurer).observe(document.querySelector('.jeu')); addEventListener('resize', mesurer);
 requestAnimationFrame(boucle);
+if (BANC) demarrer(salon);

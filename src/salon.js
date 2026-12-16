@@ -12,6 +12,7 @@ import * as G from './gonfle.js';
 
 const $ = (id) => document.getElementById(id), boite = $('salon');
 let partie = null, cellule = null, theatre = null, presents = [], chargement = null, dessins = new Map(), avant = [], compo = null, phrase = '', vus = 0, age = 0, appuye = false, essai = 0, veille = null, auDepart = () => {}, tic = 0;
+let Connexion = Partie; export const brancher = (C) => { Connexion = C; }; // le banc d'essai remplace le réseau
 export const ouvert = () => !boite.hidden;
 export const enMenu = () => ouvert() && ecran.nom !== 'cellule';
 export const flammes = () => !ouvert() || (enMenu() && ecran.nom !== 'jeu'); // en jeu, le décor du club les cache
@@ -28,7 +29,7 @@ const decoder = (src) => new Promise((r) => { const i = new Image(); i.onload = 
 
 // Crée (code vide) ou rejoint une partie. Rejette avec la raison de l'échec.
 export async function entrer(code, { nom, dessin }) {
-  const n = ++essai; partie?.finir(); const p = new Partie({ surListe: (l) => { if (p === partie) actualiser(l); }, surEcran: (e) => { if (p === partie && ouvert()) montrer(e); }, surVue: (v) => { if (p === partie && ouvert() && ecran.nom === 'jeu') soiree.recevoir(v); }, surCoup: (id, c) => { if (p === partie) soiree.coupRecu(id, c); }, surFin: (r) => { if (p === partie) fermer(r); } }); partie = p; avant = []; dessins = new Map();
+  const n = ++essai; partie?.finir(); const p = new Connexion({ surListe: (l) => { if (p === partie) actualiser(l); }, surEcran: (e) => { if (p === partie && ouvert()) montrer(e); }, surVue: (v) => { if (p === partie && ouvert() && ecran.nom === 'jeu') soiree.recevoir(v); }, surCoup: (id, c) => { if (p === partie) soiree.coupRecu(id, c); }, surFin: (r) => { if (p === partie) fermer(r); } }); partie = p; avant = []; dessins = new Map();
   try { await Promise.all([chauffer(), code ? p.rejoindre(code, { nom, tete: tete(dessin) }) : p.creer({ nom, tete: tete(dessin) })]); } catch (e) { if (!/^(inconnu|plein|bloque|reseau)$/.test(e.message)) console.error(e); p.finir(); if (n !== essai) throw new Error('annule'); partie = null; throw new Error(['inconnu', 'plein', 'bloque'].includes(e.message) ? e.message : 'reseau'); }
   if (n !== essai) { p.finir(); throw new Error('annule'); }
   boite.hidden = false; document.querySelector('.jeu').inert = true; $('affiche-texte').textContent = 'Code de la partie : ' + [...p.code].join(' '); boite.classList.toggle('hote', p.hote); ecran = { nom: 'cellule', jeu: null }; cellule.peupler([]); disposer(); await actualiser(p.joueurs); if (p !== partie) return; if (p.ecran.nom !== 'cellule') montrer(p.ecran); garderEveille(); $('quitter').focus({ preventScroll: true });

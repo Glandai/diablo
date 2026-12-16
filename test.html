@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>DIABLO, banc d'essai</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { height: 100vh; display: flex; flex-direction: column; background: #16100f; color: #f0deb6; font: 15px/1.35 system-ui, sans-serif; overflow: hidden; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 10px 14px; border-bottom: 2px solid #3c1514; }
+  #code { font-size: 38px; font-weight: 800; letter-spacing: 7px; color: #eeaa24; line-height: 1; min-width: 150px; }
+  button, select { font: inherit; font-weight: 700; padding: 8px 14px; border: 0; border-radius: 6px; background: #eeaa24; color: #120806; cursor: pointer; }
+  select { background: #3c1514; color: #f0deb6; } button:disabled { opacity: .4; cursor: default; }
+  label { display: flex; gap: 7px; align-items: center; cursor: pointer; }
+  main { flex: 1; position: relative; min-height: 0; }
+  .ecran { position: absolute; }
+  .ecran > button { display: block; width: 100%; height: 26px; padding: 0 8px; border-radius: 0; background: #3c1514; color: #f0deb6; font-size: 13px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .moi > button { background: #cf2a1e; } .mort > button { background: #4a4a50; }
+  iframe { width: 390px; height: 720px; border: 0; transform-origin: 0 0; background: #120806; display: block; }
+  .moi iframe { pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <div id="code">…</div>
+  <div id="aide">Création de la partie…</div>
+  <button id="lancer" disabled>Lancer le club</button>
+  <label><input type="checkbox" id="robots" checked> Les robots jouent seuls</label>
+  <label><input type="checkbox" id="hote" checked> L'hôte avance tout seul</label>
+  <label>Robots <select id="nombre"><option>4<option>5<option>6<option>7</select></label>
+  <button id="neuve">Nouvelle partie</button>
+</header>
+<main id="ecrans"></main>
+<script>
+  const $ = (i) => document.getElementById(i), N = Math.max(4, Math.min(7, +new URLSearchParams(location.search).get('robots') || 5)), salle = Math.random().toString(36).slice(2), fil = new BroadcastChannel('diablo-essai-' + salle), E = new Map();
+  const ROLES = { agresseur: 'Agresseur', fetard: 'Fêtard', dj: 'DJ', barman: 'Barman', videur: 'Videur', secu: 'Agent de sécu', organisateur: 'Organisateur', sam: 'Sam', sado: 'Sadomaso', larpeur: 'Larpeur' };
+  let grand = null, enJeu = false, lance = false; $('nombre').value = N;
+  function ouvrir(id, nom) {
+    if (E.has(id)) return; const d = document.createElement('div'), b = document.createElement('button'), f = document.createElement('iframe'), moi = id !== 'hote' && !id.startsWith('robot'); d.className = 'ecran' + (moi ? ' moi' : ''); b.title = 'Agrandir ou réduire'; b.onclick = () => { grand = grand === id ? null : id; ranger(); };
+    f.src = `index.html?essai=${id}&salle=${salle}&n=${N}&r=${Date.now()}`; f.allow = 'autoplay'; d.append(b, f); $('ecrans').append(d); E.set(id, { d, b, f, nom: nom + (moi ? ' (ton téléphone)' : id === 'hote' ? ' (hôte)' : ''), role: '' }); titrer(id); ranger();
+  }
+  function titrer(id) { const e = E.get(id); e.b.textContent = e.nom + (e.role ? ' : ' + e.role : ''); }
+  function ranger() {
+    const W = $('ecrans').clientWidth, H = $('ecrans').clientHeight, T = 26; let x0 = 0, L = [...E.keys()]; const poser = (id, x, y, s) => { const { d, f } = E.get(id); d.style.cssText = `left:${x}px;top:${y}px;width:${390 * s}px;height:${720 * s + T}px`; f.style.transform = `scale(${s})`; };
+    if (E.has(grand)) { const s = Math.min((H - T) / 720, (W * 0.5) / 390); poser(grand, 0, 0, s); x0 = 390 * s + 8; L = L.filter((i) => i !== grand); }
+    let m = [0, 1]; for (let c = 1; c <= L.length; c++) { const r = Math.ceil(L.length / c), s = Math.min((W - x0 - (c - 1) * 6) / c / 390, ((H - (r - 1) * 6) / r - T) / 720); if (s > m[0]) m = [s, c]; }
+    const [s, c] = m, g = Math.max(0, (W - x0 - c * 390 * s - (c - 1) * 6) / 2); L.forEach((id, i) => poser(id, x0 + g + (i % c) * (390 * s + 6), Math.floor(i / c) * (720 * s + T + 6), s));
+  }
+  function aider() { const tel = [...E.values()].find((e) => e.d.classList.contains('moi')); $('lancer').disabled = enJeu || lance; $('aide').textContent = enJeu ? 'Clique sur un nom pour agrandir son écran.' : tel ? 'Ton téléphone est là. Tu peux lancer.' : 'Sur ton téléphone : glandai.github.io/diablo, REJOINDRE, puis ce code.'; }
+  fil.onmessage = ({ data: m }) => {
+    if (m.t === 'code') { $('code').textContent = m.code; aider(); } if (m.t === 'rate') $('aide').textContent = 'Connexion impossible. Clique sur « Nouvelle partie ».';
+    if (m.t === 'liste') { for (const j of m.joueurs) ouvrir(j.id, j.nom); if (!enJeu) for (const id of [...E.keys()]) if (!m.joueurs.some((j) => j.id === id)) { E.get(id).d.remove(); E.delete(id); ranger(); } aider(); }
+    if (m.t === 'ecran') { enJeu = m.ecran.nom === 'jeu'; if (enJeu) lance = false; else for (const [id, e] of E) { e.role = ''; e.d.classList.remove('mort'); titrer(id); } aider(); }
+    if (m.t === 'role' && E.has(m.id)) { const e = E.get(m.id); e.role = (ROLES[m.role] || '') + (m.mort ? ', mort' : ''); e.d.classList.toggle('mort', m.mort); titrer(m.id); } if (m.t === 'bonjour') regler();
+  };
+  const regler = () => fil.postMessage({ t: 'regle', regle: { robots: $('robots').checked, hote: $('hote').checked } }); $('robots').onchange = $('hote').onchange = regler;
+  $('lancer').onclick = () => { lance = true; aider(); fil.postMessage({ t: 'lancer' }); }; $('neuve').onclick = () => location.reload(); $('nombre').onchange = () => { location.search = '?robots=' + $('nombre').value; }; addEventListener('resize', ranger);
+  ouvrir('hote', 'Kévin');
+</script>
+</body>
+</html>
