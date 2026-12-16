@@ -88,8 +88,11 @@ export class Decor {
   constructor(canvas, pixel) {
     this.canvas = canvas; this.pixel = pixel;
     const g = this.g = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
-    if (!g) return;
-    const pr = g.createProgram();
+    if (g) this.armer(); canvas.addEventListener('webglcontextrestored', () => this.armer());
+  }
+  // à refaire quand le téléphone a repris la mémoire graphique (mise en veille)
+  armer() {
+    const { g } = this, pr = g.createProgram();
     for (const [t, s] of [[g.VERTEX_SHADER, VERT], [g.FRAGMENT_SHADER, FRAG]]) { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(o)); g.attachShader(pr, o); }
     g.linkProgram(pr); g.useProgram(pr);
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
@@ -103,7 +106,7 @@ export class Decor {
     Object.assign(this, { l: w * this.pixel, h: e * this.pixel, base, dessus });
   }
   image(t) {
-    const { g, u } = this; if (!g) return;
+    const { g, u } = this; if (!g || g.isContextLost()) return;
     g.viewport(0, 0, this.canvas.width, this.canvas.height);
     g.uniform2f(u.taille, this.l, this.h); g.uniform1f(u.t, t); g.uniform1f(u.px, this.pixel); g.uniform1f(u.base, this.base); g.uniform1f(u.dessus, this.dessus);
     g.drawArrays(g.TRIANGLES, 0, 3);

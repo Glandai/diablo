@@ -22,6 +22,9 @@ const zone = $('diable'), pseudo = $('pseudo'), bouton = $('jouer'), code = $('c
 const ETAPES = { pseudo: $('formulaire'), choix: $('choix'), code: $('saisie') };
 let etape = 'pseudo', occupe = false;
 // le banc d'essai affiche beaucoup d'écrans à la fois : il se passe des flammes
+// Un téléphone qui se met en veille peut reprendre la mémoire graphique : la toile vide se cache, puis revient toute seule.
+document.addEventListener('webglcontextlost', (e) => { e.preventDefault(); e.target.style.visibility = 'hidden'; }, true);
+document.addEventListener('webglcontextrestored', (e) => { e.target.style.visibility = ''; }, true);
 const decor = BANC ? { dimensionner() {}, image() {} } : new Decor($('decor'), PIXEL);
 let T = { logo: [0, 0], bulle: [0, 0], champ: [0, 0], jouer: [0, 0], portrait: [0, 0], scene: [0, 0] };
 let diable = null, repos = 0, choc = 9, grainChoc = 1, gonfle = 0, elan = 0, appuye = false, tic = 0, parleJusqua = 0;

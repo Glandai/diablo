@@ -377,7 +377,7 @@ export function phrase(x, l, h, t, { texte: s, g, tour = 1 }) {
   const w = l - 18, e = h - 22, r = Math.min(20, h * 0.12); x.save(); x.translate(l / 2, h / 2 - 2); x.rotate(Math.sin(t * 1.4 + g) * 0.006 - 0.008); x.scale(Math.max(0.04, Math.abs(tour)), 1); x.translate(-w / 2, -e / 2); x.lineJoin = x.lineCap = 'round';
   const b = cadre(0, 0, w, e, r, g, t); x.fillStyle = x.strokeStyle = C.noir; x.lineWidth = 6; x.save(); x.translate(0, 6); x.fill(b); x.stroke(b); x.restore(); x.stroke(b); x.fillStyle = C.os; x.fill(b);
   if (tour < 0) { dos(x, w, e, r, Math.min(w, e) / 150, g, t); x.restore(); return; }
-  x.fillStyle = C.encre; x.fill(cadre(5, 5, w - 5, e - 5, r * 0.8, g + 1, t, 1)); const c = bloquer(s, w - 42, e - 30, ['chute', 'chuteFort'], 11, 7, 34, 1.12, 1.3); enchainer(x, c.L.map((q) => ({ ...q, x: q.x + w / 2, y: q.y + e / 2 }))); x.restore();
+  x.fillStyle = C.encre; x.fill(cadre(5, 5, w - 5, e - 5, r * 0.8, g + 1, t, 1)); const c = bloquer(s, w - 34, e - (e < 110 ? 16 : 30), ['chute', 'chuteFort'], 11, 7, 34, 1.12, 1.3); enchainer(x, c.L.map((q) => ({ ...q, x: q.x + w / 2, y: q.y + e / 2 }))); x.restore();
 }
 // Une réponse dans le lot : une carte claire, jaune une fois choisie. La sienne est éteinte.
 export function reponse(x, l, h, t, { texte: s, g, choisi, mienne, appuye }) {
