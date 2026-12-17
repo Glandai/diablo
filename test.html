@@ -46,7 +46,7 @@
     let m = [0, 1]; for (let c = 1; c <= L.length; c++) { const r = Math.ceil(L.length / c), s = Math.min((W - x0 - (c - 1) * 6) / c / 390, ((H - (r - 1) * 6) / r - T) / 720); if (s > m[0]) m = [s, c]; }
     const [s, c] = m, g = Math.max(0, (W - x0 - c * 390 * s - (c - 1) * 6) / 2); L.forEach((id, i) => poser(id, x0 + g + (i % c) * (390 * s + 6), Math.floor(i / c) * (720 * s + T + 6), s));
   }
-  function aider() { const tel = [...E.values()].find((e) => e.d.classList.contains('moi')); $('lancer').disabled = enJeu || lance; $('aide').textContent = enJeu ? 'Clique sur un nom pour agrandir son écran.' : tel ? 'Ton téléphone est là. Tu peux lancer.' : 'Sur ton téléphone : glandai.github.io/diablo, REJOINDRE, puis ce code.'; }
+  function aider() { const tel = [...E.values()].find((e) => e.d.classList.contains('moi')); $('lancer').disabled = enJeu || lance; $('aide').textContent = enJeu ? 'Clique sur un nom pour agrandir son écran.' : tel ? 'Ton téléphone est là. Tu peux lancer.' : 'Sur ton téléphone : diablogames.cloud, REJOINDRE, puis ce code.'; }
   fil.onmessage = ({ data: m }) => {
     if (m.t === 'code') { $('code').textContent = m.code; aider(); } if (m.t === 'rate') $('aide').textContent = 'Connexion impossible. Clique sur « Nouvelle partie ».';
     if (m.t === 'liste') { for (const j of m.joueurs) ouvrir(j.id, j.nom); if (!enJeu) for (const id of [...E.keys()]) if (!m.joueurs.some((j) => j.id === id)) { E.get(id).d.remove(); E.delete(id); ranger(); } aider(); }
