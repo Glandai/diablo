@@ -295,5 +295,90 @@ une soirée pyjama entre divorcés
 la photo qu'il fallait pas envoyer
 un coup de pied dans les couilles
 un bisou avec la langue
+un raciste tout bronzé
+un homophobe en string léopard
+un facho qui mange un kebab
+tonton raciste au repas de Noël
+un homophobe un peu trop curieux
+un skinhead qui pleure devant Disney
+un raciste qui reçoit son test ADN
+un mec « pas raciste, mais »
+un masculiniste puceau
+un homophobe à la Gay Pride
+un macho qui pleure devant Titanic
+le vote de papi
+des retraités en colère sur Facebook
+un complotiste qui a raison une fois
+un coming out au repas de famille
+un mariage gay avec open bar
+deux papas très musclés
+un char de la Gay Pride
+la Troisième Guerre mondiale
+un missile nucléaire
+une prise d'otages au Lidl
+un braquage de boulangerie
+un cambriolage chez mamie
+la mafia
+un pitbull enragé
+un sniper sur le toit
+un dictateur en vacances
+la peine de mort
+la prison à vie
+un orphelinat en faillite
+mon chien abandonné sur l'autoroute
+un poisson rouge noyé
+la mort de mon chat
+un bébé qui hurle dans l'avion
+mon banquier
+le RSA
+une dette de jeu
+un ticket de loto perdant
+un pot de départ à la retraite
+un séminaire d'entreprise
+un stagiaire pas payé
+un team building
+les impôts
+la belle-famille
+le repas de Noël
+un héritage qui finit en baston
+un oncle qui parle politique
+un régime sans gluten
+un chasseur bourré
+un DJ de mariage
+un karaoké de Johnny
+la Bible
+Dieu, très déçu
+l'enfer
+Satan en personne
+une sorcière sur le bûcher
+un pompier pyromane
+un incendie de forêt
+un tsunami
+la canicule
+un nouveau confinement
+l'hôpital public
+les urgences un samedi soir
+un chirurgien bourré
+un médecin qui cherche sur Google
+un psy qui s'endort
+un burn-out
+un gilet jaune
+une manif qui dégénère
+un CRS en colère
+un flic ripou
+un député corrompu
+le président en slip
+la démocratie
+l'extrême droite
+l'extrême gauche
+un communiste millionnaire
+un écolo en SUV
+un influenceur en Ferrari
+un youtubeur en larmes
+TikTok
+un vieux tweet de 2012
+un procès en diffamation
+un avocat véreux
+un voisin qui appelle les flics
 une partie de jambes en l'air
 `.trim().split('\n');
