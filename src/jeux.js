@@ -16,7 +16,7 @@ export const JEUX = [
     },
   },
   {
-    id: 'trous', nom: 'Bouche-trou', fond: ['#d98a1c', '#a5560f'], regle: "Une phrase, un *trou*. Chacun le bouche en *secret*, puis on vote pour la plus *drôle*.",
+    id: 'trous', nom: 'Bouche-trou', fond: ['#d98a1c', '#a5560f'], regle: "Chacun écrit *3 cartes*. On bouche les trous avec sa main, puis on vote.",
     dessin(p, t) { // une ventouse au-dessus d'un trou
       const b = [0, -7, -11, -7, 0, 2][Math.floor(t * 6) % 6]; p('M8 84 a42 12 0 1 0 84 0 a42 12 0 1 0 -84 0Z', OS); p('M19 84 a31 7.5 0 1 0 62 0 a31 7.5 0 1 0 -62 0Z', '#120806');
       const y = (n) => n + b; p(`M44 ${y(4)} Q50 ${y(0)} 56 ${y(4)} L55 ${y(48)} L45 ${y(48)}Z`, OSO); p(`M45 ${y(16)} L55 ${y(14)}`, null, 2.5); p(`M38 ${y(47)} Q50 ${y(42)} 62 ${y(47)} L64 ${y(54)} Q78 ${y(60)} 78 ${y(76)} Q50 ${y(86)} 22 ${y(76)} Q22 ${y(60)} 36 ${y(54)}Z`, R); p(`M31 ${y(68)} Q33 ${y(61)} 40 ${y(59)}`, null, 2.5); p(`M37 ${y(54)} Q50 ${y(59)} 63 ${y(54)}`, null, 3);

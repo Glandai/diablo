@@ -54,7 +54,7 @@ function robot() {
     const lot = vu($('lot')) ? [...$('lot').children].filter((b) => !b.disabled) : [];
     const hote = /LA SUITE|ON VOTE|SUIVANTE|PASSER AU VOTE/.test(pied), k = hote ? pied + dit : [fiche, options.length, pied, pions.length, pied === 'ENVOYER' ? $('carte-trou').ariaLabel : ''].join(); if (k !== cle) { cle = k; quand = t + (pied === 'ON VOTE' ? 14000 : hote ? 5500 : fiche ? 4500 + Math.random() * 3000 : 2500 + Math.random() * 4000); } if (t < quand) return;
     if (hote) { if (regle.hote) a.click(); return; } if (!regle.robots || !BANC.startsWith('robot') && BANC !== 'hote') return;
-    if (pied === 'ENVOYER') { if (a.disabled) { const e = $('reponse'); e.value = h(REPONSES); e.dispatchEvent(new Event('input', { bubbles: true })); quand = t + 1200; } else a.click(); } else if (pied === 'VOTER') { if (a.disabled) { if (lot.length) h(lot).click(); quand = t + 900; } else a.click(); }
+    if (pied === 'ENVOYER') { if (a.disabled) { const e = $('reponse'); e.value = h(REPONSES); e.dispatchEvent(new Event('input', { bubbles: true })); quand = t + 1200; } else a.click(); } else if (pied === 'VOTER' || pied === 'JOUER') { if (a.disabled) { if (lot.length) h(lot).click(); quand = t + 900; } else a.click(); }
     else if (fiche) { if (!a.disabled) a.click(); } else if (options.length) h(options).click(); else if (pied === 'VALIDER') { if (a.disabled) { const L = pions.filter((b) => b.getAttribute('aria-pressed') !== 'true'); if (L.length) touche(h(L)); quand = t + 900; } else a.click(); } else if (pied === 'VOTE BLANC' && pions.length && Math.random() < 0.85) { touche(h(pions)); quand = t + 900; } else if (pied && pied !== 'CHOIX DES JEUX' && !a.disabled) a.click();
   }, 250);
 }

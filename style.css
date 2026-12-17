@@ -108,7 +108,7 @@ button, input { font: inherit; color: inherit; background: none; border: 0; padd
 #options canvas { left: -14px; top: -14px; }
 #options { position: absolute; left: 50%; bottom: var(--bas); width: min(100% - 28px, 440px); transform: translateX(-50%); display: grid; gap: 8px; }
 
-/* Bouche-trou : la carte noire en haut, dessous ce qu'on écrit, les réponses ou les joueurs. */
+/* Bouche-trou : la carte noire en haut, dessous la carte qu'on écrit, sa main, les réponses ou les joueurs. */
 .points { position: absolute; left: 50%; bottom: calc(102px + env(safe-area-inset-bottom)); width: min(100% - 40px, 360px); height: 76px; transform: translateX(-50%); display: grid; grid-template-columns: 78px 1fr 78px; gap: 8px; }
 .points > * { position: relative; }
 .points button { cursor: pointer; touch-action: manipulation; }
@@ -127,8 +127,9 @@ button, input { font: inherit; color: inherit; background: none; border: 0; padd
 #trou-champ canvas { left: -14px; top: -14px; }
 [data-mode="ecrire"] #carte-trou { height: auto; max-height: 330px; bottom: calc(184px + env(safe-area-inset-bottom)); pointer-events: auto; cursor: text; }
 [data-mode="lire"] #carte-trou { height: auto; max-height: 440px; bottom: calc(106px + env(safe-area-inset-bottom)); }
-[data-mode="voter"] #carte-trou { height: 114px; }
+:is([data-mode="main"], [data-mode="voter"]) #carte-trou { height: 114px; }
 #lot { top: calc(var(--dessus) + 113px); bottom: calc(92px + env(safe-area-inset-bottom)); padding: 0 6px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(58px, 108px); align-content: safe center; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; pointer-events: auto; }
+[data-mode="main"] #lot { grid-auto-rows: minmax(50px, 108px); }
 #lot.large { grid-template-columns: 1fr; grid-auto-rows: minmax(62px, 96px); }
 #encore { bottom: calc(90px + env(safe-area-inset-bottom)); width: 230px; height: 36px; }
 #lot button { position: relative; min-width: 0; cursor: pointer; touch-action: pan-y; }

@@ -1,0 +1,299 @@
+// Bouche-trou : les cartes réponses. Une carte n'est pas drôle toute seule, c'est la phrase qui la rend drôle.
+// Toujours un nom avec son petit mot devant (un, une, le, la, les, des, du, mon…), jamais un verbe : c'est ce qui la fait entrer dans presque toutes les phrases.
+// Courtes. Mêmes limites que les phrases (textes.js) : pas d'origine, pas de handicap, rien sans accord ni avec des mineurs, aucune vraie personne.
+export const CARTES = `
+une bite molle
+une pipe sans conviction
+une levrette devant la télé
+un doigt dans le cul
+une bifle amicale
+une capote trouée
+une capote goût kebab
+un préservatif d'occasion
+un plug anal oublié
+un gode en bois
+le sextoy de mamie
+ma collection de godes
+un string plein de sauce
+un cunni de huit secondes
+une branlette de consolation
+une branlette au bureau
+une partouze annulée
+une orgie entre notaires
+un missionnaire silencieux
+une érection au mauvais moment
+les couilles du voisin
+mon téton gauche
+un poil de cul entre les dents
+une grosse fessée
+un orgasme simulé
+un strip-tease en chaussettes
+une éjaculation précoce
+du lubrifiant goût raclette
+le clitoris, si on le trouve
+une sodomie entre amis
+une MST surprise
+des morpions
+un nude envoyé à belle-maman
+la sextape de mes parents
+un massage avec finition
+un club échangiste à Limoges
+une moule pas fraîche
+un trou du cul épilé
+les fesses du boulanger
+un slip kangourou
+un 69 avec un torticolis
+le suçon de papi
+des menottes sans la clé
+un porno en noir et blanc
+une double pénétration
+un plan cul qui ronfle
+mon oncle tout nu
+un orgasme en criant « maman »
+une chatte au beurre
+une poupée gonflable crevée
+une main dans le slip
+un vibro sans piles
+un gang bang de retraités
+une bite en pièce jointe
+une nuit d'amour avec un traversin
+la bite du plombier
+un téton qui dépasse
+une pipe à dix euros
+du sexe sans amour
+de l'amour sans sexe
+une diarrhée explosive
+un pet foireux
+un étron de compétition
+la gastro de Noël
+un slip qui a vécu
+un tampon usagé
+la couche de papi
+un bol de pus
+un lavement maison
+un vomi encore tiède
+une trace dans mon slip
+mes hémorroïdes
+un furoncle mal placé
+un rot de mamie
+des chiottes bouchées
+un caca en forme de cœur
+un prout dans l'ascenseur
+les pieds de tonton
+un coton-tige bien chargé
+un ongle dans la soupe
+une haleine de cul
+des chiottes d'autoroute
+une infection urinaire
+un bouton qui gicle
+un poil dans la soupe
+la sueur du livreur
+des pertes blanches
+une mycose partagée
+un toucher rectal
+une coloscopie sans anesthésie
+un frottis entre copines
+la trace de doigt sur le mur
+un slip retourné
+une chaussette qui colle
+une crotte sur le tapis
+une douche dorée
+le cadavre de mamie
+les cendres de papi
+un cercueil Ikea
+un enterrement avec open bar
+une autopsie entre amis
+un cannibale au régime
+un AVC en plein orgasme
+un rein vendu sur Vinted
+le dentier du mort
+un corbillard en double file
+une euthanasie surprise
+une guillotine d'occasion
+la chaise électrique
+un tueur en série très poli
+des morceaux de mon ex
+un héritage de douze euros
+une crémation ratée
+la veuve du quatrième
+un accident de tondeuse
+une hache
+un pacemaker qui bipe
+un crash d'avion
+une fosse commune
+le testament de mamie
+un mort dans le frigo
+une tumeur de la taille d'un melon
+une bonne grosse hémorragie
+mes derniers jours à vivre
+la belle-mère
+mon ex
+la nouvelle meuf de mon ex
+mamie en string
+papi sous Viagra
+tonton bourré
+la voisine à poil
+mon patron en porte-jarretelles
+un curé en sueur
+une bonne sœur en manque
+le pape en slip
+des témoins de Jéhovah
+un nudiste frileux
+un gynéco qui tremble
+un proctologue à grosses mains
+un huissier en érection
+un flic tout nu
+la prof de yoga
+un clown bourré
+un mime
+une influenceuse à Dubaï
+un végan qui en parle
+un supporter torse nu
+un notaire en cuir
+un banquier au chômage
+un facho en tutu
+un complotiste à table
+un riche
+un pauvre
+mon psy en larmes
+une secte très accueillante
+le mari de ma femme
+mes beaux-parents tout nus
+un échangiste tout seul
+le fantôme de papi qui regarde
+un gigolo en promo
+le coiffeur de ma mère
+un vieux pervers
+une vieille cochonne
+ton père
+ta mère
+ton ex et moi
+le plus moche de la pièce
+la personne à ma gauche
+la personne à ma droite
+nous tous, à poil
+mon pote le plus con
+un contrôleur de la SNCF
+un dentiste sadique
+un prof de sport à la retraite
+un fond de pastis tiède
+trois grammes dans le sang
+un cubi de rosé
+une ligne de coke sur un cul
+un bad trip
+des champignons bizarres
+un joint mal roulé
+une cure de désintox ratée
+une gueule de bois de trois jours
+un kebab à cinq heures du mat
+le shot de trop
+un alcootest positif
+un trou noir de douze heures
+de l'ecsta périmée
+la vodka de mamie
+un apéro à neuf heures du matin
+du vin en brique
+un dealer ponctuel
+une perfusion de Ricard
+un vote blanc
+la Sécu
+un contrôle fiscal
+un CDD de trois heures
+la retraite à 90 ans
+une garde à vue
+la CAF
+un abonnement Pornhub
+mon historique de navigation
+un compte OnlyFans à douze abonnés
+un match Tinder avec ma cousine
+une amende de 135 euros
+un divorce à coups de pelle
+un crédit sur trente ans
+une manif de droite
+une grève de plus
+un licenciement par SMS
+une réunion du lundi
+le capitalisme
+le patriarcat
+un mail du patron à minuit
+une messe en latex
+de l'eau bénite dans le bidet
+une hostie au Nutella
+un exorcisme raté
+un pacte avec le diable
+un confessionnal à deux places
+le Saint-Esprit
+une soutane et rien dessous
+une andouillette tiède
+une saucisse cocktail
+la raclette
+du gras
+un concombre
+une aubergine bien ferme
+un kebab sauce blanche
+la mayonnaise du fond du pot
+un kilo de saindoux
+une merguez froide
+un poulpe vivant
+un hamster mort
+un poney bourré
+un pigeon écrasé
+un chat qui regarde
+une moquette suspecte
+un canapé d'échangistes
+une perceuse
+du gros scotch
+un manche de pelle
+une brosse à chiottes
+une tronçonneuse
+un aspirateur
+un déambulateur
+le dentier de mamie
+la moustache de mamie
+un tatouage raté sur la fesse
+une prothèse de hanche
+une cagoule en cuir
+un rouleau de PQ vide
+un vieux matelas
+un slip en peau de mouton
+une perruque de cul
+un silence gênant
+un câlin beaucoup trop long
+une gifle méritée
+un coup de boule
+la honte de ma vie
+une baston de mariage
+un voyage de noces tout seul
+une reconversion dans le porno
+une nuit aux urgences
+une vasectomie maison
+un accouchement en direct
+une rupture par SMS
+une demande en mariage au McDo
+un coup de soleil sur le gland
+un strip-poker à l'Ehpad
+une vie de merde
+rien, comme d'habitude
+l'amour, le vrai
+ma dignité
+mes rêves brisés
+la flemme
+un peu de tendresse, bordel
+ma personnalité
+une excuse bidon
+la pitié des gens
+une énorme déception
+deux minutes de plaisir
+un karaoké à poil
+une bonne grosse sieste
+la fin du monde
+un selfie aux toilettes
+un secret de famille
+un gros malentendu
+une très mauvaise idée
+une soirée pyjama entre divorcés
+la photo qu'il fallait pas envoyer
+un coup de pied dans les couilles
+un bisou avec la langue
+une partie de jambes en l'air
+`.trim().split('\n');

@@ -3,15 +3,31 @@
 // On ne connaît pas le genre des gens : tourner les phrases pour que ça marche pour tout le monde.
 export const crie = (n) => `*${String(n).replaceAll('*', '').replaceAll(' ', '* *')}*`;
 
-export const ECRIRE = [
-  'Bouche le *trou*. Dans la phrase, je précise.',
-  "Remplis le *trou*. C'est la première fois qu'on te le demande aussi gentiment.",
-  'Complète la *phrase*. Ta mère lira pas. Normalement.',
-  "*Remplis* ça. Sois drôle, pour une fois que c'est utile.",
-  "Trouve une *connerie*. T'en dis toute la journée, ça devrait aller.",
-  'Complète. Le premier degré est *interdit*, comme ta coupe.',
-  'Bouche le *trou*. Pas la peine de mettre la langue.',
-  "Vas-y, *écris*. Les fautes comptent pas, on sait d'où tu viens : TikTok.",
+// Au début, chacun écrit ses cartes. Une consigne par carte, toujours un nom : c'est ce qui la fait entrer dans n'importe quelle phrase.
+export const ATELIER = [
+  { texte: "Écris *3 cartes*. Les autres vont les jouer. D'abord, un objet.", invite: 'ex : un slip sale' },
+  { texte: "Maintenant, *quelqu'un*. Deux ou trois mots, pas ta vie.", invite: 'ex : la voisine à poil' },
+  { texte: "La dernière : un truc qui *arrive*. Un accident, une honte.", invite: 'ex : une gastro' },
+];
+// Les phrases où l'on essaie sa carte pendant qu'on l'écrit.
+export const ESSAIS = [
+  "Dans mon slip, il y a ___.",
+  "Au lit, je pense toujours à ___.",
+  "Ce qui a gâché le mariage ? ___.",
+  "Les flics ont trouvé ___ dans mon coffre.",
+  "Rien ne m'excite plus que ___.",
+  "À mon enterrement, je veux ___.",
+];
+export const GUIDE = { vide: 'Commence par un, une, le, la...', faux: 'Mets un, une, le, la... devant', bon: 'Touche : essaie une autre phrase' };
+export const PRET = "Tes cartes sont dans le *paquet*. On attend les autres.";
+export const JOUER = [
+  'Choisis ta *carte*. La plus sale.',
+  'Bouche le *trou* avec une de tes cartes.',
+  'Prends une *carte*. Sois drôle, pour une fois.',
+  '*Joue* une carte. Et réfléchis pas trois heures, connard.',
+  'Touche une *carte*, puis joue-la. Ta mère regarde pas.',
+  'Fous une *carte* dans le trou. Pas la langue.',
+  'Vas-y, la pire *carte* que t\'as. On te juge déjà.',
 ];
 export const ATTEND = "C'est *noté*. On attend les autres.";
 export const TRAINE = (n) => `On attend ${n}. Ça cherche un *cerveau*, ça trouve pas.`;
@@ -37,6 +53,7 @@ export const FIN = [
 ];
 
 // Courtes et ouvertes, comme dans les jeux de cartes d'apéro : la phrase pose un terrain glissant, c'est la réponse qui fait la vanne. Pas de détail ni de deuxième blague autour du trou.
+// Le trou reçoit toujours un nom avec son petit mot devant (cartes.js) : « à le » et « que une » sont corrigés par `assembler` (regles.js).
 export const PHRASES = [
   "Au lit, je pense toujours à ___.",
   "Rien ne m'excite plus que ___.",
@@ -81,11 +98,11 @@ export const PHRASES = [
   "Le médecin est formel : c'est ___.",
   "On n'a pas pu sauver votre père. Par contre, on a ___.",
   "Pendant l'opération, le chirurgien a oublié ___ dans mon ventre.",
-  "Qu'est-ce qu'on fait des vieux ? ___.",
+  "On devrait remplacer les vieux par ___.",
   "À la maison de retraite, l'activité du jeudi, c'est ___.",
   "Mamie a une passion secrète : ___.",
   "Sur la tombe de tonton, on a écrit : « ___ ».",
-  "Ce que je vais faire avec l'héritage : ___.",
+  "Avec l'héritage, je vais m'offrir ___.",
   "Papa, maman, j'ai quelque chose à vous dire : ___.",
   "Neuf mois avant ma naissance, y a eu ___.",
   "À Noël, tonton a encore sorti ___.",
@@ -119,7 +136,7 @@ export const PHRASES = [
   "Ma plus grande qualité en entretien : ___.",
   "À France Travail, on m'a proposé ___.",
   "Votez pour moi, et je légalise ___.",
-  "Si la France va mal, c'est parce que ___.",
+  "Si la France va mal, c'est à cause de ___.",
   "Ce que les politiques nous cachent : ___.",
   "Minute de silence pour ___.",
   "La fin du monde commencera par ___.",
@@ -149,10 +166,10 @@ export const PHRASES = [
   "La méchanceté, c'est gratuit. ___, c'est 50 balles.",
   "Le vrai problème avec les riches, c'est ___.",
   "Y a pas de sot métier, sauf ___.",
-  "Dans la vie, y a ceux qui avalent et ceux qui ___.",
+  "Dans la vie, y a ceux qui avalent et ceux qui préfèrent ___.",
   "La première fois, ça fait mal. Surtout avec ___.",
   "Je préfère crever. Ou pire : ___.",
-  "Tout le monde l'a déjà fait sous la douche : ___.",
+  "Tout le monde a déjà pensé à ___ sous la douche.",
   "Dites pas « je t'aime ». Offrez ___.",
   "J'assume tout, sauf ___.",
 ];
