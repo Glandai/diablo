@@ -698,4 +698,68 @@ une Clio de 1998
 un tuning de mauvais goût
 un tracteur sur l'autoroute
 une partie de jambes en l'air
+une tête dans le congélateur
+un doigt dans le hachis Parmentier
+un œil dans le verre de rosé
+des intestins en guirlande de Noël
+un pied coupé dans la machine à laver
+une décapitation au barbecue
+un cadavre dans le coffre de la Twingo
+un corps roulé dans un tapis
+un rein dans la glacière
+un bocal plein de dents
+une collection d'oreilles
+un collier de doigts
+une pizza aux ongles
+un steak de voisin
+un ragoût de belle-mère
+un barbecue cannibale
+des tripes à l'air
+un crâne en guise de bougeoir
+une hache plantée dans le crâne
+un accident de broyeur à végétaux
+une chute dans la moissonneuse-batteuse
+un bain d'acide
+un pied de biche plein de sang
+un clown tueur
+un tueur à la tronçonneuse
+la momie de papi dans le grenier
+une exhumation pour récupérer la montre
+un taxidermiste trop passionné
+mamie empaillée dans le salon
+un cœur qui bat dans un Tupperware
+un vautour qui attend
+des asticots dans la lasagne
+une jambe de bois en feu
+un abcès qui gicle au plafond
+une autopsie en direct sur Twitch
+une lobotomie à la cuillère
+une greffe de visage ratée
+une amputation au couteau à pain
+du sang partout sur la moquette
+une scène de crime très propre
+un psychopathe qui fait la vaisselle
+un tueur en série à la fête des voisins
+une crise cardiaque au strip-poker
+un coma de dix ans
+une noyade dans la fondue
+un empoisonnement à la raclette
+de la mort aux rats dans le café
+un parachute qui s'ouvre pas
+un ascenseur qui lâche
+un requin dans le jacuzzi
+un doigt dans la prise
+la peste bubonique
+la lèpre
+un cannibale végétarien depuis lundi
+un cancer du gland
+une chimio à la vodka
+un enterrement à la benne
+le trafic d'organes
+un ex enterré dans le jardin
+un AVC en direct
+une scie sauteuse et de la patience
+un pied qui dépasse de la fosse septique
+un vieux qui meurt en pleine phrase
+l'enterrement d'un mec pas encore mort
 `.trim().split('\n');

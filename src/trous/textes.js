@@ -55,6 +55,22 @@ export const FIN = [
 // Courtes et ouvertes, comme dans les jeux de cartes d'apéro : la phrase pose un terrain glissant, c'est la réponse qui fait la vanne. Pas de détail ni de deuxième blague autour du trou.
 // Le trou reçoit toujours un nom avec son petit mot devant (cartes.js) : « à le » et « que une » sont corrigés par `assembler` (regles.js).
 export const PHRASES = [
+  "Le secret de la recette de mamie : ___.",
+  "Dans le congélateur de papi, la police a trouvé ___.",
+  "Le médecin légiste n'avait jamais vu ___.",
+  "Ce qui reste de tonton après le broyeur : ___.",
+  "Ce soir, chez le cannibale, au menu : ___.",
+  "Le chirurgien a oublié ___ dans mon ventre.",
+  "À l'autopsie, ils ont trouvé ___.",
+  "Le tueur en série signe toujours ses crimes avec ___.",
+  "Mes derniers mots avant de crever : ___.",
+  "Dans l'urne funéraire, il y avait en fait ___.",
+  "La recette secrète du kebab du coin : ___.",
+  "Après l'explosion, il ne restait plus que ___.",
+  "Le fantôme du grenier réclame ___.",
+  "Au cimetière, on a déterré ___.",
+  "Le dernier repas du condamné : ___.",
+  "Ce qui sort de la bouche d'égout : ___.",
   "Un matin, je me réveille à côté de ___.",
   "Personne ne me croit, mais j'ai vu ___ dans le RER.",
   "Le maire a interdit ___ à la piscine municipale.",
