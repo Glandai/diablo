@@ -197,6 +197,8 @@ export const CELLULE = {
   seul: "Fais scanner le *QR code* à tes potes. Si t'en as pas, parle au mur. Il écoute.",
   entre: (nom) => `Oh non. ${crie(nom)}. La moyenne du groupe vient de *chuter*.`,
   bienvenue: (nom) => `${crie(nom)}. Assieds-toi. Touche à *rien*, c'est de la location.`,
+  coupe: "L'hôte a *disparu*. Sûrement aux chiottes. On l'attend, bouge pas.",
+  retrouve: "C'est bon, l'hôte est *revenu*. Il s'est pas lavé les mains.",
   retour: "Retour au *trou*. Vous nous avez manqué. Non.",
   menu: "Choisis un *jeu*. Y en a deux. On s'est pas foulés.",
   attente: (nom) => `${crie(nom)} choisit. C'est comme ça que *l'Empire romain* est tombé.`,

@@ -1,0 +1,17 @@
+# Le relais de secours (src/relais.js) vit sur un projet Supabase gratuit, mis en pause après 7 jours sans activité.
+# Une petite question par jour à sa base le garde éveillé. La clé est publique, comme dans le jeu.
+name: Réveil du relais
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: >
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 20
+          -X POST https://pvzoadxmtarwmmypwtwl.supabase.co/rest/v1/rpc/reveil
+          -H 'apikey: sb_publishable_cCbqGtgZlBV_rGgdrH2vTw_iVZ5LIcK' -H 'Content-Type: application/json' -d '{}'

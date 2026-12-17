@@ -46,4 +46,6 @@ Pour la suite du jeu, `joueur` (exporté par `src/studio.js`) contient `brut`, l
 
 Un joueur crée la partie et reçoit un code de 4 lettres et un QR code ; jusqu'à 12 joueurs en tout. Les téléphones se parlent directement (WebRTC, via PeerJS). Le service public de PeerJS les met en relation, sans voir les pseudos ni les photos.
 
-Il n'y a pas de serveur relais : si un réseau bloque la liaison directe (certaines 4G, Wi-Fi d'entreprise ou d'hôtel), il faut se mettre sur le même Wi-Fi. Un relais TURN s'ajoute dans `OPTIONS`, en haut de `src/reseau.js`.
+Certains réseaux (4G, box, Wi-Fi d'entreprise ou d'hôtel) interdisent la liaison directe. Au bout de 2 secondes, le téléphone concerné passe alors par un relais (`src/relais.js`) : un salon temporaire chez Supabase (projet « diablo », offre gratuite). Les messages sont chiffrés de bout en bout et rien n'est enregistré. Les autres joueurs gardent leur liaison directe.
+
+L'offre gratuite met le projet en pause après 7 jours sans activité. `.github/workflows/reveil.yml` le réveille chaque jour, et chaque partie créée aussi. GitHub coupe ce réveil après 60 jours sans modification du dépôt : il se relance dans l'onglet Actions. Si le projet est en pause, le jeu marche toujours, mais sans relais.
