@@ -1,9 +1,8 @@
 // Tout ce que dit le diable. Chaque réplique : [position, texte]. *Entre étoiles* : crié, en gros et en rouge.
 // Avec une chute : [position, amorce, position de la chute, chute]. La chute attend qu'on touche le diable ou la bulle.
 //
-// PAGE D'ACCUEIL (jusqu'à « Après Jouer ») : il parle, il n'écrit pas. Deux phrases courtes maximum, pas de jeu de mots,
-// pas de comparaison recherchée, il insulte en face.
-// CELLULE ET MINI-JEUX : l'esprit South Park. Une situation bête, prise très au sérieux, et il se moque aussi de lui-même.
+// LE TON : il parle, il n'écrit pas. Deux phrases courtes maximum, pas de jeu de mots, pas de comparaison recherchée,
+// pas d'histoire absurde, il insulte en face.
 // LES VANNES : l'amorce est une blague raciste (sexiste, homophobe…) que tout le monde connaît déjà ; la chute la casse net.
 // Elle défonce soit le joueur qui l'avait finie dans sa tête, soit les gens de la blague, mais parce qu'ils sont cons, bourrés ou nuls,
 // comme n'importe qui. Jamais pour leur origine, ni avec un cliché qui colle à leur origine. Et pas d'insultes racistes : le mot le plus sale est toujours pour le joueur.
