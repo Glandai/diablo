@@ -55,6 +55,20 @@ export const FIN = [
 // Courtes et ouvertes, comme dans les jeux de cartes d'apéro : la phrase pose un terrain glissant, c'est la réponse qui fait la vanne. Pas de détail ni de deuxième blague autour du trou.
 // Le trou reçoit toujours un nom avec son petit mot devant (cartes.js) : « à le » et « que une » sont corrigés par `assembler` (regles.js).
 export const PHRASES = [
+  "Un matin, je me réveille à côté de ___.",
+  "Personne ne me croit, mais j'ai vu ___ dans le RER.",
+  "Le maire a interdit ___ à la piscine municipale.",
+  "Ce matin, à la boulangerie, il y avait ___.",
+  "Je me suis fait virer pour avoir ramené ___ au boulot.",
+  "Le Guinness des records a validé ___.",
+  "Dans ma boîte aux lettres, ce matin : ___.",
+  "La police a retrouvé ___ dans un caddie.",
+  "La star du Salon de l'agriculture : ___.",
+  "Mon GPS m'a envoyé direct sur ___.",
+  "Le zoo a dû fermer à cause de ___.",
+  "Pour mes trente ans, j'ai loué ___.",
+  "Ce qui a vraiment arrêté la guerre : ___.",
+  "Le nouveau sport olympique : ___.",
   "La nouvelle vidéo d'excuses commence par ___.",
   "Le live Twitch a été coupé à cause de ___.",
   "Ce qui fait le buzz sur TikTok cette semaine : ___.",

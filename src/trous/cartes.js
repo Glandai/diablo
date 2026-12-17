@@ -441,5 +441,45 @@ un influenceur qui vend du thé détox
 un mème de 2014
 un gamer qui crie sur son micro
 une manette jetée contre le mur
+un mariage dans un Burger King
+une baleine dans la piscine municipale
+un poney à l'enterrement
+un pingouin qui fait la manche
+une messe en trottinette
+un accouchement chez Ikea
+un cheval dans l'ascenseur
+une girafe au volant
+un concours de rots à la mairie
+un notaire qui fait du breakdance
+un ours qui fait ses courses
+un dauphin chez le dentiste
+une course de déambulateurs
+une soirée mousse au cimetière
+une vache en tutu
+un pigeon en costard
+un clown à la place du chirurgien
+un lama qui crache sur le pape
+une raclette dans l'avion
+un barbecue dans le métro
+une chèvre au conseil municipal
+un mariage avec un frigo
+un kangourou au guichet de la Poste
+une poule qui pond des Kinder
+un enterrement en karaoké
+un yéti à la plage
+un rendez-vous Tinder au zoo
+une sieste dans une machine à laver
+un concours de pets à l'opéra
+une partouze de Playmobil
+une licorne qui fume des clopes
+un manchot en string
+un escargot qui gagne le marathon
+une demande en mariage aux chiottes
+une bataille de purée au tribunal
+un chat qui conduit un tracteur
+mamie en skate
+papi qui fait du parkour
+un sumo dans une Smart
+un mime qui se met à hurler
 une partie de jambes en l'air
 `.trim().split('\n');
