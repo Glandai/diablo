@@ -762,4 +762,5 @@ une scie sauteuse et de la patience
 un pied qui dépasse de la fosse septique
 un vieux qui meurt en pleine phrase
 l'enterrement d'un mec pas encore mort
+un caca prout prout qui fait prout
 `.trim().split('\n');
