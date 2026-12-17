@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>DIABLO : trier les cartes</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #120806; color: #f0deb6; font: 600 17px/1.3 system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); gap: 14px; overflow: hidden; touch-action: manipulation; }
+  header { width: 100%; max-width: 420px; display: flex; justify-content: space-between; align-items: center; color: #c9a877; font-size: 15px; }
+  #pile { position: relative; flex: 1; width: 100%; max-width: 420px; max-height: 520px; }
+  .carte { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 28px; border-radius: 22px; border: 5px solid #000; box-shadow: 0 8px 0 #000; font-size: 27px; font-weight: 800; text-align: center; user-select: none; -webkit-user-select: none; touch-action: none; cursor: grab; }
+  .reponse { background: #f0deb6; color: #1f1010; }
+  .phrase { background: #1f1010; color: #f0deb6; border-color: #f0deb6; }
+  .sorte { position: absolute; top: 16px; left: 0; right: 0; font-size: 13px; letter-spacing: .04em; opacity: .55; }
+  .tampon { position: absolute; top: 46px; padding: 4px 12px; border: 4px solid; border-radius: 10px; font-size: 26px; opacity: 0; transform: rotate(-12deg); }
+  .non { right: 18px; color: #cf2a1e; transform: rotate(12deg); } .oui { left: 18px; color: #2a9a3a; } .modif { left: 0; right: 0; margin: auto; width: max-content; top: auto; bottom: 40px; color: #eeaa24; transform: none; }
+  nav { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: 'm m' 'n o' 'a a'; gap: 12px; width: 100%; max-width: 420px; }
+  button { font: inherit; font-weight: 800; border: 4px solid #000; border-radius: 16px; padding: 14px 6px; cursor: pointer; box-shadow: 0 5px 0 #000; }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 #000; }
+  #non { grid-area: n; background: #cf2a1e; color: #fff3d2; } #oui { grid-area: o; background: #2a9a3a; color: #fff3d2; } #modif { grid-area: m; background: #eeaa24; color: #1f1010; } #annuler { grid-area: a; background: #3c1514; color: #f0deb6; padding: 8px; font-size: 15px; }
+  button:disabled { opacity: .35; }
+  #bilan { width: 100%; max-width: 420px; flex: 1; overflow-y: auto; }
+  #bilan h2 { margin: 18px 0 6px; font-size: 19px; } #bilan ul { margin: 0; padding-left: 20px; font-weight: 500; font-size: 15px; }
+  #bilan .actions { display: grid; gap: 10px; margin-top: 8px; } #copier { background: #eeaa24; color: #1f1010; } #reprendre, #tout { background: #3c1514; color: #f0deb6; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <header><span id="compte"></span><button type="button" id="voir" style="padding:6px 12px;font-size:14px;background:#3c1514;color:#f0deb6">Résultat</button></header>
+  <div id="pile"></div>
+  <nav id="boutons"><button type="button" id="modif">↑ Bien, mais à modifier</button><button type="button" id="non">← Je vire</button><button type="button" id="oui">Je garde →</button><button type="button" id="annuler">↶ Annuler la dernière</button></nav>
+  <section id="bilan" hidden></section>
+<script type="module">
+// Trier toutes les cartes de Bouche-trou : à gauche on vire, à droite on garde, en haut c'est bien mais à modifier. Les choix restent sur le téléphone.
+import { CARTES } from './src/trous/cartes.js';
+import { PHRASES } from './src/trous/textes.js';
+const $ = (id) => document.getElementById(id), CLE = 'diablo-tri';
+const tout = [...PHRASES.map((t) => ({ sorte: 'phrase', t: t.replace('___', '_____') })), ...CARTES.map((t) => ({ sorte: 'reponse', t }))];
+let avis = JSON.parse(localStorage.getItem(CLE) || '{}'), fait = []; // avis : texte → 1 garde, -1 vire, 0 à modifier
+const garder = () => localStorage.setItem(CLE, JSON.stringify(avis));
+const restantes = () => tout.filter((c) => !(c.t in avis));
+function afficher() {
+  const R = restantes(), n = tout.length - R.length; $('compte').textContent = `${n} / ${tout.length} triées`; $('annuler').disabled = !fait.length;
+  const fin = !R.length; $('pile').hidden = $('boutons').hidden = fin; if (fin) return bilan();
+  $('bilan').hidden = true; $('pile').replaceChildren(...R.slice(0, 2).reverse().map(carte));
+}
+function carte(c) {
+  const e = document.createElement('div'); e.className = 'carte ' + c.sorte; e.innerHTML = `<span class="sorte">${c.sorte === 'phrase' ? 'PHRASE À TROU' : 'CARTE RÉPONSE'}</span><span class="tampon oui">GARDÉE</span><span class="tampon non">VIRÉE</span><span class="tampon modif">À MODIFIER</span>`; e.append(c.t); e.c = c; return e;
+}
+const dessus = () => $('pile').lastElementChild;
+function juger(v) {
+  const e = dessus(); if (!e || e.sortie) return; e.sortie = true; avis[e.c.t] = v; fait.push(e.c.t); garder();
+  e.style.transition = 'transform .25s ease-in, opacity .25s'; e.style.transform = v ? `translateX(${v * 140}%) rotate(${v * 24}deg)` : 'translateY(-130%)'; e.style.opacity = 0; setTimeout(afficher, 220);
+}
+// Le doigt fait glisser la carte ; lâchée assez loin, elle part.
+let x0 = null, y0 = 0;
+$('pile').addEventListener('pointerdown', (ev) => { const e = dessus(); if (!e || !e.contains(ev.target)) return; x0 = ev.clientX; y0 = ev.clientY; e.setPointerCapture?.(ev.pointerId); e.style.transition = 'none'; });
+$('pile').addEventListener('pointermove', (ev) => { const e = dessus(); if (x0 === null || !e) return; const d = ev.clientX - x0, h = Math.min(0, ev.clientY - y0), haut = -h > Math.abs(d); e.style.transform = `translate(${d}px, ${h}px) rotate(${d / 18}deg)`; e.querySelector('.oui').style.opacity = haut ? 0 : Math.max(0, d / 90); e.querySelector('.non').style.opacity = haut ? 0 : Math.max(0, -d / 90); e.querySelector('.modif').style.opacity = haut ? -h / 90 : 0; });
+const lacher = (ev) => { const e = dessus(); if (x0 === null || !e) return; const d = ev.clientX - x0, h = ev.clientY - y0; x0 = null; if (-h > 90 && -h > Math.abs(d)) return juger(0); if (Math.abs(d) > 90) return juger(Math.sign(d)); e.style.transition = 'transform .2s'; e.style.transform = ''; e.querySelectorAll('.tampon').forEach((t) => (t.style.opacity = 0)); };
+$('pile').addEventListener('pointerup', lacher); $('pile').addEventListener('pointercancel', lacher);
+$('non').onclick = () => juger(-1); $('oui').onclick = () => juger(1); $('modif').onclick = () => juger(0);
+$('annuler').onclick = () => { const t = fait.pop(); if (t === undefined) return; delete avis[t]; garder(); tout.sort((a, b) => (b.t === t) - (a.t === t)); afficher(); };
+addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') juger(-1); if (e.key === 'ArrowRight') juger(1); if (e.key === 'ArrowUp') juger(0); if (e.key === 'Backspace') $('annuler').click(); });
+// Le résultat, à copier et à renvoyer.
+const liste = (v, sorte) => tout.filter((c) => avis[c.t] === v && c.sorte === sorte).map((c) => c.t);
+function texteBilan() {
+  const L = [['Phrases à virer', liste(-1, 'phrase')], ['Cartes réponses à virer', liste(-1, 'reponse')], ['Phrases à modifier', liste(0, 'phrase')], ['Cartes réponses à modifier', liste(0, 'reponse')], ['Phrases gardées', liste(1, 'phrase')], ['Cartes réponses gardées', liste(1, 'reponse')]];
+  return L.map(([titre, l]) => `${titre} (${l.length}) :\n${l.map((t) => '- ' + t).join('\n')}`).join('\n\n');
+}
+function bilan() {
+  const b = $('bilan'); b.hidden = false; $('pile').hidden = $('boutons').hidden = true; const R = restantes().length;
+  b.innerHTML = `<div class="actions"><button type="button" id="copier">Copier la liste</button>${R ? `<button type="button" id="reprendre">Continuer le tri (${R} restantes)</button>` : ''}<button type="button" id="tout">Tout recommencer</button></div>`;
+  for (const [titre, l] of [['À virer', [...liste(-1, 'phrase'), ...liste(-1, 'reponse')]], ['À modifier', [...liste(0, 'phrase'), ...liste(0, 'reponse')]], ['Gardées', [...liste(1, 'phrase'), ...liste(1, 'reponse')]]]) { const h = document.createElement('h2'), u = document.createElement('ul'); h.textContent = `${titre} (${l.length})`; for (const t of l) { const li = document.createElement('li'); li.textContent = t; u.append(li); } b.append(h, u); }
+  $('copier').onclick = async () => { try { await navigator.clipboard.writeText(texteBilan()); $('copier').textContent = 'Copié ! Colle-le à Claude'; } catch { const z = document.createElement('textarea'); z.value = texteBilan(); z.style.cssText = 'width:100%;height:200px'; b.prepend(z); z.select(); $('copier').textContent = 'Sélectionne et copie le texte'; } };
+  if ($('reprendre')) $('reprendre').onclick = afficher;
+  $('tout').onclick = () => { if (!confirm('Effacer tout ton tri ?')) return; avis = {}; fait = []; garder(); afficher(); };
+}
+$('voir').onclick = bilan;
+afficher();
+</script>
+</body>
+</html>
