@@ -763,4 +763,53 @@ un pied qui dépasse de la fosse septique
 un vieux qui meurt en pleine phrase
 l'enterrement d'un mec pas encore mort
 un caca prout prout qui fait prout
+un gros joint
+un rail de coke
+un manque de trois jours
+un toxico en manque à quatre heures
+un bédo au petit-déjeuner
+un pétard de la taille d'un bras
+un bang fait avec une bouteille d'Oasis
+un space cake chez mamie
+de la weed coupée au gazon
+de la coke coupée à la farine
+un pochon de beuh
+un trip sous acide chez Ikea
+une descente de MD le lundi matin
+de la kétamine pour cheval
+un K-hole au mariage
+un gramme de coke sur le clavier
+une paille dans le nez
+un billet roulé
+une narine qui saigne
+des dents qui grincent toute la nuit
+des pupilles comme des soucoupes
+un toxico qui vend la télé de sa mère
+le dealer qui fait crédit
+un dealer qui livre en trottinette
+un dealer qui envoie des promos par SMS
+une descente de police au mauvais moment
+un chien renifleur
+une fouille dans le slip
+un test salivaire au bord de la route
+un trou de mémoire de deux jours
+une parano après trois lattes
+un fou rire sans raison
+une fringale de Nutella à cinq heures
+un cendrier plein de mégots de joints
+une plantation de weed sur le balcon
+une tante qui fait pousser de la beuh
+un grand-père sous LSD
+un flacon de poppers au fond du sac
+du proto en ballon
+une teuf de trois jours en forêt
+une rave dans un champ de vaches
+un teufeur collé à l'enceinte
+un sevrage au chocolat
+un patch de nicotine sur les fesses
+un toxico qui parle à son chat
+un mec qui « gère » sa conso
+un « juste une petite trace »
+un « je fume que le week-end »
+le manque qui fait trembler les mains
 `.trim().split('\n');
