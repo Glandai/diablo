@@ -43,7 +43,7 @@ function disposer() {
   const m = mode(), v = vue; $('trous').hidden = false; $('trous').dataset.mode = m; boite.classList.toggle('sans-scene', m !== 'bilan'); if (m !== 'bilan' && lien.theatre.ouvert) lien.theatre.ouvrir(false);
   $('trou-champ').hidden = m !== 'ecrire'; $('lot').hidden = !aChoisir(); $('tribune').hidden = m !== 'attente'; $('rangee').hidden = m !== 'bilan'; $('carte-trou').setAttribute('aria-label', phrase(contenu()).replaceAll('*', ''));
   if (aChoisir() && $('lot').dataset.k !== String(v.k)) { const L = m === 'main' ? v.main : v.cartes;
-    $('lot').dataset.k = v.k; $('lot').classList.toggle('large', L.length < 5); $('lot').scrollTop = 0;
+    $('lot').dataset.k = v.k; $('lot').classList.toggle('large', m !== 'main' && L.length < 5); $('lot').scrollTop = 0;
     lot = L.map((c) => { const b = document.createElement('button'); b.type = 'button'; b.c = c; b.disabled = !!c.mienne; b.setAttribute('aria-label', c.texte + (c.mienne ? ' (ta carte)' : '')); b.append(document.createElement('canvas')); for (const [e, p] of [['pointerdown', c.id], ['pointerup', null], ['pointerleave', null], ['pointercancel', null]]) b.addEventListener(e, () => { appuyee = p; lien.redessiner(); }); b.addEventListener('click', () => { sel = c.id; disposer(); }); return b; }); $('lot').replaceChildren(...lot);
   }
   for (const b of lot) b.setAttribute('aria-pressed', b.c.id === sel);

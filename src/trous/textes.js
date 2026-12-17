@@ -5,9 +5,9 @@ export const crie = (n) => `*${String(n).replaceAll('*', '').replaceAll(' ', '* 
 
 // Au début, chacun écrit ses cartes. Une consigne par carte, toujours un nom : c'est ce qui la fait entrer dans n'importe quelle phrase.
 export const ATELIER = [
-  { texte: "Écris *3 cartes*. Les autres vont les jouer. D'abord, un objet.", invite: 'ex : un slip sale' },
-  { texte: "Maintenant, *quelqu'un*. Deux ou trois mots, pas ta vie.", invite: 'ex : la voisine à poil' },
-  { texte: "La dernière : un truc qui *arrive*. Un accident, une honte.", invite: 'ex : une gastro' },
+  { texte: "Écris *3 cartes*. Les autres vont les jouer. D'abord, une *personne*.", invite: 'ex : la voisine à poil' },
+  { texte: "Maintenant, une *situation*. Deux ou trois mots, pas ta vie.", invite: 'ex : une gastro au mariage' },
+  { texte: "La dernière : un *terme*, un truc, n'importe quoi.", invite: 'ex : un slip sale' },
 ];
 // Les phrases où l'on essaie sa carte pendant qu'on l'écrit.
 export const ESSAIS = [

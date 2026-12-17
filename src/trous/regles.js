@@ -4,7 +4,7 @@
 import * as X from './textes.js';
 import { CARTES } from './cartes.js';
 
-export const MIN = 3, LONGUEUR = 40, MAIN = 8, AECRIRE = X.ATELIER.length, POINTS = { min: 1, max: 15, defaut: 5 };
+export const MIN = 3, LONGUEUR = 40, MAIN = 4, AECRIRE = X.ATELIER.length, POINTS = { min: 1, max: 15, defaut: 5 };
 // Le réglage choisi par l'hôte, remis dans les clous.
 export const ajuster = (c) => ({ points: Math.max(POINTS.min, Math.min(POINTS.max, Math.round(+c?.points) || POINTS.defaut)) });
 // Ce qu'un joueur a écrit : une seule ligne, sans nos signes de mise en forme, et pas trop long.
