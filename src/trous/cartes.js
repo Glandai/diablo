@@ -380,5 +380,26 @@ un vieux tweet de 2012
 un procès en diffamation
 un avocat véreux
 un voisin qui appelle les flics
+une blague raciste de tonton
+une blague raciste qui tombe à plat
+une vanne homophobe de 1997
+une vanne raciste dans un silence de mort
+le fameux pote noir de tonton
+un « j'ai un ami gay, donc je peux »
+un raciste qui jure que c'est drôle
+un « c'est du second degré »
+un « c'était pour rire »
+le fameux « on peut plus rien dire »
+une blague raciste au mauvais public
+le pote qui rit aux vannes homophobes
+un sketch des années 80 mal vieilli
+une vanne raciste au pot de départ
+une vanne homophobe en réunion Zoom
+un mec qui dit « gay » pour dire « nul »
+un raciste vexé que personne rigole
+un homophobe en larmes devant Mamma Mia
+un humoriste qui « dit tout haut »
+une vanne raciste à chute gentille
+un homophobe démasqué par son historique
 une partie de jambes en l'air
 `.trim().split('\n');
