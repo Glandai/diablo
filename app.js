@@ -5075,6 +5075,21 @@ mamie en skate
 papi qui fait du parkour
 un sumo dans une Smart
 un mime qui se met \xE0 hurler
+un raciste tout bronz\xE9
+un homophobe en string l\xE9opard
+un facho qui mange un kebab
+un homophobe un peu trop curieux
+un skinhead qui pleure devant Disney
+un raciste qui re\xE7oit son test ADN
+un masculiniste puceau
+un homophobe \xE0 la Gay Pride
+un macho qui pleure devant Titanic
+un homophobe en larmes devant Mamma Mia
+un homophobe d\xE9masqu\xE9 par son historique
+un communiste millionnaire
+un \xE9colo en SUV
+un raciste vex\xE9 que personne rigole
+un facho en tutu
 un plan \xE0 trois avec le comptable
 une capote en papier alu
 un strip-tease en salle des profs
