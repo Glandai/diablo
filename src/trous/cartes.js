@@ -151,7 +151,7 @@ un végan qui en parle
 un supporter torse nu
 un notaire en cuir
 un banquier au chômage
-un facho en tutu
+un mec de gauche
 un complotiste à table
 un riche
 un pauvre
@@ -295,17 +295,17 @@ une soirée pyjama entre divorcés
 la photo qu'il fallait pas envoyer
 un coup de pied dans les couilles
 un bisou avec la langue
-un raciste tout bronzé
-un homophobe en string léopard
-un facho qui mange un kebab
+un raciste
+un homophobe
+un facho
 tonton raciste au repas de Noël
-un homophobe un peu trop curieux
-un skinhead qui pleure devant Disney
-un raciste qui reçoit son test ADN
+un beauf
+un skinhead
+un réac
 un mec « pas raciste, mais »
-un masculiniste puceau
-un homophobe à la Gay Pride
-un macho qui pleure devant Titanic
+un masculiniste
+une drag-queen
+un macho
 le vote de papi
 des retraités en colère sur Facebook
 un complotiste qui a raison une fois
@@ -371,8 +371,8 @@ le président en slip
 la démocratie
 l'extrême droite
 l'extrême gauche
-un communiste millionnaire
-un écolo en SUV
+un communiste
+un écolo
 un influenceur en Ferrari
 un youtubeur en larmes
 TikTok
@@ -396,11 +396,11 @@ un sketch des années 80 mal vieilli
 une vanne raciste au pot de départ
 une vanne homophobe en réunion Zoom
 un mec qui dit « gay » pour dire « nul »
-un raciste vexé que personne rigole
-un homophobe en larmes devant Mamma Mia
+un mec de droite
+un coming out
 un humoriste qui « dit tout haut »
 une vanne raciste à chute gentille
-un homophobe démasqué par son historique
+un militant
 un streamer qui pleure en live
 un live Twitch à trois viewers
 un don de deux euros sur Twitch

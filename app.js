@@ -4745,7 +4745,7 @@ un v\xE9gan qui en parle
 un supporter torse nu
 un notaire en cuir
 un banquier au ch\xF4mage
-un facho en tutu
+un mec de gauche
 un complotiste \xE0 table
 un riche
 un pauvre
@@ -4889,17 +4889,17 @@ une soir\xE9e pyjama entre divorc\xE9s
 la photo qu'il fallait pas envoyer
 un coup de pied dans les couilles
 un bisou avec la langue
-un raciste tout bronz\xE9
-un homophobe en string l\xE9opard
-un facho qui mange un kebab
+un raciste
+un homophobe
+un facho
 tonton raciste au repas de No\xEBl
-un homophobe un peu trop curieux
-un skinhead qui pleure devant Disney
-un raciste qui re\xE7oit son test ADN
+un beauf
+un skinhead
+un r\xE9ac
 un mec \xAB pas raciste, mais \xBB
-un masculiniste puceau
-un homophobe \xE0 la Gay Pride
-un macho qui pleure devant Titanic
+un masculiniste
+une drag-queen
+un macho
 le vote de papi
 des retrait\xE9s en col\xE8re sur Facebook
 un complotiste qui a raison une fois
@@ -4965,8 +4965,8 @@ le pr\xE9sident en slip
 la d\xE9mocratie
 l'extr\xEAme droite
 l'extr\xEAme gauche
-un communiste millionnaire
-un \xE9colo en SUV
+un communiste
+un \xE9colo
 un influenceur en Ferrari
 un youtubeur en larmes
 TikTok
@@ -4990,11 +4990,11 @@ un sketch des ann\xE9es 80 mal vieilli
 une vanne raciste au pot de d\xE9part
 une vanne homophobe en r\xE9union Zoom
 un mec qui dit \xAB gay \xBB pour dire \xAB nul \xBB
-un raciste vex\xE9 que personne rigole
-un homophobe en larmes devant Mamma Mia
+un mec de droite
+un coming out
 un humoriste qui \xAB dit tout haut \xBB
 une vanne raciste \xE0 chute gentille
-un homophobe d\xE9masqu\xE9 par son historique
+un militant
 un streamer qui pleure en live
 un live Twitch \xE0 trois viewers
 un don de deux euros sur Twitch
