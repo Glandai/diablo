@@ -383,7 +383,7 @@ un voisin qui appelle les flics
 une blague raciste de tonton
 une blague raciste qui tombe à plat
 une vanne homophobe de 1997
-une vanne raciste dans un silence de mort
+une vanne raciste et un gros silence
 le fameux pote noir de tonton
 un « j'ai un ami gay, donc je peux »
 un raciste qui jure que c'est drôle

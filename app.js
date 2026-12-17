@@ -4977,7 +4977,7 @@ un voisin qui appelle les flics
 une blague raciste de tonton
 une blague raciste qui tombe \xE0 plat
 une vanne homophobe de 1997
-une vanne raciste dans un silence de mort
+une vanne raciste et un gros silence
 le fameux pote noir de tonton
 un \xAB j'ai un ami gay, donc je peux \xBB
 un raciste qui jure que c'est dr\xF4le
