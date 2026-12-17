@@ -175,7 +175,7 @@ export const CODE = ['pointe', "Le *code*. Quatre lettres. Comme « merde », ma
 export const CREATION = ['reflechit', "Deux secondes. Y a encore du *vomi* d'hier."];
 export const RECHERCHE = ['reflechit', "Je *cherche*. Mon stagiaire court. Il a pas de jambes."];
 export const ECHECS = {
-  inconnu: ['hanches', "Ce *code* existe pas. Comme ta vie sociale. Relis."],
+  inconnu: ['hanches', "Ce *code* existe pas. Relis. Et l'hôte doit rester sur le *jeu*, pas sur Tinder."],
   plein: ['triomphe', "C'est *plein* ! Ils ont rempli exprès. Vite. Très vite."],
   bloque: ['pointe', "Ça *bloque*. Mettez-vous sur le même Wi-Fi, bande de sauvages."],
   reseau: ['pointe', "Pas de *réseau*. Lève le bras. Plus haut. T'as l'air con. Réessaie."],

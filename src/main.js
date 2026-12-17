@@ -95,7 +95,7 @@ const GROS = { creer: { texte: 'CRÉER' }, rejoindre: { texte: 'REJOINDRE', somb
 let gros = null;
 function dessinerSuite(t) {
   for (const b in GROS) { const e = $(b), d = [e.clientWidth + MARGE * 2, e.clientHeight + MARGE * 2]; if (e.offsetParent) G.bouton(toile(e.firstElementChild, ...d), ...d, t, { ...GROS[b], sombre: GROS[b].sombre || (b === 'entrer' && e.disabled), appuye: gros === b && !e.disabled }); }
-  if (etape === 'code') { const e = code.parentElement, d = [e.clientWidth + MARGE * 2, e.clientHeight + MARGE * 2]; G.tuiles(toile($('code-dessin'), ...d), ...d, t, { code: code.value, n: LONGUEUR, curseur: document.activeElement === code ? code.value.length : -1 }); }
+  if (etape === 'code') { const e = code.parentElement, d = [e.clientWidth + MARGE * 2, e.clientHeight + MARGE * 2]; G.tuiles(toile($('code-dessin'), ...d), ...d, t, { code: codeLu(), n: LONGUEUR, curseur: document.activeElement === code ? codeLu().length : -1 }); }
   const r = $('retour'); G.retour(toile(r.firstElementChild, r.clientWidth, r.clientHeight), r.clientWidth, r.clientHeight, t, { appuye: gros === 'retour' });
 }
 let vignetteAppuyee = false;
@@ -141,7 +141,7 @@ function continuer() { veutJouer = false; const nom = pseudo.value.trim(); if (!
 
 /* ---------- Créer ou rejoindre ---------- */
 function aller(e) { etape = e; gros = null; for (const k in ETAPES) ETAPES[k].hidden = k !== e; $('retour').hidden = e === 'pseudo'; mesurer(); }
-function occuper(v) { occupe = v; $('creer').disabled = $('rejoindre').disabled = v; $('entrer').disabled = v || code.value.length < LONGUEUR; }
+function occuper(v) { occupe = v; $('creer').disabled = $('rejoindre').disabled = v; $('entrer').disabled = v || codeLu().length < LONGUEUR; }
 async function entrer(c) {
   if (occupe) return; occuper(true); dire(c ? RECHERCHE : CREATION);
   try { await salon.entrer(c, { nom: pseudo.value.trim(), dessin: studio.joueur.dessin }); } catch (e) { if (e.message === 'annule') return; dire(ECHECS[e.message] ?? ECHECS.reseau); }
@@ -151,11 +151,13 @@ salon.preparer((raison) => { if (diable) placer(zone); code.value = ''; occuper(
 $('creer').addEventListener('click', () => entrer(''));
 $('rejoindre').addEventListener('click', () => { aller('code'); occuper(false); dire(CODE); code.focus({ preventScroll: true }); });
 $('retour').addEventListener('click', () => { salon.annuler(); occuper(false); if (etape === 'code') { code.blur(); aller('choix'); dire(CHOIX(pseudo.value.trim())); } else { aller('pseudo'); dire(bonjour()); } });
-code.addEventListener('input', () => { code.value = nettoyer(code.value); occuper(occupe); dessinerSuite(tic); });
+// Réécrire le champ pendant que le clavier compose un mot (Android) le dérègle : « bcdf » devenait « BBCB ».
+const codeLu = () => nettoyer(code.value);
+code.addEventListener('input', (e) => { if (!e.isComposing && code.value !== codeLu()) code.value = codeLu(); occuper(occupe); dessinerSuite(tic); });
 for (const e of ['focus', 'blur']) code.addEventListener(e, () => { if (etape === 'code') dessinerSuite(tic); });
 // on écrit toujours à la suite : toucher une case ne déplace pas le curseur
 document.addEventListener('selectionchange', () => { const n = code.value.length; if (document.activeElement === code && (code.selectionStart !== n || code.selectionEnd !== n)) code.setSelectionRange(n, n); });
-ETAPES.code.addEventListener('submit', (e) => { e.preventDefault(); if (code.value.length === LONGUEUR) { code.blur(); entrer(code.value); } });
+ETAPES.code.addEventListener('submit', (e) => { e.preventDefault(); const c = codeLu(); if (c.length === LONGUEUR) { code.blur(); code.value = c; entrer(c); } });
 for (const b of ['creer', 'rejoindre', 'entrer', 'retour']) for (const [e, v] of [['pointerdown', b], ['pointerup', null], ['pointerleave', null], ['pointercancel', null]]) $(b).addEventListener(e, () => { gros = v; if (etape !== 'pseudo') dessinerSuite(tic); });
 
 /* ---------- Pellicule ---------- */

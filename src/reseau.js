@@ -4,11 +4,14 @@
 import Peer from 'peerjs';
 
 export const LONGUEUR = 4, MAX = 12;
-const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ', PREFIXE = 'glandai-diablo-'; // sans I ni O, qu'on confond avec 1 et 0
+// Le code se lit à l'écran et se crie dans le bruit : une seule lettre par famille (bé-dé-pé-té, ème-ène, èf-ès, u-cu, O-Q, I-1).
+const ALPHABET = 'ABFHJKLMRUWXYZ', PREFIXE = 'glandai-diablo-';
 const OPTIONS = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const BATTEMENT = 2000, SILENCE = 12000;
+const BATTEMENT = 2000, SILENCE = 12000, PATIENCE = 60000;
+const dors = (ms) => new Promise((r) => setTimeout(r, ms));
 const hasard = (n, a) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (v) => a[v % a.length]).join('');
-export const nettoyer = (s) => [...s.toUpperCase()].filter((c) => ALPHABET.includes(c)).slice(0, LONGUEUR).join('');
+// Toutes les lettres sont acceptées : une lettre avalée en silence, c'est un code faux sans le savoir.
+export const nettoyer = (s) => [...s.normalize('NFD').toUpperCase()].filter((c) => c >= 'A' && c <= 'Z').slice(0, LONGUEUR).join('');
 
 // Ce qui arrive d'un autre téléphone n'est jamais pris tel quel.
 const texte = (s) => (typeof s === 'string' ? [...s.trim()].slice(0, 12).join('') : '') || 'Anonyme';
@@ -38,6 +41,9 @@ export class Partie {
       essayer(5);
     });
   }
+  // Au retour d'une autre appli (envoyer le code par message, par exemple), la liaison avec l'annuaire est souvent
+  // morte sans le dire : on se réinscrit sous le même code. Les joueurs déjà là ne sont pas touchés.
+  renaitre() { const p = this.peer; if (!this.hote || this.finie || !p || p.destroyed || !(p.open || p.disconnected)) return; if (!p.disconnected) p.disconnect(); p.reconnect(); }
   accueillir(c) {
     let id = null;
     c.on('data', (m) => {
@@ -68,7 +74,9 @@ export class Partie {
   /* ---------- Invité ---------- */
   rejoindre(code, moi) {
     this.code = code; this.fiche = moi; this.cle = hasard(20, ALPHABET);
-    return this.relier().then(() => { this.battre(); return code; });
+    // « inconnu » peut vouloir dire que l'hôte est en train de revenir : on insiste un peu
+    const essayer = (n) => this.relier().catch((e) => { if (e.message !== 'inconnu' || !n || this.finie) throw e; return dors(1500).then(() => { if (this.finie) throw e; return essayer(n - 1); }); });
+    return essayer(2).then(() => { this.battre(); return code; });
   }
   relier() {
     return new Promise((oui, non) => {
@@ -95,17 +103,17 @@ export class Partie {
   }
   async renouer() {
     if (this.finie || this.renoue) return; this.renoue = true;
-    for (let i = 0; i < 4 && !this.finie; i++) { try { await this.relier(); this.renoue = false; return; } catch { await new Promise((r) => setTimeout(r, 1500)); } }
+    for (const fin = Date.now() + PATIENCE; Date.now() < fin && !this.finie;) { try { await this.relier(); this.renoue = false; return; } catch { await dors(1500); } }
     this.renoue = false; this.finir('perdu');
   }
 
   /* ---------- Commun ---------- */
   battre() {
-    let avant = Date.now(); this.vu = avant;
+    let avant = Date.now(); this.vu = avant; this.reseau = () => this.renaitre(); addEventListener('online', this.reseau); // passage du Wi-Fi à la 4G
     this.horloge = setInterval(() => {
       const t = Date.now(), veille = t - avant > 5000; avant = t; // l'écran était éteint : on ne punit personne pour ça
-      if (this.hote) { if (veille) for (const l of this.liens.values()) l.vu = t; this.diffuser({ t: 'ping' }); for (const [id, l] of [...this.liens]) if (t - l.vu > SILENCE) this.retirer(id); } else if (!this.renoue) { if (veille) this.vu = t; if (this.lien?.open) this.lien.send({ t: 'ping' }); if (t - this.vu > SILENCE) this.renouer(); }
+      if (this.hote) { if (veille) { this.renaitre(); for (const l of this.liens.values()) l.vu = t; } this.diffuser({ t: 'ping' }); for (const [id, l] of [...this.liens]) if (t - l.vu > SILENCE) this.retirer(id); } else if (!this.renoue) { if (veille) this.vu = t; if (this.lien?.open) this.lien.send({ t: 'ping' }); if (t - this.vu > SILENCE) this.renouer(); }
     }, BATTEMENT);
   }
-  finir(raison) { if (this.finie) return; this.finie = true; clearInterval(this.horloge); const p = this.peer; if (this.hote) { this.diffuser({ t: 'fin' }); setTimeout(() => p?.destroy(), 400); } else p?.destroy(); if (raison) this.surFin(raison); }
+  finir(raison) { if (this.finie) return; this.finie = true; clearInterval(this.horloge); removeEventListener('online', this.reseau); const p = this.peer; if (this.hote) { this.diffuser({ t: 'fin' }); setTimeout(() => p?.destroy(), 400); } else p?.destroy(); if (raison) this.surFin(raison); }
 }
