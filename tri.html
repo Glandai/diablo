@@ -29,21 +29,22 @@
 </style>
 </head>
 <body>
-  <header><span id="compte"></span><button type="button" id="voir" style="padding:6px 12px;font-size:14px;background:#3c1514;color:#f0deb6">Résultat</button></header>
+  <header><span id="compte"></span><select id="filtre" aria-label="Quelles cartes trier" style="font:inherit;font-size:14px;background:#3c1514;color:#f0deb6;border:2px solid #000;border-radius:10px;padding:5px"><option value="">Tout</option><option value="phrase">Phrases</option><option value="reponse">Réponses</option></select><button type="button" id="voir" style="padding:6px 12px;font-size:14px;background:#3c1514;color:#f0deb6">Résultat</button></header>
   <div id="pile"></div>
   <nav id="boutons"><button type="button" id="modif">↑ Bien, mais à modifier</button><button type="button" id="non">← Je vire</button><button type="button" id="oui">Je garde →</button><button type="button" id="annuler">↶ Annuler la dernière</button></nav>
   <section id="bilan" hidden></section>
 <script type="module">
 // Trier toutes les cartes de Bouche-trou : à gauche on vire, à droite on garde, en haut c'est bien mais à modifier. Les choix restent sur le téléphone.
-import { CARTES } from './src/trous/cartes.js';
-import { PHRASES } from './src/trous/textes.js';
+// Toujours la dernière liste : le numéro de version change à chaque mise en ligne, le téléphone ne ressert pas l'ancienne.
+const v = await fetch('./version.txt', { cache: 'no-store' }).then((r) => r.text()).catch(() => Date.now());
+const { CARTES } = await import(`./src/trous/cartes.js?v=${encodeURIComponent(v.trim?.() ?? v)}`), { PHRASES } = await import(`./src/trous/textes.js?v=${encodeURIComponent(v.trim?.() ?? v)}`);
 const $ = (id) => document.getElementById(id), CLE = 'diablo-tri';
-const tout = [...PHRASES.map((t) => ({ sorte: 'phrase', t: t.replace('___', '_____') })), ...CARTES.map((t) => ({ sorte: 'reponse', t }))];
+const tout = [...PHRASES.map((t) => ({ sorte: 'phrase', t: t.replace('___', '_____') })), ...[...CARTES].reverse().map((t) => ({ sorte: 'reponse', t }))]; // les plus récentes d'abord : les nouvelles phrases sont en tête de liste, les nouvelles cartes à la fin
 let avis = JSON.parse(localStorage.getItem(CLE) || '{}'), fait = []; // avis : texte → 1 garde, -1 vire, 0 à modifier
 const garder = () => localStorage.setItem(CLE, JSON.stringify(avis));
-const restantes = () => tout.filter((c) => !(c.t in avis));
+const restantes = () => tout.filter((c) => !(c.t in avis) && (!$('filtre').value || c.sorte === $('filtre').value));
 function afficher() {
-  const R = restantes(), n = tout.length - R.length; $('compte').textContent = `${n} / ${tout.length} triées`; $('annuler').disabled = !fait.length;
+  const R = restantes(), T = tout.filter((c) => !$('filtre').value || c.sorte === $('filtre').value), n = T.length - R.length; $('compte').textContent = `${n} / ${T.length} triées`; $('annuler').disabled = !fait.length;
   const fin = !R.length; $('pile').hidden = $('boutons').hidden = fin; if (fin) return bilan();
   $('bilan').hidden = true; $('pile').replaceChildren(...R.slice(0, 2).reverse().map(carte));
 }
@@ -78,7 +79,7 @@ function bilan() {
   if ($('reprendre')) $('reprendre').onclick = afficher;
   $('tout').onclick = () => { if (!confirm('Effacer tout ton tri ?')) return; avis = {}; fait = []; garder(); afficher(); };
 }
-$('voir').onclick = bilan;
+$('voir').onclick = bilan; $('filtre').onchange = afficher;
 afficher();
 </script>
 </body>
