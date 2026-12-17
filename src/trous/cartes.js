@@ -481,5 +481,146 @@ mamie en skate
 papi qui fait du parkour
 un sumo dans une Smart
 un mime qui se met à hurler
+un plan à trois avec le comptable
+une capote en papier alu
+un strip-tease en salle des profs
+une pipe pendant le JT
+une fellation sur un parking de Leclerc
+un sexto envoyé au groupe famille
+un godemiché dans la valise à l'aéroport
+une levrette dans un camping-car
+un tantrique de quatre heures
+une sextape filmée en vertical
+un orgasme au karaoké
+une bite en point d'interrogation
+des seins en plâtre
+un string ficelle de papi
+un calbute à fleurs
+un massage des pieds qui dérape
+une orgie au Club Med
+un fétichiste des chaussettes
+un plan cul avec son prof de salsa
+une nuit avec un certain Jean-Kévin
+une gaule matinale
+une bite tatouée
+un piercing au téton qui s'infecte
+un bain de minuit à poil
+un pet en plein cunni
+une odeur de pieds dans la chambre
+une crotte de nez sous la table
+un vomi dans le taxi
+une gastro dans un avion
+un furoncle qui a un prénom
+un ongle incarné
+une verrue plantaire
+un caca de chien sur la semelle
+des aisselles de rugbyman
+un slip de bain trop petit
+un bidet plein de nouilles
+un pédiluve de piscine
+le cérumen de papi
+une dent qui tombe dans la soupe
+une perruque dans le potage
+un enterrement sous la pluie
+un cercueil trop petit
+un corbillard qui tombe en panne
+un croque-mort qui rigole
+un fantôme pervers
+un zombie en slip
+une séance de spiritisme bourrée
+une veillée funèbre avec DJ
+le chat qui mange le défunt
+une urne funéraire renversée
+un tonton qui se bat avec un sapin
+la belle-mère qui débarque sans prévenir
+un repas de famille fini au commissariat
+un frère qui pique mes slips
+une sœur qui vole mon mec
+une grand-mère qui drague le serveur
+un papi qui a un compte Tinder
+une cousine éloignée un peu trop proche
+un test de paternité surprise
+le chien de la famille en surpoids
+un ex qui revient avec une guitare
+un mec qui fait des pompes en soirée
+une meuf qui hurle « je suis bourrée »
+un pote qui vomit dans ta voiture
+un pote qui pique ta copine
+un coloc qui mange ton fromage
+un voisin qui joue de la trompette
+un vigile de boîte de nuit
+une file d'attente devant la boîte
+un videur qui te regarde de haut
+une soirée déguisée en Schtroumpf
+un shot de tequila dans l'œil
+une gueule de bois au mariage
+une bouteille de Jägermeister
+un verre de vin chaud tiède
+une cuite à la bière sans alcool
+un pastaga à dix heures du matin
+un rail de sucre en poudre
+un patron qui tutoie tout le monde
+une collègue qui pleure aux toilettes
+une machine à café en panne
+un open space de quarante personnes
+un entretien d'embauche en pyjama
+une lettre de démission en emojis
+un DRH sans âme
+une augmentation de trois euros
+un comptable qui fait la fête
+un livreur qui jette le colis
+un taxi qui parle de politique
+un dentiste qui chante
+un garagiste qui ment
+un plombier qui reste dormir
+une prof de pilates
+un moniteur d'auto-école en sueur
+un maître-nageur qui sait pas nager
+un vigile de Carrefour
+un caddie qui grince
+un rayon surgelés
+une carte de fidélité Leclerc
+une promo sur le PQ
+un kebab sans oignons
+un plat de lentilles
+un camembert trop fait
+un tacos quatre viandes
+une fondue au fromage qui pue
+des huîtres pas fraîches
+un menu enfant pour un adulte
+un buffet à volonté
+un yaourt périmé depuis 2019
+un régime soupe aux choux
+une cure de jus détox
+une salle de sport en janvier
+un coach sportif qui hurle
+un vélo d'appartement porte-manteau
+une randonnée qui tourne mal
+un camping sous la pluie
+une tente qui s'envole
+un barbecue qui prend feu
+un feu d'artifice dans le salon
+une piscine gonflable crevée
+un pédalo en pleine tempête
+une croisière sur un bateau en panne
+un road trip en Twingo
+un voyage organisé avec des retraités
+un hôtel une étoile
+un Airbnb avec des caméras
+une valise perdue à l'aéroport
+une fouille au corps à la douane
+un passeport expiré
+le dernier métro
+un RER en panne
+une grève de la SNCF
+un bouchon sur l'A7
+un rond-point de gilets jaunes
+une amende pour excès de lenteur
+un radar automatique
+une fourrière
+un permis à points vide
+une Clio de 1998
+un tuning de mauvais goût
+un tracteur sur l'autoroute
 une partie de jambes en l'air
 `.trim().split('\n');
