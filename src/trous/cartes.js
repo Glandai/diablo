@@ -401,5 +401,45 @@ un homophobe en larmes devant Mamma Mia
 un humoriste qui « dit tout haut »
 une vanne raciste à chute gentille
 un homophobe démasqué par son historique
+un streamer qui pleure en live
+un live Twitch à trois viewers
+un don de deux euros sur Twitch
+un youtubeur qui s'excuse en sweat gris
+une vidéo d'excuses de douze minutes
+un drama YouTube
+un code promo à moins dix pour cent
+un giveaway truqué
+un TikTokeur à Dubaï
+une candidate de télé-réalité
+un mec des Marseillais
+un chroniqueur de télé qui hurle
+un débat de plateau télé
+un ministre en garde à vue
+un candidat à la présidentielle
+un clash de rappeurs
+un rappeur qui fait du rap chrétien
+un ratio sur Twitter
+un thread de cinquante tweets
+un compte parodie
+un hater en commentaire
+un modo Discord
+un serveur Discord de puceaux
+une story Insta à six heures du mat
+un filtre Snapchat de chien
+une trend TikTok mortelle
+un challenge TikTok aux urgences
+une vidéo de réaction de réaction
+un podcast de mecs en micro-casquette
+un coach en développement personnel
+un crypto-bro ruiné
+un NFT de singe
+une IA qui écrit des poèmes
+un deepfake de mamie
+un live Insta à la messe
+un pavé sur LinkedIn
+un influenceur qui vend du thé détox
+un mème de 2014
+un gamer qui crie sur son micro
+une manette jetée contre le mur
 une partie de jambes en l'air
 `.trim().split('\n');
