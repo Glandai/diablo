@@ -5090,6 +5090,66 @@ un communiste millionnaire
 un \xE9colo en SUV
 un raciste vex\xE9 que personne rigole
 un facho en tutu
+un boomer
+un hipster
+un bobo parisien
+un v\xE9gan
+un chasseur
+un militaire
+un supporter de foot
+un CRS
+un flic
+un dealer
+un notaire
+un influenceur
+une influenceuse
+un youtubeur
+un streamer
+un rappeur
+un DJ
+un prof de maths
+un fonctionnaire
+un ch\xF4meur
+un banquier
+un trader
+un startupeur
+un patron
+un syndicaliste
+un catho
+un gourou
+un anarchiste
+un royaliste
+un complotiste
+un antivax
+un platiste
+un survivaliste
+un incel
+un mytho
+un radin
+un lourdingue
+un dragueur de bar
+un macroniste
+un insoumis
+un \xE9lecteur du RN
+un fan de Johnny
+un geek
+un puceau
+une mamie
+un papi
+un stagiaire
+un retrait\xE9
+un intello
+un bodybuilder
+un nudiste
+un \xE9changiste
+un pervers
+un psychopathe
+un exhibitionniste
+un f\xE9tichiste
+une cougar
+un gigolo
+un tonton bourr\xE9
+une belle-m\xE8re
 un plan \xE0 trois avec le comptable
 une capote en papier alu
 un strip-tease en salle des profs

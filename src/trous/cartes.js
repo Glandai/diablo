@@ -496,6 +496,66 @@ un communiste millionnaire
 un écolo en SUV
 un raciste vexé que personne rigole
 un facho en tutu
+un boomer
+un hipster
+un bobo parisien
+un végan
+un chasseur
+un militaire
+un supporter de foot
+un CRS
+un flic
+un dealer
+un notaire
+un influenceur
+une influenceuse
+un youtubeur
+un streamer
+un rappeur
+un DJ
+un prof de maths
+un fonctionnaire
+un chômeur
+un banquier
+un trader
+un startupeur
+un patron
+un syndicaliste
+un catho
+un gourou
+un anarchiste
+un royaliste
+un complotiste
+un antivax
+un platiste
+un survivaliste
+un incel
+un mytho
+un radin
+un lourdingue
+un dragueur de bar
+un macroniste
+un insoumis
+un électeur du RN
+un fan de Johnny
+un geek
+un puceau
+une mamie
+un papi
+un stagiaire
+un retraité
+un intello
+un bodybuilder
+un nudiste
+un échangiste
+un pervers
+un psychopathe
+un exhibitionniste
+un fétichiste
+une cougar
+un gigolo
+un tonton bourré
+une belle-mère
 un plan à trois avec le comptable
 une capote en papier alu
 un strip-tease en salle des profs
