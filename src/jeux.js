@@ -22,5 +22,14 @@ export const JEUX = [
       const y = (n) => n + b; p(`M44 ${y(4)} Q50 ${y(0)} 56 ${y(4)} L55 ${y(48)} L45 ${y(48)}Z`, OSO); p(`M45 ${y(16)} L55 ${y(14)}`, null, 2.5); p(`M38 ${y(47)} Q50 ${y(42)} 62 ${y(47)} L64 ${y(54)} Q78 ${y(60)} 78 ${y(76)} Q50 ${y(86)} 22 ${y(76)} Q22 ${y(60)} 36 ${y(54)}Z`, R); p(`M31 ${y(68)} Q33 ${y(61)} 40 ${y(59)}`, null, 2.5); p(`M37 ${y(54)} Q50 ${y(59)} 63 ${y(54)}`, null, 3);
     },
   },
+  {
+    id: 'roulette', nom: 'Roulette russe', fond: ['#2f6a3a', '#173a20'], regle: "Six trous, une *balle*. Tire sur toi ou *vise* un pote. Raté ? Deux coups pour toi. Chaque mort boit un *shot*.",
+    dessin(p, t) { // un revolver, qui crache de temps en temps
+      const a = Math.floor(t * 6) % 9, M = '#5a5862', F = '#3b3a42'; if (a < 2) p(`M92 35 L${100 - a * 3} 22 L97 33 L${108 - a * 4} 38 L96 41 L${99 - a * 2} 52 L91 41Z`, J, 2);
+      p('M38 30 L92 30 L92 41 L38 41Z', M); p('M85 25 L90 25 L90 30 L85 30Z', F, 2); p('M20 22 L29 17 L32 29 L22 31Z', F, 2); p('M22 28 L44 26 L48 52 L24 56Z', F);
+      p('M29 30 Q40 25 51 30 L51 50 Q40 55 29 50Z', '#77767e'); p('M34 31 L34 49 M40 30 L40 51 M46 31 L46 49', null, 2); p('M23 52 L42 52 L36 88 Q26 95 13 88Z', '#7a4220'); p('M22 64 L36 62 M20 74 L34 72', null, 2); p('M42 54 Q52 70 36 70', null, 4); p('M40 54 L37 63', null, 3.5);
+      p(`M66 ${58 + (a % 3) * 6} q4 8 0 11 q-4 -3 0 -11Z`, R, 2);
+    },
+  },
 ];
 export const jeu = (id) => JEUX.find((j) => j.id === id) ?? null;

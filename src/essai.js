@@ -26,7 +26,7 @@ class Hote extends Partie {
   }
   envoyer(id, m) { super.envoyer(id, m); if (m.t === 'vue') this.vues.set(id, m.v); dire(m.t, { a: id, v: m.v }); this.role(id, m.v); }
   espionner(v) { this.role('hote', v); }
-  role(id, v) { if (v?.jeu === 'trous') dire('role', { id, points: v.gens.find((j) => j.id === id)?.points ?? 0 }); else if (v?.moi) dire('role', { id, role: v.moi.role, mort: v.moi.mort }); }
+  role(id, v) { if (v?.jeu === 'roulette') dire('role', { id, role: 'joueur', mort: !!v.gens.find((j) => j.id === id)?.mort }); else if (v?.jeu === 'trous') dire('role', { id, points: v.gens.find((j) => j.id === id)?.points ?? 0 }); else if (v?.moi) dire('role', { id, role: v.moi.role, mort: v.moi.mort }); }
 }
 // Ce que voit un joueur, recopié depuis l'hôte.
 class Miroir {
@@ -46,16 +46,16 @@ class Miroir {
 
 // Le robot touche les vrais boutons de son écran, après avoir fait semblant de réfléchir.
 function robot() {
-  const regle = { robots: true, hote: true }, vu = (e) => e && !e.hidden && e.getBoundingClientRect().width > 0, h = (L) => L[(Math.random() * L.length) | 0], touche = (e) => e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); let cle = '', quand = 0, carte = '';
+  const regle = { robots: true, hote: true }, vu = (e) => e && !e.hidden && e.getBoundingClientRect().width > 0, h = (L) => L[(Math.random() * L.length) | 0], touche = (e) => e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); let cle = '', quand = 0, carte = '', vise = '';
   fil.addEventListener('message', ({ data: m }) => { if (m.t === 'regle') Object.assign(regle, m.regle); });
   setInterval(() => {
     if ($('salon').hidden || !$('salon').classList.contains('jeu-ouvert')) return; const t = performance.now(), a = $('action'), pied = vu(a) ? a.getAttribute('aria-label') : '', dit = $('annonce-texte').textContent, fiche = vu($('fiche')), options = vu($('options')) ? [...$('options').children].filter((b) => !b.disabled) : [], pions = vu($('pions')) ? [...$('pions').children].filter((b) => !b.disabled) : [];
     if (fiche && pied && a.disabled && carte !== 'vue') { carte = 'vue'; setTimeout(() => touche($('fiche')), 900); } if (!fiche) carte = '';
     const lot = vu($('lot')) ? [...$('lot').children].filter((b) => !b.disabled) : [];
-    const hote = /LA SUITE|ON VOTE|SUIVANTE|PASSER AU VOTE/.test(pied), k = hote ? pied + dit : [fiche, options.length, pied, pions.length, pied === 'ENVOYER' ? $('carte-trou').ariaLabel : ''].join(); if (k !== cle) { cle = k; quand = t + (pied === 'ON VOTE' ? 14000 : hote ? 5500 : fiche ? 4500 + Math.random() * 3000 : 2500 + Math.random() * 4000); } if (t < quand) return;
+    const hote = /LA SUITE|ON VOTE|SUIVANTE|PASSER AU VOTE|ON RECHARGE|LE GAGNANT/.test(pied), k = hote ? pied + dit : [fiche, options.length, pied, pions.length, pied === 'ENVOYER' ? $('carte-trou').ariaLabel : ''].join(); if (k !== cle) { cle = k; quand = t + (pied === 'ON VOTE' ? 14000 : hote ? 5500 : fiche ? 4500 + Math.random() * 3000 : 2500 + Math.random() * 4000); } if (t < quand) return;
     if (hote) { if (regle.hote) a.click(); return; } if (!regle.robots || !BANC.startsWith('robot') && BANC !== 'hote') return;
     if (pied === 'ENVOYER') { if (a.disabled) { const e = $('reponse'); e.value = h(REPONSES); e.dispatchEvent(new Event('input', { bubbles: true })); quand = t + 1200; } else a.click(); } else if (pied === 'VOTER' || pied === 'JOUER') { if (a.disabled) { if (lot.length) h(lot).click(); quand = t + 900; } else a.click(); }
-    else if (fiche) { if (!a.disabled) a.click(); } else if (options.length) h(options).click(); else if (pied === 'VALIDER') { if (a.disabled) { const L = pions.filter((b) => b.getAttribute('aria-pressed') !== 'true'); if (L.length) touche(h(L)); quand = t + 900; } else a.click(); } else if (pied === 'VOTE BLANC' && pions.length && Math.random() < 0.85) { touche(h(pions)); quand = t + 900; } else if (pied && pied !== 'CHOIX DES JEUX' && !a.disabled) a.click();
+    else if (fiche) { if (!a.disabled) a.click(); } else if (options.length) h(options).click(); else if (pied === 'VALIDER') { if (a.disabled) { const L = pions.filter((b) => b.getAttribute('aria-pressed') !== 'true'); if (L.length) touche(h(L)); quand = t + 900; } else a.click(); } else if (pied === 'VOTE BLANC' && pions.length && Math.random() < 0.85) { touche(h(pions)); quand = t + 900; } else if (pied === 'TIRER SUR MOI' && vu($('cibles')) && cle !== vise) { vise = cle; if (Math.random() < 0.45) h([...$('cibles').children]).click(); quand = t + 800; } else if (pied && pied !== 'CHOIX DES JEUX' && !a.disabled) a.click();
   }, 250);
 }
 export async function demarrer(salon) {

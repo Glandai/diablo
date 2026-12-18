@@ -184,7 +184,7 @@ export const JEU = {
   complet: "Y a plus de *place*. Vire une carte d'abord.",
   fetards: "Les *Fêtards* bouchent les trous. Aucun talent. Comme moi.",
   touche: ' *Touche* les cartes pour les mettre ou les virer.',
-  ouverture: { club: "Les portes *s'ouvrent*. Ça sent déjà le regret.", trous: 'Sortez vos *cerveaux*. Enfin, ceux qui en ont.' },
+  ouverture: { club: "Les portes *s'ouvrent*. Ça sent déjà le regret.", trous: 'Sortez vos *cerveaux*. Enfin, ceux qui en ont.', roulette: 'Asseyez-vous. Y en a qui se *relèveront* pas.' },
   arreter: "Tu *plantes* tout le monde ? Retouche la croix, lâche.",
   partir: "Tu te *barres* ? Retouche la croix. On dira du mal de toi.",
 };

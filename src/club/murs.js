@@ -56,6 +56,13 @@ const LIEUX = {
     tag(c, q, 'RENTRE', -0.92, 1.12, 0.2, VERT, { bord: NOIR, coule: 0.06, angle: -0.06 }); tag(c, q, 'CHEZ TOI', -0.92, 0.88, 0.16, VERT, { bord: NOIR, coule: 0.08, angle: -0.04 }); tag(c, q, 'TA MÈRE', 0.95, 1.1, 0.17, ROSE, { bord: NOIR, coule: 0.06, angle: 0.06 }); tag(c, q, 'S\'INQUIÈTE', 0.95, 0.9, 0.12, ROSE, { bord: NOIR, coule: 0.08, angle: 0.05 }); affiche(c, q, -1.7, 1.2, 0.5, 0.7, OS, NOIR, [['PERDU', 0.36, 0.1, ROUGE], ['MES CLÉS', -0.22, 0.06], ['ET KARINE', -0.34, 0.06]], CRANE); affiche(c, q, 1.75, 1.25, 0.5, 0.65, VERT, NOIR, [['VOYANTE', 0.36, 0.07], ['T\'ES FOUTU', -0.3, 0.06]], SOLEIL, 0.4);
     coulure(c, q, 0, 2.5, 36, 6.2, 'rgba(8,6,8,.7)'); coulure(c, q, 0.75, 0.42, 7, 0.4, 'rgba(160,130,40,.5)'); doigts(c, q, 0.52, 0.8, 0.9, '#7a1210', 1.4); collants(c, q, 0.6, 0.45, 10, 0.4);
   },
+  tripot(c, q) { // la cave : des comptes de morts à la craie, des impacts, des mains en sang
+    for (let i = 0; i < 18; i++) tag(c, q, ['RIP', 'PAN', '1/6', 'PAS MOI', 'MAMAN', 'ADIEU', 'CLIC', 'LÂCHE'][(q() * 8) | 0], (q() - 0.5) * 6.2, 0.3 + q() * 2.3, 0.07 + q() * 0.12, ['#2a1e1c', '#3a2420', '#26201a'][(q() * 3) | 0], { angle: (q() - 0.5) * 0.6 });
+    const compte = (x, y, n) => { c.strokeStyle = OS; c.lineCap = 'round'; c.lineWidth = 6; for (let i = 0; i < n; i++) { const g = Math.floor(i / 5), k = i % 5, u = X(x) + g * 70 + k * 12; c.beginPath(); if (k < 4) { c.moveTo(u, Y(y)); c.lineTo(u + (q() - 0.5) * 4, Y(y) + 50); } else { c.moveTo(u - 54, Y(y) + 8); c.lineTo(u + 4, Y(y) + 42); } c.stroke(); } };
+    compte(-2.2, 1.9, 17); compte(1.3, 1.6, 9); tag(c, q, 'ICI ON JOUE', -1.6, 2.2, 0.13, OS, { coule: 0.05 }); tag(c, q, 'UNE FOIS', 1.7, 1.95, 0.12, ROUGE, { coule: 0.12 });
+    for (let i = 0; i < 14; i++) { const u = X((q() - 0.5) * 5), v = Y(0.6 + q() * 1.8); c.fillStyle = NOIR; c.beginPath(); c.arc(u, v, 6 + q() * 4, 0, 7); c.fill(); c.strokeStyle = '#4a3830'; c.lineWidth = 2; for (let k = 0; k < 5; k++) { const a = q() * 6.3; c.beginPath(); c.moveTo(u, v); c.lineTo(u + cos(a) * 20, v + sin(a) * 20); c.stroke(); } }
+    doigts(c, q, -0.7, 1.0, 1.1, '#6e0e0c', 1.6); doigts(c, q, 0.9, 0.8, 1, '#6e0e0c', 1.8); doigts(c, q, 2.4, 1.2, 0.9, '#5a0c0a', 1.2); coulure(c, q, 0, 2.7, 40, 6.2, 'rgba(6,4,6,.8)');
+  },
 };
 export function crasse(nom) {
   const t = document.createElement('canvas'); t.width = L; t.height = H; const c = t.getContext('2d'); LIEUX[nom](c, hasard(nom.length * 97 + nom.charCodeAt(0)));

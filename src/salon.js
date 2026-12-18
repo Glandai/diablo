@@ -5,6 +5,7 @@ import { Theatre } from './club/theatre.js';
 import { JEUX, jeu } from './jeux.js';
 import * as soiree from './soiree.js';
 import * as trous from './trous.js';
+import * as roulette from './roulette.js';
 import { ROLES, ORDRE } from './club/roles.js';
 import { CELLULE, JEU } from './repliques.js';
 import { COTE } from './portrait.js';
@@ -19,7 +20,7 @@ export const ouvert = () => !boite.hidden;
 export const enMenu = () => ouvert() && ecran.nom !== 'cellule';
 export const flammes = () => !ouvert() || (enMenu() && (ecran.nom !== 'jeu' || !!jouant().feu?.())); // en jeu, le décor du club les cache
 // chaque jeu a son écran, avec les mêmes fonctions
-const ECRANS = { club: soiree, trous }, jouant = () => ECRANS[ecran.jeu?.id] ?? soiree, arreterJeux = () => { for (const k in ECRANS) ECRANS[k].arreter(); };
+const ECRANS = { club: soiree, trous, roulette }, jouant = () => ECRANS[ecran.jeu?.id] ?? soiree, arreterJeux = () => { for (const k in ECRANS) ECRANS[k].arreter(); };
 let ecran = { nom: 'cellule', jeu: null }, vueRecue = null, etape = 0, actionAppuyee = false, carteAppuyee = null;
 scan.brancher(() => { if (ouvert()) interfaces(tic); });
 export const preparer = (depart) => { auDepart = depart; };

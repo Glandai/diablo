@@ -1,5 +1,5 @@
 // Les décors du club et les accessoires, modelés en 3D avec des formes simples et peints par un seul shader.
-import { ShaderMaterial, Mesh, Group, BufferAttribute, BoxGeometry, CylinderGeometry, SphereGeometry, PlaneGeometry, LatheGeometry, TorusGeometry, TubeGeometry, ExtrudeGeometry, IcosahedronGeometry, ConeGeometry, Shape, CatmullRomCurve3, LineCurve3, CurvePath, Matrix4, Euler, Quaternion, Vector2, Vector3, DoubleSide, GLSL3 } from 'three';
+import { ShaderMaterial, Mesh, Group, BufferAttribute, BoxGeometry, CylinderGeometry, SphereGeometry, PlaneGeometry, LatheGeometry, TorusGeometry, TubeGeometry, ExtrudeGeometry, IcosahedronGeometry, ConeGeometry, Shape, CatmullRomCurve3, LineCurve3, CurvePath, Matrix4, Euler, Quaternion, Vector2, Vector3, Vector4, DoubleSide, GLSL3 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LETTRES } from '../alphabet.js';
 import { brut } from '../diable.js';
@@ -10,7 +10,7 @@ const UNI = 0, NEON = 3, CARREAU = 4, GRILLE = 5, PLANCHE = 6, ECRAN = 7, FACETT
 const vert = /* glsl */ `in vec3 clair, ombre; in float genre; out vec3 vP; out vec3 vN; out vec3 vL; out vec3 vC; out vec3 vO; out vec2 vUv; flat out float vG; out vec3 vVue;
 void main(){ mat4 M = modelMatrix; vUv = uv; vL = position; vC = clair; vO = ombre; vG = genre; vN = mat3(M) * normal; vec4 w = M * vec4(position, 1.0); vP = w.xyz; vVue = cameraPosition - w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const frag = /* glsl */ `precision highp float; in vec3 vP; in vec3 vN; in vec3 vL; in vec3 vC; in vec3 vO; in vec2 vUv; flat in float vG; in vec3 vVue;
-uniform float t, jour, sombre, fete, basse; uniform vec4 ombres[16], mares[8], taches[8]; uniform float trace; uniform sampler2D mur; out vec4 sortie;
+uniform float t, jour, sombre, fete, basse; uniform vec4 ombres[16], mares[8], taches[8], lampe; uniform float trace; uniform sampler2D mur; out vec4 sortie;
 float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float b(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1,0)), f.x), mix(h(i + vec2(0,1)), h(i + vec2(1,1)), f.x), f.y); }
 // les couleurs de la nuit : rose, vert acide, ultraviolet, cyan
@@ -66,10 +66,12 @@ void main(){
     if (n.y > 0.6 && vP.y < 0.5) for (int i = 0; i < 8; i++) if (mares[i].z > 0.0) { vec2 q = vP.xz - mares[i].xy; float a = atan(q.y, q.x), d = length(q * vec2(1.0, 1.35)) * (0.82 + 0.5 * b(vec2(a * 2.2 + 9.0, float(i) * 3.0 + mares[i].x))); vec3 S = mares[i].w > 0.5 ? vec3(0.52, 0.66, 0.14) : s, O = mares[i].w > 0.5 ? vec3(0.27, 0.36, 0.08) : so; if (d < mares[i].z) c = d > mares[i].z - 0.035 ? O : b(vP.xz * vec2(7.0, 13.0) + float(i)) > 0.74 ? S * 1.1 + 0.28 : S; }
     if (n.z > 0.6) for (int i = 0; i < 8; i++) if (taches[i].z > 0.0 && tache(vP.xy - taches[i].xy, taches[i].z, taches[i].w, float(i) + 1.0) > 0.5) c = lavis > 0.56 ? so : s;
   }
+  if (lampe.w > 0.5 && !lumineux) { // une lampe qui pend au-dessus de la table : un rond de lumière, le reste dans le noir
+    float d = length(vP.xz - lampe.xy) / lampe.z + (lavis - 0.5) * 0.14 + (abs(n.y) < 0.5 ? max(0.0, vP.y - 0.5) * 0.5 : 0.0); c *= d < 1.0 ? 1.12 : d < 1.25 ? 0.66 : d < 1.7 ? 0.36 : 0.2; }
   if (trace > 0.5 && g != 3) c *= 1.0 - sombre;
   sortie = vec4(c, plan ? 0.1 : 0.2 + 0.05 * floor(fract(vG * 0.37 + vC.r * 3.0 + vC.g * 5.0) * 8.0));
 }`;
-const lum = { t: { value: 0 }, jour: { value: 0 }, sombre: { value: 0 }, fete: { value: 1 }, basse: { value: 0 }, contre: { value: new Vector3(1, 0.62, 0.25) }, ombres: { value: new Float32Array(64) }, mares: { value: new Float32Array(32) }, taches: { value: new Float32Array(32) } };
+const lum = { t: { value: 0 }, jour: { value: 0 }, sombre: { value: 0 }, fete: { value: 1 }, basse: { value: 0 }, contre: { value: new Vector3(1, 0.62, 0.25) }, lampe: { value: new Vector4(0, 0, 1, 0) }, ombres: { value: new Float32Array(64) }, mares: { value: new Float32Array(32) }, taches: { value: new Float32Array(32) } };
 export const ambiance = lum;
 const matiere = (trace, mur = null) => new ShaderMaterial({ glslVersion: GLSL3, vertexShader: vert, fragmentShader: frag, side: DoubleSide, uniforms: { ...lum, trace: { value: trace }, mur: { value: mur } } });
 let PIECE;
@@ -139,6 +141,14 @@ const DECORS = {
     for (let j = 0; j < 2; j++) for (let i = -3; i <= 3; i++) { const x = i * 0.62, y = 1.02 + j * 0.52; P.push([boite(0.56, 0.46, 0.34), '#332c36', UNI, [x, y, MUR + 0.2], [0, 0, ((i * 5 + j * 3) % 4 - 1.5) * 0.015]], [plan(0.46, 0.34), '#' + (40 + ((i + 4) * 23 + j * 57) % 190).toString(16).padStart(2, '0') + '8060', ECRAN, [x, y + 0.01, MUR + 0.375]]); if (i < 3) P.push(cable([x, y - 0.2, MUR + 0.4], [x + 0.62, y - 0.2, MUR + 0.4], 0.1)); }
     P.push([boite(4.4, 0.06, 0.6), '#4a2c20', UNI, [0, 0.62, MUR + 0.6]], [boite(4.2, 0.6, 0.4), '#2a1c1e', CAISSON, [0, 0.3, MUR + 0.55]], [boite(0.46, 0.03, 0.16), '#8f8676', GRILLE, [-0.2, 0.665, MUR + 0.74]], [tube(0.05, 0.045, 0.1, 12), '#c8201a', UNI, [0.42, 0.7, MUR + 0.74]], ...[0, 1, 2].map((i) => [boite(0.36, 0.035, 0.36), '#b98a52', UNI, [0.86 + i * 0.015, 0.67 + i * 0.036, MUR + 0.66], [0, i * 0.2, 0]]), [tube(0.06, 0.05, 0.02, 12), '#8f8676', UNI, [-0.72, 0.66, MUR + 0.74]], ...gobelet(-0.92, MUR + 0.7, '#e8dcc0', 0, 0.65), [boule(0.04), '#ff2a1e', NEON, [1.2, 1.9, MUR + 0.14]], ...enseigne('SECU', 0.18, '#ff2f5a', [0, 1.9, MUR + 0.1], 0.6)); return [...P, ...ordures(41, 18)];
   },
+  // La roulette : une table ronde au tapis vert, dans une cave. La lampe est un accessoire : elle se balance.
+  tripot() {
+    const P = salle('#160e0e', CRASSE, '#070405', '#1c1310', PLANCHE, '#0b0706'), { r, rz, h } = TABLE, k = rz / r;
+    P.push([tube(r, r, 0.04, 48).scale(1, 1, k), '#2f6a3a', UNI, [0, h - 0.02, 0], [0, 0, 0], '#173a20'], [tube(r + 0.05, r + 0.05, 0.05, 48, true).scale(1, 1, (rz + 0.05) / (r + 0.05)), '#4a2414', UNI, [0, h - 0.025, 0]], [new TorusGeometry(r + 0.03, 0.03, 6, 48).scale(1, (rz + 0.03) / (r + 0.03), 1), '#5c2c16', UNI, [0, h, 0], [Math.PI / 2, 0, 0]], ...[-0.4, 0.4].flatMap((z) => [[tube(0.06, 0.09, h - 0.04, 12), '#24140e', UNI, [0, (h - 0.04) / 2, z]], [tube(0.22, 0.26, 0.04, 20), '#24140e', UNI, [0, 0.02, z]]]));
+    const q = hasard(53); for (let i = 0; i < 9; i++) P.push([...bouteille(['#3c6a3a', '#7a4a1c', '#2f5f66', '#5a1c1c'][(q() * 4) | 0], 0.9 + q() * 0.5), UNI, [-1.9 + q() * 3.8, 0, -2.2 + q() * 0.3], [0, 0, q() < 0.25 ? Math.PI / 2 : 0]]);
+    P.push([boite(1.2, 0.8, 0.5), '#2a1a14', CAISSON, [-1.7, 0.4, -2.05]], [boite(0.9, 1.3, 0.5), '#2a1a14', CAISSON, [1.8, 0.65, -2.05]]);
+    return [...P, ...ordures(41, 18)];
+  },
   rue() {
     const P = salle('#221820', CRASSE, '#0d080c', '#2c2428', BITUME, '#1a1519'); P.push([boite(5, 0.03, 0.5), '#3a3340', GRILLE, [0, 2.46, MUR + 0.3]], ...[-1.1, 1.1].map((x) => [boite(0.03, 0.5, 0.03), '#3a3340', UNI, [x, 2.7, MUR + 0.5]]));
     P.push([plan(1.5, 2.0), '#150f14', FOND + CRASSE, [0, 1.0, MUR + 0.02], [0, 0, 0], '#080608'], [boite(1.66, 0.1, 0.3), '#3a3038', UNI, [0, 2.04, MUR + 0.1]], [boite(0.78, 1.16, 0.06), '#0c080a', UNI, [0, 0.58, MUR + 0.06]], ...[-0.18, 0.18].map((x) => [boite(0.34, 1.08, 0.04), '#5c1a1e', GRILLE, [x, 0.55, MUR + 0.1]]), ...[-0.05, 0.05].map((x) => [boite(0.02, 0.2, 0.04), '#c9a877', UNI, [x, 0.55, MUR + 0.14]]), [boite(1.0, 0.05, 0.4), '#7c1216', UNI, [0, 1.22, MUR + 0.24], [0.1, 0, 0.03]], ...enseigne('LE CLUB', 0.24, '#ff2f5a', [0, 1.5, MUR + 0.16], 0.55), [tube(0.05, 0.07, 0.07, 10), '#1c171c', UNI, [0.6, 1.3, MUR + 0.12]]);
@@ -147,6 +157,7 @@ const DECORS = {
     P.push([tube(0.03, 0.045, 2.5, 8), '#1c171c', UNI, [-1.6, 1.25, MUR + 0.7]], [boule(0.13), '#ffb84a', NEON, [-1.6, 2.52, MUR + 0.7]], ...poubelle([1.6, 0, MUR + 0.8]), ...sac(0.98, MUR + 0.55, 1), ...sac(1.16, MUR + 0.9, 0.8), ...sac(-1.02, MUR + 0.5, 1.1), ...sac(-1.28, MUR + 0.86, 0.9), ...sac(-0.84, MUR + 0.82, 0.65), [boite(0.3, 0.24, 0.26), '#8a6238', UNI, [1.3, 0.12, MUR + 1.3], [0, 0.5, 0]], [plan(0.42, 0.22), '#8a6238', UNI, [-1.3, 0.006, MUR + 1.5], [-Math.PI / 2, 0, 0.4]]); return [...P, ...ordures(53, 30)];
   },
 };
+export const TABLE = { r: 0.52, rz: 0.8, h: 0.42 }; // une table ovale, plus profonde que large : elle remplit un téléphone debout
 const trone = ([x, y, z]) => [[tour([[0, 0], [0.1, 0], [0.085, 0.1], [0.12, 0.2], [0.17, 0.29], [0.175, 0.32], [0.13, 0.32], [0.1, 0.24], [0, 0.2]], 18), '#d9cda8', UNI, [x, y, z], [0, 0, 0], '#8a7a54'], [tube(0.125, 0.1, 0.02, 18), '#7a7a2c', UNI, [x, y + 0.265, z]], [boite(0.32, 0.3, 0.12), '#d9cda8', UNI, [x, y + 0.5, z - 0.2], [0, 0, 0], '#8a7a54'], [boite(0.34, 0.03, 0.14), '#7c1216', UNI, [x, y + 0.66, z - 0.2], [0, 0, 0.08]]];
 const poubelle = ([x, y, z]) => [[boite(0.86, 0.56, 0.03), '#2f4c3a', UNI, [x, y + 0.36, z + 0.25]], [boite(0.86, 0.56, 0.03), '#26402f', UNI, [x, y + 0.36, z - 0.25]], [boite(0.03, 0.56, 0.5), '#2f4c3a', UNI, [x - 0.43, y + 0.36, z]], [boite(0.03, 0.56, 0.5), '#2f4c3a', UNI, [x + 0.43, y + 0.36, z]], [boite(0.84, 0.03, 0.5), '#1c2c22', UNI, [x, y + 0.1, z]], [boite(0.92, 0.06, 0.05), '#4c7058', UNI, [x, y + 0.63, z + 0.27]], [boite(0.26, 0.2, 0.01), '#a6e22e', UNI, [x - 0.18, y + 0.36, z + 0.27], [0, 0, 0.1]], [boite(0.16, 0.12, 0.01), '#ff2f7d', UNI, [x + 0.22, y + 0.28, z + 0.27], [0, 0, -0.2]], ...[-0.34, 0.34].map((d) => [tube(0.05, 0.05, 0.05, 10), '#120e12', UNI, [x + d, y + 0.05, z + 0.22], [0, 0, Math.PI / 2]])];
 
@@ -154,6 +165,16 @@ const poubelle = ([x, y, z]) => [[boite(0.86, 0.56, 0.03), '#2f4c3a', UNI, [x, y
 const coeur = (k, e) => { const s = new Shape(); s.moveTo(0, -0.5 * k); s.bezierCurveTo(-0.75 * k, 0, -0.5 * k, 0.6 * k, 0, 0.25 * k); s.bezierCurveTo(0.5 * k, 0.6 * k, 0.75 * k, 0, 0, -0.5 * k); const g = new ExtrudeGeometry(s, { depth: e, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2 }); g.translate(0, 0, -e / 2); return g; };
 const fan = (G, D) => { const c = '#1a131d', o = '#0c080e', bras = (L, s) => [new TubeGeometry(new CatmullRomCurve3(L.map(([x, y], i) => new Vector3(x, y, i * 0.03))), 10, 0.035, 6, false), c, UNI, [0, 0, 0], [0, 0, 0], o]; return [[tube(0.13, 0.1, 0.36, 10), c, UNI, [0, 0.48, 0], [0, 0, 0], o], [boule(0.115), c, UNI, [0, 0.82, 0], [0, 0, 0], o], ...[-0.055, 0.055].map((x) => [tube(0.05, 0.04, 0.34, 8), c, UNI, [x, 0.16, 0], [0, 0, 0], o]), bras(G), bras(D)]; };
 const OBJETS = {
+  // La roulette
+  flingue: () => { const A = '#3b3a42', O = '#17161b', B = '#6a3a1c'; return [[tube(0.011, 0.011, 0.15, 10), A, UNI, [0, 0.024, 0.1], [Math.PI / 2, 0, 0], O], [tube(0.026, 0.026, 0.05, 8), '#57565e', UNI, [0, 0.016, 0.012], [Math.PI / 2, 0, 0], O], [boite(0.026, 0.034, 0.07), A, UNI, [0, 0.016, -0.005], [0, 0, 0], O], [boite(0.028, 0.085, 0.036), B, UNI, [0, -0.028, -0.04], [-0.35, 0, 0], '#3a1c0c'], [new TorusGeometry(0.017, 0.004, 5, 10), A, UNI, [0, -0.006, 0.012], [0, Math.PI / 2, 0], O], [boite(0.008, 0.014, 0.008), A, UNI, [0, 0.042, -0.028], [0, 0, 0], O], [boite(0.006, 0.012, 0.006), A, UNI, [0, 0.038, 0.17]]]; },
+  chaise: () => { const C = '#3c2216', O = '#1a0c08'; return [[boite(0.3, 0.03, 0.28), C, UNI, [0, 0.27, 0], [0, 0, 0], O], ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => [boite(0.025, 0.27, 0.025), C, UNI, [a * 0.13, 0.135, b * 0.12], [0, 0, 0], O]), ...[-1, 1].map((a) => [boite(0.025, 0.38, 0.025), C, UNI, [a * 0.13, 0.46, -0.125], [0.08, 0, 0], O]), [boite(0.29, 0.07, 0.02), C, UNI, [0, 0.6, -0.14], [0.08, 0, 0], O]]; },
+  lampe: () => [[tube(0.006, 0.006, 1.2, 5), '#0c080a', UNI, [0, -0.6, 0]], [tube(0.03, 0.03, 0.05, 8), '#1c2a22', UNI, [0, -1.22, 0]], [new ConeGeometry(0.22, 0.15, 18, 1, true), '#2e4a36', UNI, [0, -1.3, 0], [Math.PI, 0, 0], '#121e16'], [boule(0.055), '#fff3c8', NEON, [0, -1.34, 0]]],
+  cervelle: () => [[new IcosahedronGeometry(0.03, 1), '#ec92a2', UNI, [0, 0, 0], [0, 0, 0], '#a0465a'], [new IcosahedronGeometry(0.02, 1), '#e47e92', UNI, [0.02, 0.012, 0.006], [0, 0, 0], '#a0465a']],
+  os: () => [[boite(0.045, 0.012, 0.032), '#ecdfc0', UNI, [0, 0, 0], [0, 0, 0], '#a8946c']],
+  goutte: () => [[boule(0.016), '#d0101c', UNI, [0, 0, 0], [0, 0, 0], '#7a0610']],
+  oeil: () => [[boule(0.026), '#f6f0e2', UNI, [0, 0, 0], [0, 0, 0], '#b8ae9c'], [boule(0.011), '#4a8a3a', UNI, [0, 0, 0.02]], [boule(0.006), '#0c0808', UNI, [0, 0, 0.028]], [tuyau([[0, 0, -0.02], [0.01, -0.02, -0.05], [-0.01, -0.04, -0.07]], 0.006, '#b0101a')[0], '#b0101a']],
+  moignon: () => [[tube(0.05, 0.05, 0.03, 12), '#9a0a12', UNI, [0, 0, 0], [0, 0, 0], '#5a040a'], [tube(0.016, 0.016, 0.034, 8), '#ecdfc0', UNI]],
+  eclair: () => [[extrude([[0, 0.09], [0.022, 0.026], [0.08, 0.03], [0.032, -0.008], [0.05, -0.07], [0, -0.03], [-0.05, -0.07], [-0.032, -0.008], [-0.08, 0.03], [-0.022, 0.026]], 0.01), '#ffd23a', NEON]],
   shot: () => [[tour([[0, 0], [0.03, 0], [0.042, 0.1], [0.034, 0.1], [0.026, 0.02], [0, 0.02]], 12), '#e8dcc0'], [tube(0.034, 0.027, 0.06, 12), '#eeaa24', UNI, [0, 0.052, 0]]],
   telephone: () => [[boite(0.02, 0.19, 0.11), '#ff2f7d', UNI, [0, 0.05, 0]], [boite(0.004, 0.17, 0.09), '#d8f4ff', NEON, [0.011, 0.05, 0]], [boite(0.004, 0.03, 0.03), '#141016', UNI, [-0.011, 0.11, 0.025]]],
   gobelet: () => gobelet(0, 0),

@@ -19,10 +19,11 @@ const POSES = {
 };
 const pretes = new Map();
 // pose : le nom, la tête, le torse penché (avant, tour, côté), les cuisses et les genoux.
-function squelette({ pose = 'droit', tete = [0, 0, 0], torse = [0, 0, 0], cuisses = [0, 0], genoux = [0, 0], ecart = 0 }) {
-  if (!pretes.has(pose)) { const o = {}, [L, R] = POSES[pose]; brasVersOs('L', bras(1, L), o); brasVersOs('R', bras(-1, R), o); pretes.set(pose, o); }
+// `armes` : [gauche, droit], des bras faits sur mesure (B), quand aucune pose nommée ne va.
+function squelette({ pose = 'droit', armes = null, tete = [0, 0, 0], torse = [0, 0, 0], cuisses = [0, 0], genoux = [0, 0], ecart = 0 }) {
+  let A; if (armes) { A = {}; brasVersOs('L', bras(1, armes[0]), A); brasVersOs('R', bras(-1, armes[1]), A); } else { if (!pretes.has(pose)) { const o = {}, [L, R] = POSES[pose]; brasVersOs('L', bras(1, L), o); brasVersOs('R', bras(-1, R), o); pretes.set(pose, o); } A = pretes.get(pose); }
   const t = torse.map((v) => v / 2);
-  return { ...pretes.get(pose), hips: eul(), spine: eul(t), chest: eul(t), neck: eul(tete.map((v) => v * 0.35)), head: eul(tete.map((v) => v * 0.75)), thighL: eul([cuisses[0], 0, ecart]), thighR: eul([cuisses[1], 0, -ecart]), shinL: eul([genoux[0], 0, 0]), shinR: eul([genoux[1], 0, 0]) };
+  return { ...A, hips: eul(), spine: eul(t), chest: eul(t), neck: eul(tete.map((v) => v * 0.35)), head: eul(tete.map((v) => v * 0.75)), thighL: eul([cuisses[0], 0, ecart]), thighR: eul([cuisses[1], 0, -ecart]), shinL: eul([genoux[0], 0, 0]), shinR: eul([genoux[1], 0, 0]) };
 }
 
 /* ---------- Ce qu'ils font ---------- */
@@ -45,9 +46,10 @@ const creve = (t, i = 0) => ({ pose: 'ballant', torse: [0.12, 0, 0.05 + sin(t * 
 
 /* ---------- La troupe ---------- */
 const LARGE = 0.46, MARCHE = 0.56, FOND = 0.46, BRAISE = [1, 0.62, 0.25], NEONS = [[1, 0.16, 0.42], [0.62, 0.92, 0.16], [0.5, 0.22, 1], [0.12, 0.8, 0.78]];
+export { B, squelette };
 export class Theatre {
   constructor(cellule) { this.c = cellule; this.lieux = new Map(); this.figurants = new Map(); this.objets = new Map(); this.places = new Map(); this.visee = null; this.vue = null; this.cle = ''; this.ombre = 0; }
-  ouvrir(oui) { const c = this.c; c.joue = oui; c.mur.visible = !oui; for (const m of c.marches) if (oui) m.visible = false; for (const p of c.gens.values()) { p.racine.visible = !oui; p.racine.rotation.set(0, 0, 0); p.x = null; p.age = 99; const u = p.mat.uniforms; u.gris.value = u.sang.value = u.vise.value = 0; for (const a of [p.couronne, ...Object.values(p.mains ?? {})]) if (a) a.visible = false; for (const k of ['shinL', 'shinR', 'spine', 'chest', 'thighL', 'thighR', 'hips']) p.os[k].quaternion.identity(); p.os.hips.position.copy(p.hanches); } if (!oui) { ambiance.contre.value.set(...BRAISE); for (const d of this.lieux.values()) d.visible = false; for (const f of this.figurants.values()) f.racine.visible = false; for (const L of this.objets.values()) for (const g of L) g.visible = false; this.vue = null; this.cle = ''; c.ranger(); } else for (const m of c.marches) m.visible = false; this.ouvert = oui; }
+  ouvrir(oui) { const c = this.c; c.joue = oui; c.mur.visible = !oui; for (const m of c.marches) if (oui) m.visible = false; for (const p of c.gens.values()) { p.racine.visible = !oui; p.racine.rotation.set(0, 0, 0); p.x = null; p.age = 99; const u = p.mat.uniforms; u.gris.value = u.sang.value = u.vise.value = 0; for (const a of [p.couronne, ...Object.values(p.mains ?? {})]) if (a) a.visible = false; for (const k of ['shinL', 'shinR', 'spine', 'chest', 'thighL', 'thighR', 'hips']) p.os[k].quaternion.identity(); p.os.hips.position.copy(p.hanches); p.os.head.scale.set(1, 1, 1); if (p.teteRepos) p.os.head.position.copy(p.teteRepos); if (p.moignon) p.moignon.visible = false; } if (!oui) { ambiance.contre.value.set(...BRAISE); for (const d of this.lieux.values()) d.visible = false; for (const f of this.figurants.values()) f.racine.visible = false; for (const L of this.objets.values()) for (const g of L) g.visible = false; this.vue = null; this.cle = ''; c.ranger(); } else for (const m of c.marches) m.visible = false; this.ouvert = oui; }
   fig(nom, i) { const k = nom + i; let f = this.figurants.get(k); if (!f) { f = this.c.incarner({ nom: nom || '?', dessin: null }); f.racine.rotation.order = 'ZXY'; this.figurants.set(k, f); } return f; }
   // Le cadre : un rectangle de l'écran (px) où doit tenir une boîte (unités) posée au sol.
   viser([x0, y0, x1, y1], l, h, plongee = 0.6, bas = -0.08) { const c = this.c, k = Math.min((x1 - x0) / l, (y1 - y0) / h), cy = bas + (y1 - y0) / k / 2; this.visee = { k, cy: Math.min(cy, bas + h / 2 + 0.25 * ((y1 - y0) / k - h)), ox: c.l / 2 - (x0 + x1) / 2, oy: c.h / 2 - (y0 + y1) / 2, haut: plongee }; if (!this.vue) this.vue = { ...this.visee }; }
