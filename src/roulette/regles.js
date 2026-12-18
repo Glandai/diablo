@@ -4,7 +4,7 @@
 // Ce module tourne sur le téléphone de l'hôte. Chaque téléphone reçoit sa vue (`vue(id)`) et renvoie des coups (`coup(id, c)`).
 import * as X from './textes.js';
 
-export const MIN = 2, BARILLET = 6, MORTS = 5; // MORTS : le nombre de façons de mourir (voir scene.js)
+export const MIN = 2, BARILLET = 6, MORTS = 8; // MORTS : le nombre de façons de mourir (voir scene.js)
 export const ajuster = () => ({}); // pas de réglage
 // Combien de temps dure chaque moment, en millisecondes.
 export const DUREE = { tir: 2600, clic: 1500, mort: 4200 };
@@ -21,6 +21,8 @@ export class Roulette {
   etape(phase, texte) { this.k++; this.phase = phase; this.texte = texte; this.depuis = this.horloge(); this.surChange(); }
   vivants() { return this.J.filter((j) => !j.mort && !j.parti); }
   // Une balle dans une des six chambres ; on fait tourner une fois, puis chaque coup avance d'une chambre.
+  // Les façons de mourir sortent d'un sac : pas deux fois la même avant d'avoir vu toutes les autres.
+  facon() { if (!this.sac?.length) { this.sac = Array.from({ length: MORTS }, (_, i) => i); for (let i = MORTS - 1; i > 0; i--) { const k = Math.floor(this.alea() * (i + 1)); [this.sac[i], this.sac[k]] = [this.sac[k], this.sac[i]]; } } return this.sac.pop(); }
   recharger() { this.balle = Math.floor(this.alea() * BARILLET); this.coups = 0; }
   // Le joueur suivant, dans l'ordre de la table, après `id`.
   apres(id) { const i = this.J.findIndex((j) => j.id === id), n = this.J.length; for (let d = 1; d <= n; d++) { const j = this.J[(i + d) % n]; if (!j.mort && !j.parti) return j; } return null; }
@@ -37,7 +39,7 @@ export class Roulette {
   }
   tirer(t, vise) {
     const pan = this.coups === this.balle; this.coups++; this.cible = vise.id; this.issue = pan ? 'pan' : 'clic';
-    if (pan) { vise.mort = true; vise.fin = { par: t.id, quand: this.morts, comment: Math.floor(this.alea() * MORTS), graine: Math.floor(this.alea() * 1e6) }; this.morts++; }
+    if (pan) { vise.mort = true; vise.fin = { par: t.id, quand: this.morts, comment: this.facon(), graine: Math.floor(this.alea() * 1e6) }; this.morts++; }
     this.etape('tir', vise.id === t.id ? this.dire('SUSPENSE_SOI', t.nom) : this.dire('SUSPENSE_VISE', t.nom, vise.nom));
   }
   // Le temps passe : le coup part, on constate, on passe le flingue.
