@@ -385,6 +385,33 @@ export function reponse(x, l, h, t, { texte: s, g, choisi, mienne, appuye }) {
   x.fillStyle = choisi ? C.jaune : mienne ? '#9a8f84' : C.os; x.fill(b); const haut = !mienne ? 0 : h > 70 ? 12 : 7, c = bloquer(s, l - 34, H - 10 - haut, ['bouton', 'bouton'], 7, h > 70 ? 4 : 3, 26, 1, 1.2); enchainer(x, c.L.map((q) => ({ ...q, x: q.x + l / 2, y: q.y + 5 + d + (H + haut) / 2 })));
   if (mienne) plaque(x, 'Ta carte', l / 2, h > 70 ? 15 : 9, h > 70 ? 19 : 14, 90, { fond: C.rouge, style: 'chute', g: g + 2, t });
 }
+// Bouche-trou, au début : la carte vierge qu'on remplit. En haut ce qu'on crée, dessous la carte, comme une vraie.
+// Rend le rectangle de la carte, pour qu'elle puisse s'envoler vers le paquet.
+export function vierge(x, l, h, t, { quoi, texte, invite, actif, guide, g }) {
+  const serre = h < 230, Y = serre ? 34 : 70; if (!serre) plaque(x, 'Crée ta carte', l / 2, 16, 28, l - 40, { fond: C.rouge, style: 'chute', g, t }); // clavier ouvert : juste ce qu'on crée, la carte au plus grand
+  const q = bloquer(serre ? 'Crée ta carte : ' + quoi.toLowerCase() : quoi, l - 40, 28, ['chute', 'chuteFort'], 12, 1, 26, 1.1, 1.1); enchainer(x, q.L.map((c) => ({ ...c, x: c.x + l / 2, y: c.y + Y - 20 })));
+  const H = Math.max(50, h - Y - 18), W = Math.min(l - 30, Math.max(H * 0.8, 230)), X = (l - W) / 2, b = cadre(X, Y, X + W, Y + H, 14, g, t, 1.2); x.lineJoin = 'round';
+  x.save(); x.translate(l / 2, Y + H / 2); x.rotate(-0.015); x.translate(-l / 2, -Y - H / 2);
+  x.fillStyle = x.strokeStyle = C.noir; x.lineWidth = 6; x.save(); x.translate(0, 6); x.fill(b); x.stroke(b); x.restore(); x.stroke(b); x.fillStyle = C.os; x.fill(b);
+  if (actif) { x.strokeStyle = C.jaune; x.lineWidth = 3; x.stroke(cadre(X + 7, Y + 7, X + W - 7, Y + H - 7, 10, g + 3, t, 1)); }
+  const vide = !texte, s = (vide ? invite : texte) + (actif && t * 2 % 1 < 0.55 ? '|' : actif ? ' ' : ''), c = bloquer(s, W - 30, H - 60, vide ? ['invite', 'invite'] : ['bouton', 'bouton'], 10, 5, 30, 1, 1.15);
+  enchainer(x, c.L.map((k) => ({ ...k, x: k.x + l / 2, y: k.y + Y + (H - 26) / 2 })));
+  const e = mot('Bouche-trou', 'invite', 11, { ecart: 0.05 }); if (H > 110) enchainer(x, e.L.map((k) => ({ ...k, x: k.x + X + 14, y: k.y + Y + 18 }))); x.restore();
+  if (guide) plaque(x, guide.texte, l / 2, Y + H - 2, 26, W + 20, { fond: guide.fond, style: guide.style, g: g + 5, t });
+  return { x: X, y: Y, l: W, h: H };
+}
+// Le paquet sur la table : des cartes face cachée, un peu de travers. Celles qui arrivent glissent depuis le bord.
+export function paquet(x, l, h, t, { n, arrivees = [], maintenant, titre }) {
+  const ch = Math.max(40, Math.min(h - 40, 120)), cw = ch * 0.74, cx = l / 2, cy = (h - 26) / 2 + 2, r = 10;
+  if (!n) { const z = cadre(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2, r, 9, t, 1); x.setLineDash([8, 7]); x.strokeStyle = C.osO; x.lineWidth = 3; x.stroke(z); x.setLineDash([]); }
+  for (let i = 0; i < n; i++) {
+    const a = arrivees.find((v) => v.i === i), p = a ? Math.min(1, (maintenant - a.t0) / 420) : 1, f = 1 - (1 - p) ** 3, q = hasard(i * 7 + 3);
+    const dx = (q() - 0.5) * 16, dy = (q() - 0.5) * 8 - Math.min(i, 12) * 1.2, rot = (q() - 0.5) * 0.5, X = a ? cx + dx + (1 - f) * a.de * (l / 2 + cw) : cx + dx, Y = a ? cy + dy + (1 - f) * 30 : cy + dy;
+    x.save(); x.translate(X, Y); x.rotate(rot + (a ? (1 - f) * a.de * 0.8 : 0)); x.translate(-cw / 2, -ch / 2); const b = cadre(0, 0, cw, ch, r, 40 + i, 0, 1); x.lineJoin = 'round';
+    x.fillStyle = x.strokeStyle = C.noir; x.lineWidth = 4; x.save(); x.translate(0, 4); x.fill(b); x.stroke(b); x.restore(); x.stroke(b); x.fillStyle = C.os; x.fill(b); dos(x, cw, ch, r, ch / 150, 40 + i, 0); x.restore();
+  }
+  plaque(x, titre, l / 2, h - 13, 24, l - 20, { fond: n ? C.jaune : C.os, g: 12, t });
+}
 function bloquer(s, l, h, styles, min, lignes, max, gros, inter) { const cle = `${s}|${Math.round(l)}|${Math.round(h)}|${styles}`; let b = blocs.get(cle); if (!b) { if (blocs.size > 90) blocs.clear(); blocs.set(cle, (b = composer(s, l, h, styles, min, lignes, max, gros, inter))); } return b; }
 // Une carte de mini-jeu. `tour` : 1 = face visible, -1 = dos ; entre les deux, elle pivote.
 export function carte(x, l, h, t, { jeu, g, appuye, tour = 1, penche = 0 }) {

@@ -5,21 +5,13 @@ export const crie = (n) => `*${String(n).replaceAll('*', '').replaceAll(' ', '* 
 
 // Au début, chacun écrit ses cartes. Une consigne par carte, toujours un nom : c'est ce qui la fait entrer dans n'importe quelle phrase.
 export const ATELIER = [
-  { texte: "Écris *3 cartes*. Les autres vont les jouer. D'abord, une *personne*.", invite: 'ex : la voisine à poil' },
-  { texte: "Maintenant, une *situation*. Deux ou trois mots, pas ta vie.", invite: 'ex : une gastro au mariage' },
-  { texte: "La dernière : un *terme*, un truc, n'importe quoi.", invite: 'ex : un slip sale' },
+  { texte: "Écris *3 cartes*. Elles iront dans le paquet, les autres vont les jouer.", quoi: 'Une personne.', invite: 'ton père' },
+  { texte: "Maintenant, une *situation*. Deux ou trois mots, pas ta vie.", quoi: 'Une situation.', invite: 'une gastro au mariage' },
+  { texte: "La dernière : un *terme*, un truc, n'importe quoi.", quoi: 'Un terme.', invite: 'un slip sale' },
 ];
 // Les phrases où l'on essaie sa carte pendant qu'on l'écrit.
-export const ESSAIS = [
-  "Dans mon slip, il y a ___.",
-  "Au lit, je pense toujours à ___.",
-  "Ce qui a gâché le mariage ? ___.",
-  "Les flics ont trouvé ___ dans mon coffre.",
-  "Rien ne m'excite plus que ___.",
-  "À mon enterrement, je veux ___.",
-];
-export const GUIDE = { vide: 'Commence par un, une, le, la...', faux: 'Mets un, une, le, la... devant', bon: 'Touche : essaie une autre phrase' };
-export const PRET = "Tes cartes sont dans le *paquet*. On attend les autres.";
+export const GUIDE = { vide: 'Commence par un, une, le, la...', faux: 'Mets un, une, le, la... devant', bon: 'Parfait. Envoie-la' };
+export const PRET = "Tes 3 cartes sont dans le *paquet*. On attend les autres.";
 export const JOUER = [
   'Choisis ta *carte*. La plus sale.',
   'Bouche le *trou* avec une de tes cartes.',

@@ -133,14 +133,33 @@ button, input { font: inherit; color: inherit; background: none; border: 0; padd
 #lot.large { grid-template-columns: 1fr; grid-auto-rows: minmax(62px, 96px); }
 #encore { bottom: calc(90px + env(safe-area-inset-bottom)); width: 230px; height: 36px; }
 #lot button { position: relative; min-width: 0; cursor: pointer; touch-action: pan-y; }
+/* Au début : la carte vierge à créer, le champ invisible posé dessus, et le paquet sur la table. */
+[data-mode="ecrire"] #carte-trou { height: clamp(220px, 40dvh, 320px); max-height: none; bottom: auto; cursor: text; }
+[data-mode="ecrire"] #trou-champ { top: var(--dessus); bottom: auto; height: clamp(220px, 40dvh, 320px); width: min(100%, 480px); opacity: 0; }
+[data-mode="ecrire"] #trou-champ input { padding: 70px 30px 20px; font-size: 18px; }
+#table { top: calc(var(--dessus) + clamp(220px, 40dvh, 320px) + 4px); bottom: calc(90px + env(safe-area-inset-bottom)); }
+[data-mode="fini"] #table { top: var(--dessus); bottom: calc(24px + env(safe-area-inset-bottom)); }
+.clavier #table { display: none; }
+/* Pendant la manche : la phrase, le paquet au milieu, la main en éventail en bas, qu'on fait glisser. */
+[data-mode="main"] #carte-trou { height: clamp(118px, 21dvh, 170px); }
+[data-mode="main"] #table { top: calc(var(--dessus) + clamp(118px, 21dvh, 170px)); bottom: calc(86px + clamp(124px, 22dvh, 168px) + env(safe-area-inset-bottom)); }
+[data-mode="main"] #lot { top: auto; bottom: calc(84px + env(safe-area-inset-bottom)); height: clamp(124px, 22dvh, 168px); display: flex; padding: 18px 26px 4px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; }
+[data-mode="main"] #lot button { flex: 0 0 clamp(118px, 37%, 170px); margin-right: -12px; scroll-snap-align: center; touch-action: pan-x; transition: transform .1s steps(2); }
+[data-mode="main"] #lot button:nth-child(1) { transform: rotate(-5deg) translateY(7px); }
+[data-mode="main"] #lot button:nth-child(2) { transform: rotate(-1.5deg) translateY(1px); }
+[data-mode="main"] #lot button:nth-child(3) { transform: rotate(2deg) translateY(2px); }
+[data-mode="main"] #lot button:nth-child(4) { transform: rotate(5deg) translateY(8px); }
+[data-mode="main"] #lot button[aria-pressed="true"] { transform: translateY(-14px); z-index: 2; }
+[data-fait="true"] #lot button { filter: brightness(.55); }
 #lot button:disabled { cursor: default; }
 #tribune { bottom: 0; top: calc(var(--dessus) + clamp(150px, 26dvh, 210px) - 30px); }
 #rangee { top: calc(var(--dessus) + clamp(150px, 26dvh, 210px) + 4px); bottom: calc(96px + env(safe-area-inset-bottom)); }
 #rangee button { position: absolute; pointer-events: auto; cursor: pointer; touch-action: manipulation; }
 #rangee button:disabled { cursor: default; }
 .clavier :is(.annonce, #quitter, #manche) { visibility: hidden; }
-.clavier #carte-trou { top: calc(var(--decale) + 6px); bottom: calc(172px + var(--clavier)) !important; max-height: none !important; }
-.clavier #trou-champ { bottom: calc(94px + var(--clavier)); }
+.clavier #carte-trou { top: calc(var(--decale) + 6px); bottom: calc(100px + var(--clavier)) !important; height: auto !important; max-height: none !important; }
+.clavier #trou-champ { top: calc(var(--decale) + 6px) !important; height: auto !important; }
+.clavier #trou-champ { bottom: calc(100px + var(--clavier)); }
 .clavier #action { bottom: calc(8px + var(--clavier)); }
 
 /* L'écran photo : par-dessus la page, sous le grain de la pellicule. */
@@ -207,13 +226,18 @@ button, input { font: inherit; color: inherit; background: none; border: 0; padd
   #manche { right: 54%; }
   .trous > #carte-trou { left: 0; width: 46%; top: 156px !important; bottom: 8px !important; height: auto !important; max-height: none; transform: none; }
   #trou-champ { left: 73%; width: 48%; bottom: 120px; }
+  [data-mode="ecrire"] #trou-champ { left: 0; width: 46%; top: 156px !important; bottom: 8px !important; height: auto !important; transform: none; }
+  #table, [data-mode="fini"] #table { left: 46%; width: 54%; top: 50px; bottom: 90px; transform: none; }
+  [data-mode="main"] #table { display: none; }
+  [data-mode="main"] #lot { top: 50px; bottom: 90px; height: auto; display: grid; padding: 0 6px; overflow-x: hidden; overflow-y: auto; }
+  [data-mode="main"] #lot button { margin-right: 0; transform: none !important; }
   #lot { left: 46%; width: 54%; top: 50px; bottom: 90px; transform: none; }
   #lot.large { grid-auto-rows: minmax(52px, 80px); }
   #encore { left: 73%; bottom: 88px; }
   #tribune { left: 46%; width: 54%; top: 0; transform: none; }
   #rangee { left: 46%; width: 54%; top: 46px; bottom: 92px; transform: none; }
-  .clavier #carte-trou { display: none; }
-  .clavier #trou-champ { left: 31%; width: 58%; bottom: calc(10px + var(--clavier)); }
+  .clavier #carte-trou { display: block; top: 46px !important; bottom: calc(8px + var(--clavier)) !important; }
+  .clavier #trou-champ { left: 0; width: 46%; top: 46px !important; bottom: calc(8px + var(--clavier)) !important; }
   .clavier #action { left: 81% !important; width: 34% !important; }
   .studio { display: grid; grid-template: 1fr 1fr / auto minmax(0, 360px); gap: 0 14px; }
   .viseur { grid-area: 1 / 1 / 3 / 2; width: min(92dvh, 48vw); }
